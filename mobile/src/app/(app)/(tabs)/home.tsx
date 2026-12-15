@@ -15,6 +15,7 @@ import { bellCount, type NotificationList } from "@/features/notifications/logic
 import { fromApiAmount } from "@/features/quick-add/keypad-logic";
 import { Money } from "@/ui/money";
 import { SummaryView } from "@/features/summary/view";
+import { PaymentInfoSheet } from "@/features/info/payment-info";
 import type { Dashboard, Summary } from "@/features/summary/logic";
 import { es } from "@/i18n/es";
 import { radius, space, targetMin, type } from "@/theme/tokens";
@@ -39,6 +40,7 @@ export default function Home() {
   const today = todayBogota();
   const current = periodOf(today);
   const [period, setPeriod] = useState(current);
+  const [fixed, setFixed] = useState<{ occurrenceId: string; name: string } | null>(null);
   const past = period !== current;
   const both = scope.kind === "both" ? scope : null;
   const dashboard = useResource<Dashboard>(both ? null : scopedPath(paths.dashboard(past ? period : undefined), scope));
@@ -110,9 +112,11 @@ export default function Home() {
                 router.push("/quick-add");
               },
               onAlert: () => router.navigate("/notifications"),
+              onFixed: (item) => setFixed({ occurrenceId: item.occurrence_id, name: item.name }),
             }}
           />
         ) : null}
+        <PaymentInfoSheet occurrenceId={fixed?.occurrenceId ?? null} name={fixed?.name ?? ""} onClose={() => setFixed(null)} />
       </ScrollView>
     </SafeAreaView>
   );

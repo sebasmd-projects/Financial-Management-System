@@ -22,10 +22,17 @@ const importsOf = (source: string) => [...source.matchAll(/(?:from\s+|import\s*\
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { dependencies: Record<string, string>; devDependencies: Record<string, string>; workspaces?: unknown };
 
 describe("nada financiero en disco", () => {
-  it("ni AsyncStorage, MMKV, SQLite, archivos, portapapeles ni compartir: ni importados ni como dependencia directa", () => {
-    const forbidden = /^(@react-native-async-storage\/|react-native-mmkv|expo-sqlite|expo-file-system|expo-sharing|expo-media-library|expo-document-picker|expo-image-picker|react-native-fs|realm|@op-engineering\/|react-native-sqlite|@react-native-clipboard|expo-clipboard)/;
+  it("ni AsyncStorage, MMKV, SQLite, archivos ni compartir: ni importados ni como dependencia directa", () => {
+    const forbidden = /^(@react-native-async-storage\/|react-native-mmkv|expo-sqlite|expo-file-system|expo-sharing|expo-media-library|expo-document-picker|expo-image-picker|react-native-fs|realm|@op-engineering\/|react-native-sqlite|@react-native-clipboard)/;
     expect(offenders((source) => importsOf(source).some((name) => forbidden.test(name)))).toEqual([]);
     expect(Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).filter((name) => forbidden.test(name))).toEqual([]);
+  });
+  it("el portapapeles solo lo toca src/ui/clipboard.ts (copiar un dato sensible tras verlo) y lo limpia solo", () => {
+    expect(offenders((source, path) => path !== "src/ui/clipboard.ts" && importsOf(source).some((name) => /^(expo-clipboard|@react-native-clipboard)/.test(name)))).toEqual([]);
+    const board = read(join(SRC, "ui/clipboard.ts"));
+    expect(board).toMatch(/setStringAsync\(""\)/);
+    expect(board).toMatch(/CLEAR_AFTER_MS/);
+    expect(offenders((source, path) => path !== "src/ui/clipboard.ts" && /\bClipboard\b/.test(source))).toEqual([]);
   });
   it("ni localStorage, sessionStorage, IndexedDB ni cookies", () => {
     expect(offenders((source) => /\b(localStorage|sessionStorage|indexedDB|AsyncStorage|document\.cookie)\b/.test(source))).toEqual([]);

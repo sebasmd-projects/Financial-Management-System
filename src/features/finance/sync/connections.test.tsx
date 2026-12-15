@@ -82,7 +82,7 @@ describe("conexiones de correo (W1)", () => {
     await wait();
 
     const post = view.mock.calls.find((c) => c.method === "POST")!;
-    expect(post.body).toEqual({ institution_id: 1, account_id: "acc-1", provider: "gmail", include_statements: true, locale: "es" });
+    expect(post.body).toEqual({ institution_id: 1, account_id: "acc-1", provider: "gmail", include_statements: true, locale: "es", mode: "forward", read_from: "both" });
     expect(post.headers.get("Idempotency-Key")).toBeTruthy();
 
     const shown = lastDialog();
@@ -260,8 +260,110 @@ describe("rotar y borrar piden reautenticación", () => {
     await wait();
     expect(view.mock.calls.find((c) => c.url.endsWith("/2fa/reauthenticate"))?.body).toEqual({ code: "123456" });
   });
+
+  it("IMAP: avisa que la contraseña abre todo el buzón, exige confirmarlo, manda solo lo necesario y no deja la contraseña en pantalla", async () => {
+    const PASSWORD = "clave-de-app-SECRETA-1234";
+    const imap = { ...CONNECTION, id: "c9", mode: "imap", provider: "gmail", domain: null, poll_interval_minutes: 20, mailbox: { kind: "imap", host: "imap.gmail.com", port: 993, folder: "INBOX", account_hint: "p•••@gmail.com", supports_idle: true, instant: true, credential_set_at: null } };
+    view = await mountScreen(<ConnectionsScreen />, {
+      ...BASE,
+      [LIST]: page([]),
+      "POST /api/fms/v1/sync/connections": { status: 201, json: imap },
+    });
+    click(byText(view.host, "button", "Conectar un banco"));
+    await wait();
+    const dialog = lastDialog();
+    pickMode(dialog, "IMAP con contraseña de aplicación");
+    await wait();
+    expect(lastDialog().textContent).toContain("abre TODO tu buzón");
+    expect(lastDialog().textContent).toContain("Recomendamos una cuenta personal");
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[0], "1");
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[1], "acc-1");
+    const inputs = () => [...lastDialog().querySelectorAll<HTMLInputElement>("input")];
+    const field = (label: string) => inputs().find((i) => lastDialog().querySelector(`label[for="${i.id}"]`)?.textContent?.includes(label))!;
+    typeInto(field("Servidor IMAP"), "imap.gmail.com");
+    typeInto(field("Usuario del buzón"), "persona@gmail.com");
+    typeInto(field("Contraseña de aplicación"), PASSWORD);
+    expect(field("Contraseña de aplicación").type).toBe("password");
+    typeInto(field("Remitentes"), "alertas@banco.com, banco.com");
+    typeInto(field("Revisar cada"), "20");
+    click(byText(lastDialog(), "button", "Probar y conectar"));
+    await wait();
+    // sin confirmar el aviso no se manda nada
+    expect(view.mock.calls.some((c) => c.method === "POST")).toBe(false);
+    expect(lastDialog().textContent).toContain("Confirma que entiendes");
+    click(inputs().find((i) => i.type === "checkbox" && lastDialog().querySelector(`label[for="${i.id}"]`)?.textContent?.includes("abre todo mi buzón"))!);
+    click(byText(lastDialog(), "button", "Probar y conectar"));
+    await wait();
+    const post = view.mock.calls.find((c) => c.method === "POST")!;
+    expect(post.body).toMatchObject({ mode: "imap", provider: "gmail", senders: ["alertas@banco.com", "banco.com"], poll_interval_minutes: 20, read_from: "both" });
+    expect((post.body as { imap: unknown }).imap).toEqual({ host: "imap.gmail.com", port: 993, username: "persona@gmail.com", password: PASSWORD, folder: "INBOX", auth: "password", acknowledge_full_access: true });
+    expect(lastDialog().textContent).toContain("Conectado");
+    // la contraseña no queda en pantalla, ni en el almacenamiento, ni en ninguna otra petición
+    expect(document.body.innerHTML).not.toContain(PASSWORD);
+    expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+    expect(JSON.stringify(view.mock.calls.filter((c) => c.method !== "POST"))).not.toContain(PASSWORD);
+  });
+
+  it("Microsoft: crea la conexión y manda al navegador solo a una dirección de Microsoft", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const graph = { ...CONNECTION, id: "c8", mode: "graph", status: "pending", provider: "outlook", domain: null, authorize_url: "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=x&state=y" };
+    view = await mountScreen(<ConnectionsScreen />, { ...BASE, [LIST]: page([]), "POST /api/fms/v1/sync/connections": { status: 201, json: graph } });
+    click(byText(view.host, "button", "Conectar un banco"));
+    await wait();
+    pickMode(lastDialog(), "Cuenta de Microsoft");
+    await wait();
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[0], "1");
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[1], "acc-1");
+    click(byText(lastDialog(), "button", "Continuar con Microsoft"));
+    await wait();
+    const post = view.mock.calls.find((c) => c.method === "POST")!;
+    expect(post.body).toMatchObject({ mode: "graph" });
+    expect("provider" in (post.body as object) || "imap" in (post.body as object)).toBe(false);
+    expect(assign).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/login\.microsoftonline\.com\//));
+  });
+
+  it("si el servidor devolviera otra dirección de autorización, no se abre", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const evil = { ...CONNECTION, id: "c8", mode: "graph", status: "pending", domain: null, authorize_url: "https://evil.example/authorize" };
+    view = await mountScreen(<ConnectionsScreen />, { ...BASE, [LIST]: page([]), "POST /api/fms/v1/sync/connections": { status: 201, json: evil } });
+    click(byText(view.host, "button", "Conectar un banco"));
+    await wait();
+    pickMode(lastDialog(), "Cuenta de Microsoft");
+    await wait();
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[0], "1");
+    typeInto(lastDialog().querySelectorAll<HTMLSelectElement>("select")[1], "acc-1");
+    click(byText(lastDialog(), "button", "Continuar con Microsoft"));
+    await wait();
+    expect(assign).not.toHaveBeenCalled();
+    expect(lastDialog().textContent).toContain("no es de Microsoft");
+  });
+
+  it("una conexión que perdió su credencial lo dice, ofrece volver a autorizar y no se pausa ni se revisa", async () => {
+    const reauth = { ...CONNECTION, id: "c7", mode: "graph", status: "reauth", provider: "outlook", domain: null, poll_interval_minutes: 15, last_error_code: "reauth_required", mailbox: { kind: "graph", host: null, port: null, folder: null, account_hint: "p•••@outlook.com", supports_idle: false, instant: false, credential_set_at: null } };
+    view = await mountScreen(<ConnectionsScreen />, {
+      ...BASE,
+      [LIST]: page([reauth]),
+      "GET /api/fms/v1/sync/connections/c7/health": { status: 200, json: { ...HEALTH("error", 0, "c7").json, state: "reauth", status: "reauth" } },
+    });
+    await wait();
+    expect(view.host.textContent).toContain("Microsoft");
+    expect(view.host.textContent).toContain("La credencial dejó de valer");
+    expect(view.host.textContent).toContain("p•••@outlook.com");
+    expect(byTextOrNull(view.host, "button", "Volver a autorizar")).not.toBeNull();
+    expect(byTextOrNull(view.host, "button", "Revisar ahora")).toBeNull();
+    expect(byTextOrNull(view.host, "button", "Pausar")).toBeNull();
+    expect(byTextOrNull(view.host, "button", "Rotar la dirección")).toBeNull();
+  });
 });
 
 function byTextOrNull(host: ParentNode, selector: string, text: string): Element | null {
   return [...host.querySelectorAll(selector)].find((el) => el.textContent?.includes(text)) ?? null;
+}
+
+/** Elige un conector en el asistente (las opciones son botones de radio con su etiqueta). */
+function pickMode(host: ParentNode, label: string) {
+  const option = [...host.querySelectorAll("label")].find((l) => l.textContent?.includes(label));
+  click(option?.querySelector("input") ?? option ?? null);
 }

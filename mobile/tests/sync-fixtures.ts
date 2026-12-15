@@ -43,6 +43,15 @@ export const connection = {
   forwarding_code_expires_at: null,
   rejected_count: 0,
   address: null,
+  mode: "forward",
+  senders: null,
+  read_from: "both",
+  poll_interval_minutes: null,
+  last_checked_at: null,
+  next_check_at: null,
+  last_error_code: null,
+  mailbox: null,
+  authorize_url: null,
 };
 
 export const event = {

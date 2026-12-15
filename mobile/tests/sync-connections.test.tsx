@@ -80,7 +80,7 @@ describe("conexiones de correo (M1)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Crear la dirección" }));
     expect(await screen.findByText(ADDRESS)).toBeTruthy();
     expect(screen.getByText(ADDRESS).props.selectable).toBe(true);
-    expect(mockPost).toHaveBeenCalledWith("/sync/connections", { institution_id: 1, account_id: "acc-1", provider: "gmail", include_statements: true, locale: "es" }, { idempotencyKey: "key-1" });
+    expect(mockPost).toHaveBeenCalledWith("/sync/connections", { institution_id: 1, account_id: "acc-1", provider: "gmail", include_statements: true, locale: "es", mode: "forward", read_from: "both" }, { idempotencyKey: "key-1" });
     expect(screen.getByText(/se muestra una sola vez/)).toBeTruthy();
     expect(screen.getByText(/Reenvío y correo POP\/IMAP/)).toBeTruthy();
     expect(screen.getByText(/Pon ese mínimo en \$0/)).toBeTruthy();

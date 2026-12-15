@@ -6,6 +6,11 @@ import {
   canUndo,
   connectionHealth,
   createConnectionBody,
+  intervalRange,
+  offeredModes,
+  parseInterval,
+  parseSenders,
+  safeAuthorizeUrl,
   describeCondition,
   draftFromConditions,
   draftFromEvent,
@@ -68,8 +73,8 @@ describe("rutas", () => {
     expect(post).toHaveBeenCalledWith("/sync/events/e1/approve", undefined, { locale: "es", idempotencyKey: "key-1" });
     await api.modify("e1", { amount: "5" }, "key-2");
     expect(post).toHaveBeenLastCalledWith("/sync/events/e1/modify", { amount: "5" }, { idempotencyKey: "key-2" });
-    await api.createConnection({ institution_id: 1, account_id: "a", provider: "gmail", include_statements: true }, "key-3");
-    expect(post).toHaveBeenLastCalledWith("/sync/connections", { institution_id: 1, account_id: "a", provider: "gmail", include_statements: true }, { idempotencyKey: "key-3" });
+    await api.createConnection({ institution_id: 1, account_id: "a", provider: "gmail", include_statements: true, mode: "forward", read_from: "both" }, "key-3");
+    expect(post).toHaveBeenLastCalledWith("/sync/connections", { institution_id: 1, account_id: "a", provider: "gmail", include_statements: true, mode: "forward", read_from: "both" }, { idempotencyKey: "key-3" });
   });
 });
 
@@ -130,7 +135,7 @@ describe("conexiones", () => {
     expect(ingestDomain({ ingest_domains: {} }, "en")).toBeNull();
   });
   it("el cuerpo de conectar lleva el idioma y omite la etiqueta vacía", () => {
-    expect(createConnectionBody({ institutionId: 1, accountId: "a", provider: "gmail", label: "  ", includeStatements: true, locale: "es" })).toEqual({ institution_id: 1, account_id: "a", provider: "gmail", include_statements: true, locale: "es" });
+    expect(createConnectionBody({ institutionId: 1, accountId: "a", provider: "gmail", label: "  ", includeStatements: true, locale: "es" })).toEqual({ institution_id: 1, account_id: "a", provider: "gmail", include_statements: true, locale: "es", mode: "forward", read_from: "both" });
     expect(createConnectionBody({ institutionId: 1, accountId: "a", provider: "outlook", label: " Mi correo ", includeStatements: false, locale: "en" }).label).toBe("Mi correo");
     expect(hasConnection([{ institution_id: 1, account_id: "a" }], 1, "a")).toBe(true);
     expect(hasConnection([{ institution_id: 1, account_id: "a" }], 1, "b")).toBe(false);
@@ -306,5 +311,41 @@ describe("reglas de autoconfirmación", () => {
   it("el nombre de una regla sugerida respeta el tope", () => {
     expect(suggestedRuleName({ text: "nomina acme" }, "Sugerida:")).toBe("Sugerida: nomina acme");
     expect(suggestedRuleName({ text: "x".repeat(200) }, "Sugerida:").length).toBeLessThanOrEqual(80);
+  });
+});
+
+describe("conectores del buzón (2026-12-15)", () => {
+  it("solo se ofrecen los conectores que el servidor dice, en orden estable", () => {
+    expect(offeredModes({ modes: { forward: true, graph: false, imap: true } })).toEqual(["forward", "imap"]);
+    expect(offeredModes({ modes: { forward: false, graph: false, imap: false } })).toEqual([]);
+  });
+  it("el intervalo se lee dentro del rango del servidor y nada más", () => {
+    const range = intervalRange({ poll_interval: { min: 5, max: 60, default: 15 } });
+    expect(parseInterval("15", range)).toBe(15);
+    for (const bad of ["", "4", "61", "-5", "1e2", "10.5", " ", "abc", "999999"]) expect(parseInterval(bad, range)).toBeNull();
+    expect(intervalRange(null)).toEqual({ min: 5, max: 1440, default: 15 });
+  });
+  it("los remitentes se normalizan, no se repiten y lo que no es dirección ni dominio se señala", () => {
+    expect(parseSenders("Alertas@Banco.com, @banco.com;\nbanco.com alertas@banco.com")).toEqual({ senders: ["alertas@banco.com", "banco.com"], invalid: [] });
+    const got = parseSenders("'; drop, *.banco.com, ok.com, sin_dominio");
+    expect(got.senders).toEqual(["ok.com"]);
+    expect(got.invalid).toEqual(["'", "drop", "*.banco.com", "sin_dominio"]);
+    expect(parseSenders("").senders).toEqual([]);
+  });
+  it("solo se abre una URL de autorización de Microsoft", () => {
+    expect(safeAuthorizeUrl("https://login.microsoftonline.com/common/oauth2/v2.0/authorize?x=1")).toMatch(/^https:\/\/login\.microsoftonline\.com\//);
+    for (const bad of ["http://login.microsoftonline.com/x", "https://login.microsoftonline.com.evil.test/x", "javascript:alert(1)", "https://evil.test/", "", null, undefined]) expect(safeAuthorizeUrl(bad)).toBeNull();
+  });
+  it("el cuerpo de crear lleva solo lo del conector elegido y la contraseña solo en IMAP", () => {
+    const base = { institutionId: 1, accountId: "a", provider: "gmail" as const, label: "", includeStatements: true, locale: "es" };
+    const graph = createConnectionBody({ ...base, mode: "graph", senders: ["banco.com"], intervalMinutes: 10, imap: { host: "h", username: "u", password: "SECRETO", folder: "" } });
+    expect(graph).toMatchObject({ mode: "graph", senders: ["banco.com"], poll_interval_minutes: 10 });
+    expect("provider" in graph || "imap" in graph).toBe(false);
+    const imap = createConnectionBody({ ...base, mode: "imap", imap: { host: " imap.x.test ", username: " u ", password: "pw", folder: "" }, intervalMinutes: 20, readFrom: "body" });
+    expect(imap.imap).toEqual({ host: "imap.x.test", port: 993, username: "u", password: "pw", folder: "INBOX", auth: "password", acknowledge_full_access: true });
+    expect(imap.read_from).toBe("body");
+    const forward = createConnectionBody({ ...base, intervalMinutes: 10, imap: { host: "h", username: "u", password: "SECRETO", folder: "" } });
+    expect(JSON.stringify(forward)).not.toContain("SECRETO");
+    expect("poll_interval_minutes" in forward).toBe(false);
   });
 });

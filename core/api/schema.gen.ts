@@ -3763,7 +3763,7 @@ export interface paths {
         put?: never;
         /**
          * Conectar un banco: crea la dirección única de reenvío (128 bits) y la devuelve **una sola vez**
-         * @description Exige reautenticación reciente (403 `reauthentication_required`). Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key` devuelve la conexión (200) **sin** la dirección.
+         * @description Exige reautenticación reciente (403 `reauthentication_required`). Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key` devuelve la conexión (200) **sin** la dirección ni `authorize_url`. `mode=graph` deja la conexión `pending` y devuelve `authorize_url` (Microsoft); `mode=imap` exige `imap` con `acknowledge_full_access: true` y prueba la credencial antes de guardarla.
          */
         post: operations["fmsSyncConnectionCreate"];
         delete?: never;
@@ -3803,6 +3803,27 @@ export interface paths {
         patch: operations["fmsSyncConnectionPatch"];
         trace?: never;
     };
+    "/api/fms/v1/households/{household_id}/sync/connections/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revisar ahora el buzón (Graph e IMAP). Como mucho una vez por minuto
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/households/{household_id}/sync/connections/{id}/health": {
         parameters: {
             query?: never;
@@ -3817,6 +3838,69 @@ export interface paths {
         get: operations["fmsSyncConnectionHealth"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/households/{household_id}/sync/connections/{id}/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar la credencial del buzón IMAP (se prueba antes; reautenticación). La contraseña no vuelve en ninguna respuesta
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        put: operations["fmsSyncConnectionMailbox"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/households/{household_id}/sync/connections/{id}/mailbox/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver el servidor, la carpeta y el usuario del buzón sin enmascarar (reautenticación). Nunca la contraseña ni el token
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionMailboxReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/households/{household_id}/sync/connections/{id}/reauthorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Volver a autorizar una conexión de Graph: devuelve la URL de Microsoft (reautenticación)
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionReauthorize"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6484,7 +6568,7 @@ export interface paths {
         put?: never;
         /**
          * Conectar un banco: crea la dirección única de reenvío (128 bits) y la devuelve **una sola vez**
-         * @description Exige reautenticación reciente (403 `reauthentication_required`). Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key` devuelve la conexión (200) **sin** la dirección.
+         * @description Exige reautenticación reciente (403 `reauthentication_required`). Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key` devuelve la conexión (200) **sin** la dirección ni `authorize_url`. `mode=graph` deja la conexión `pending` y devuelve `authorize_url` (Microsoft); `mode=imap` exige `imap` con `acknowledge_full_access: true` y prueba la credencial antes de guardarla.
          */
         post: operations["fmsSyncConnectionCreate_2"];
         delete?: never;
@@ -6524,6 +6608,27 @@ export interface paths {
         patch: operations["fmsSyncConnectionPatch_2"];
         trace?: never;
     };
+    "/api/fms/v1/sync/connections/{id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revisar ahora el buzón (Graph e IMAP). Como mucho una vez por minuto
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionCheck_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/sync/connections/{id}/health": {
         parameters: {
             query?: never;
@@ -6538,6 +6643,69 @@ export interface paths {
         get: operations["fmsSyncConnectionHealth_2"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/sync/connections/{id}/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Cambiar la credencial del buzón IMAP (se prueba antes; reautenticación). La contraseña no vuelve en ninguna respuesta
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        put: operations["fmsSyncConnectionMailbox_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/sync/connections/{id}/mailbox/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver el servidor, la carpeta y el usuario del buzón sin enmascarar (reautenticación). Nunca la contraseña ni el token
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionMailboxReveal_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/sync/connections/{id}/reauthorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Volver a autorizar una conexión de Graph: devuelve la URL de Microsoft (reautenticación)
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsSyncConnectionReauthorize_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7322,12 +7490,10 @@ export interface components {
          */
         AuditActionEnum: "add" | "change" | "delete" | "confirm" | "discard" | "annul" | "reconcile" | "reopen" | "adjust" | "alert";
         /**
-         * @description * `dkim` - DKIM
-         *     * `arc` - ARC
-         *     * `none` - None
+         * @description * `password` - password
          * @enum {string}
          */
-        AuthEnum: "dkim" | "arc" | "none";
+        Auth080Enum: "password";
         /**
          * @description * `cookie` - cookie
          *     * `token` - token
@@ -10391,6 +10557,12 @@ export interface components {
             label: string;
         };
         /**
+         * @description * `graph` - graph
+         *     * `imap` - imap
+         * @enum {string}
+         */
+        Kind4e2Enum: "graph" | "imap";
+        /**
          * @description * `income` - income
          *     * `expense` - expense
          *     * `transfer_in` - transfer_in
@@ -11143,6 +11315,13 @@ export interface components {
              */
             into: string;
         };
+        /**
+         * @description * `forward` - Forwarding
+         *     * `graph` - Microsoft Graph
+         *     * `imap` - IMAP
+         * @enum {string}
+         */
+        ModeD85Enum: "forward" | "graph" | "imap";
         MonthPoint: {
             /** Format: date */
             month: string;
@@ -12271,7 +12450,10 @@ export interface components {
         PatchedSyncConnectionPatch: {
             label?: string | null;
             include_statements?: boolean;
-            status?: components["schemas"]["StatusB9bEnum"];
+            senders?: string[];
+            read_from?: components["schemas"]["ReadFromEnum"];
+            poll_interval_minutes?: number;
+            status?: components["schemas"]["SyncConnectionPatchStatusEnum"];
             provider?: components["schemas"]["ProviderEnum"];
         };
         PatchedUserParameterClose: {
@@ -12786,6 +12968,13 @@ export interface components {
          * @enum {string}
          */
         RateTypeEnum: "fixed" | "variable";
+        /**
+         * @description * `body` - Message body
+         *     * `attachments` - Attached statements
+         *     * `both` - Both
+         * @enum {string}
+         */
+        ReadFromEnum: "body" | "attachments" | "both";
         ReconcileInput: {
             /** Format: uuid */
             account_id: string;
@@ -13784,9 +13973,11 @@ export interface components {
         /**
          * @description * `active` - Active
          *     * `paused` - Paused
+         *     * `pending` - Waiting for authorization
+         *     * `reauth` - Needs authorization again
          * @enum {string}
          */
-        StatusB9bEnum: "active" | "paused";
+        StatusB53Enum: "active" | "paused" | "pending" | "reauth";
         StrategyOutcome: {
             key: components["schemas"]["StrategyOutcomeKeyEnum"];
             params: components["schemas"]["StrategyParams"];
@@ -13964,10 +14155,24 @@ export interface components {
             ingest_domains: {
                 [key: string]: string;
             };
+            /** @description Qué conectores ofrece este servidor: `forward` (reenvío), `graph` (Microsoft; solo si está configurado) e `imap`. */
+            modes: {
+                [key: string]: boolean;
+            };
+            /** @description El rango en minutos para «revisar cada»: lo que el usuario puede elegir en las conexiones de Graph e IMAP. */
+            poll_interval: components["schemas"]["SyncInterval"];
+            /** @description Los puertos IMAP que se aceptan (siempre TLS). */
+            imap_ports: number[];
+            /** @description Cuántos remitentes (direcciones o dominios) admite una conexión. */
+            max_senders: number;
             /** @description Los hosts permitidos para «Ir al correo», por proveedor (`gmail`, `outlook`, `other`; https siempre). El cliente solo abre un `mail_link.url` cuyo host esté aquí (con `noopener noreferrer`). */
             mail_link_hosts: {
                 [key: string]: string[];
             };
+        };
+        SyncCheck: {
+            /** @description `true`: se encoló una revisión; `false`: ya había una reciente. */
+            queued: boolean;
         };
         SyncConnection: {
             /** Format: uuid */
@@ -13978,7 +14183,7 @@ export interface components {
             /** Format: uuid */
             account_id: string;
             account_name: string;
-            status: components["schemas"]["StatusB9bEnum"];
+            status: components["schemas"]["StatusB53Enum"];
             include_statements: boolean;
             /** Format: date-time */
             last_event_at: string | null;
@@ -14005,6 +14210,29 @@ export interface components {
             /** Format: date-time */
             forwarding_code_expires_at: string | null;
             rejected_count: number;
+            mode: components["schemas"]["ModeD85Enum"];
+            /** @description De quién acepta correo la conexión (direcciones o dominios). Vacía: los dominios de firma de la institución. Solo para quien la gestiona. */
+            senders: string[] | null;
+            /**
+             * @description Dónde lee: el cuerpo, los extractos adjuntos o los dos.
+             *
+             *     * `body` - Message body
+             *     * `attachments` - Attached statements
+             *     * `both` - Both
+             */
+            read_from: components["schemas"]["ReadFromEnum"] | components["schemas"]["NullEnum"];
+            /** @description Cada cuántos minutos revisa (Graph e IMAP). `null` en el reenvío. */
+            poll_interval_minutes: number | null;
+            /** Format: date-time */
+            last_checked_at: string | null;
+            /** Format: date-time */
+            next_check_at: string | null;
+            /** @description El código del último fallo de la revisión (nunca su contenido). */
+            last_error_code: string | null;
+            /** @description Solo para quien la gestiona. */
+            mailbox: components["schemas"]["SyncMailbox"] | null;
+            /** @description Graph: la URL de Microsoft para autorizar. Solo en la respuesta de crear y de `reauthorize`: abrirla en el navegador. */
+            authorize_url: string | null;
             /** @description La dirección de reenvío **en claro**: solo en la respuesta de crear y de rotar (nunca se vuelve a mostrar). */
             address: string | null;
         };
@@ -14012,9 +14240,35 @@ export interface components {
             institution_id: number;
             /** Format: uuid */
             account_id: string;
-            provider: components["schemas"]["ProviderEnum"];
+            /**
+             * @description `forward`: reenvío a la dirección única. `graph`: Microsoft Graph (devuelve `authorize_url`). `imap`: IMAP con contraseña de aplicación (`imap` obligatorio).
+             *
+             *     * `forward` - Forwarding
+             *     * `graph` - Microsoft Graph
+             *     * `imap` - IMAP
+             * @default forward
+             */
+            mode: components["schemas"]["ModeD85Enum"];
+            /**
+             * @description Obligatorio en `forward`; en `graph` es siempre `outlook`; en `imap` por defecto `other`.
+             *
+             *     * `gmail` - Gmail
+             *     * `outlook` - Outlook.com
+             *     * `other` - Other
+             */
+            provider?: components["schemas"]["ProviderEnum"];
+            /** @description De quién acepta correo (direcciones `alertas@banco.com` o dominios `banco.com`), dentro de los dominios de firma de la institución. Vacío: todos los de la institución. */
+            senders?: string[];
+            /** @default both */
+            read_from: components["schemas"]["ReadFromEnum"];
+            /** @description Graph e IMAP: cada cuántos minutos revisa (rango en `sync/catalog`). */
+            poll_interval_minutes?: number;
+            imap?: components["schemas"]["SyncImap"];
             label?: string | null;
-            /** @default true */
+            /**
+             * @description ¿Guardar y leer los extractos adjuntos? Apagado: los adjuntos ni se leen ni se guardan.
+             * @default true
+             */
             include_statements: boolean;
             /** @description Elige el subdominio del idioma (`es`, `en`). */
             locale?: string;
@@ -14025,8 +14279,10 @@ export interface components {
             /** Format: uuid */
             connection_id: string;
             /**
-             * @description `paused`: la pausaste. `quiet`: activa y sin correos hace `quiet_days` o más. `error`: el último evento fue rechazado o ilegible. `waiting`: activa y sin ningún correo todavía, aún dentro de la ventana. `ok`: lo demás.
+             * @description `paused`: la pausaste. `quiet`: activa y sin correos hace `quiet_days` o más. `error`: el último evento fue rechazado o ilegible. `waiting`: activa y sin ningún correo todavía, aún dentro de la ventana. `pending`: Graph esperando tu autorización en Microsoft. `reauth`: la credencial dejó de valer (vuelve a autorizar o cambia la contraseña de aplicación). `ok`: lo demás.
              *
+             *     * `pending` - pending
+             *     * `reauth` - reauth
              *     * `ok` - ok
              *     * `quiet` - quiet
              *     * `paused` - paused
@@ -14034,7 +14290,7 @@ export interface components {
              *     * `waiting` - waiting
              */
             state: components["schemas"]["SyncConnectionHealthStateEnum"];
-            status: components["schemas"]["StatusB9bEnum"];
+            status: components["schemas"]["StatusB53Enum"];
             /** Format: date-time */
             last_event_at: string | null;
             /**
@@ -14055,6 +14311,11 @@ export interface components {
             /** Format: date-time */
             last_error_at: string | null;
             rejected_count: number;
+            mode: components["schemas"]["ModeD85Enum"];
+            /** Format: date-time */
+            last_checked_at: string | null;
+            /** Format: date-time */
+            next_check_at: string | null;
             /** @description El umbral del servidor (`FMS_SYNC_HEALTH_DAYS`): días sin correos para avisar. */
             quiet_days: number;
             /** @description Días desde el último correo (o desde que se creó la conexión si no llegó ninguno). */
@@ -14063,20 +14324,28 @@ export interface components {
             quiet: boolean;
         };
         /**
-         * @description * `ok` - ok
+         * @description * `pending` - pending
+         *     * `reauth` - reauth
+         *     * `ok` - ok
          *     * `quiet` - quiet
          *     * `paused` - paused
          *     * `error` - error
          *     * `waiting` - waiting
          * @enum {string}
          */
-        SyncConnectionHealthStateEnum: "ok" | "quiet" | "paused" | "error" | "waiting";
+        SyncConnectionHealthStateEnum: "pending" | "reauth" | "ok" | "quiet" | "paused" | "error" | "waiting";
         SyncConnectionPage: {
             count: number;
             page: number;
             page_size: number;
             results: components["schemas"]["SyncConnection"][];
         };
+        /**
+         * @description * `active` - active
+         *     * `paused` - paused
+         * @enum {string}
+         */
+        SyncConnectionPatchStatusEnum: "active" | "paused";
         SyncDismiss: {
             key: string;
         };
@@ -14096,7 +14365,7 @@ export interface components {
             account_id: string;
             institution_code: string;
             status: components["schemas"]["SyncEventStatusEnum"];
-            auth: components["schemas"]["AuthEnum"];
+            auth: components["schemas"]["SyncEventAuthEnum"];
             error_code: string;
             /** Format: date-time */
             received_at: string;
@@ -14130,6 +14399,13 @@ export interface components {
             suggested_category_id: string | null;
             mail_link: components["schemas"]["MailLink"] | null;
         };
+        /**
+         * @description * `dkim` - DKIM
+         *     * `arc` - ARC
+         *     * `none` - None
+         * @enum {string}
+         */
+        SyncEventAuthEnum: "dkim" | "arc" | "none";
         SyncEventModify: {
             type?: components["schemas"]["AmountTypeEnum"];
             /** @example 180000 */
@@ -14166,12 +14442,82 @@ export interface components {
             /** @description Cuántas propuestas esperan en «Por revisar». */
             proposed: number;
         };
+        /** @description Un buzón IMAP del usuario. TLS siempre (993). La contraseña es de escritura única: no vuelve en ninguna respuesta. */
+        SyncImap: {
+            /** @description El servidor IMAP (un nombre público, p. ej. `imap.gmail.com`). */
+            host: string;
+            /**
+             * @description Solo 993 (TLS).
+             * @default 993
+             */
+            port: number;
+            username: string;
+            /** @description Una **contraseña de aplicación** (no la de tu cuenta). Abre **todo** el buzón: usa una cuenta personal si puedes. */
+            password: string;
+            /** @default INBOX */
+            folder: string;
+            /** @default password */
+            auth: components["schemas"]["Auth080Enum"];
+            /** @description Debe ser `true`: la persona sabe que estas credenciales abren todo su buzón (el FMS solo pide los mensajes del banco, en solo lectura). */
+            acknowledge_full_access: boolean;
+        };
+        /** @description Un buzón IMAP del usuario. TLS siempre (993). La contraseña es de escritura única: no vuelve en ninguna respuesta. */
+        SyncImapChange: {
+            /** @description El servidor IMAP (un nombre público, p. ej. `imap.gmail.com`). */
+            host: string;
+            /**
+             * @description Solo 993 (TLS).
+             * @default 993
+             */
+            port: number;
+            username: string;
+            /** @description Una **contraseña de aplicación** (no la de tu cuenta). Abre **todo** el buzón: usa una cuenta personal si puedes. */
+            password: string;
+            /** @default INBOX */
+            folder: string;
+            /** @default password */
+            auth: components["schemas"]["Auth080Enum"];
+            /** @description Debe ser `true`: la persona sabe que estas credenciales abren todo su buzón (el FMS solo pide los mensajes del banco, en solo lectura). */
+            acknowledge_full_access: boolean;
+        };
         SyncInstitution: {
             id: number;
             code: string;
             name: string;
             /** @description Nequi y Nu: se activan desde la app móvil (en la web no se crean). */
             mobile_only: boolean;
+        };
+        SyncInterval: {
+            min: number;
+            max: number;
+            default: number;
+        };
+        /** @description El buzón de una conexión de Graph o IMAP. **Nunca la credencial** (escritura única); el usuario sale enmascarado. */
+        SyncMailbox: {
+            kind: components["schemas"]["Kind4e2Enum"];
+            host: string | null;
+            port: number | null;
+            folder: string | null;
+            /** @description El usuario o la cuenta de Microsoft **enmascarados** (`p•••@correo.com`). Completos solo con `mailbox/reveal` (reautenticación). */
+            account_hint: string | null;
+            /** @description IMAP: el servidor admite IDLE (aviso instantáneo). */
+            supports_idle: boolean;
+            /** @description Si hay aviso instantáneo: una suscripción de Microsoft viva (Graph) o IDLE (IMAP). Siempre hay además la revisión por intervalo. */
+            instant: boolean;
+            /** Format: date-time */
+            credential_set_at: string | null;
+        };
+        SyncMailboxReveal: {
+            kind: components["schemas"]["Kind4e2Enum"];
+            host: string | null;
+            port: number | null;
+            folder: string | null;
+            /** @description IMAP: el usuario completo. */
+            username: string | null;
+            /** @description Graph: la cuenta de Microsoft completa. */
+            account: string | null;
+            /** Format: date-time */
+            credential_set_at: string | null;
         };
         SyncRuleSuggestion: {
             /** @description Para descartarla (`rule-suggestions/dismiss`). */
@@ -28665,6 +29011,64 @@ export interface operations {
             };
         };
     };
+    fmsSyncConnectionCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncCheck"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El estado actual no lo permite. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsSyncConnectionHealth: {
         parameters: {
             query?: never;
@@ -28705,6 +29109,193 @@ export interface operations {
             };
             /** @description No existe (o es de otro usuario). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionMailbox: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncImapChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConnection"];
+                };
+            };
+            /** @description Cuerpo inválido o falta `Idempotency-Key`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionMailboxReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncMailboxReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionReauthorize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                household_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConnection"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El estado actual no lo permite. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -37688,6 +38279,63 @@ export interface operations {
             };
         };
     };
+    fmsSyncConnectionCheck_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncCheck"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El estado actual no lo permite. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsSyncConnectionHealth_2: {
         parameters: {
             query?: never;
@@ -37727,6 +38375,190 @@ export interface operations {
             };
             /** @description No existe (o es de otro usuario). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionMailbox_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncImapChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConnection"];
+                };
+            };
+            /** @description Cuerpo inválido o falta `Idempotency-Key`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionMailboxReveal_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncMailboxReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsSyncConnectionReauthorize_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncConnection"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El estado actual no lo permite. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

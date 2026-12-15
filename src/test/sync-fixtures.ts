@@ -9,6 +9,10 @@ export const CATALOG = {
   ],
   providers: ["gmail", "outlook", "other"],
   ingest_domains: { es: "recibir.example.test", default: "ingest.example.test" },
+  modes: { forward: true, graph: true, imap: true },
+  poll_interval: { min: 5, max: 1440, default: 15 },
+  imap_ports: [993],
+  max_senders: 10,
   mail_link_hosts: { gmail: ["mail.google.com"], outlook: ["outlook.live.com"], other: [] as string[] },
 };
 
@@ -40,6 +44,15 @@ export const CONNECTION = {
   forwarding_code_expires_at: null,
   rejected_count: 0,
   address: null,
+  mode: "forward",
+  senders: null as string[] | null,
+  read_from: "both",
+  poll_interval_minutes: null as number | null,
+  last_checked_at: null as string | null,
+  next_check_at: null as string | null,
+  last_error_code: null as string | null,
+  mailbox: null as unknown,
+  authorize_url: null as string | null,
 };
 
 export const EVENT = {

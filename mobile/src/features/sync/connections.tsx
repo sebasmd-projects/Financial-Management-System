@@ -42,6 +42,12 @@ export function ConnectionsScreen() {
   const configured = cat?.configured ?? true;
   const appOnly = (cat?.institutions ?? []).filter((i) => i.mobile_only);
 
+  async function checkNow(connection: SyncConnection) {
+    const result = await api.checkNow(connection.id);
+    if (result.ok) setNote({ text: result.data.queued ? t.checkQueued : t.checkSoon, tone: "positive" });
+    else setNote({ text: failureText(result), tone: "negative" });
+  }
+
   async function patch(connection: SyncConnection, status: "active" | "paused") {
     const result = await api.patchConnection(connection.id, { status });
     if (result.ok) {
@@ -150,7 +156,7 @@ export function ConnectionsScreen() {
         </Card>
       ) : null}
       {connections.map((connection) => (
-        <ConnectionCard key={connection.id} connection={connection} writable={writable} onHow={() => setDialog({ kind: "how", connection })} onFlip={() => void patch(connection, connection.status === "paused" ? "active" : "paused")} onRotate={() => confirmRotate(connection)} onRemove={() => confirmRemove(connection)} />
+        <ConnectionCard key={connection.id} connection={connection} writable={writable} onHow={() => setDialog({ kind: "how", connection })} onFlip={() => void patch(connection, connection.status === "paused" ? "active" : "paused")} onRotate={() => confirmRotate(connection)} onRemove={() => confirmRemove(connection)} onCheck={() => void checkNow(connection)} />
       ))}
 
       <Sheet open={dialog?.kind === "add"} title={es.sync.wizard.title} onClose={close}>
@@ -166,7 +172,9 @@ export function ConnectionsScreen() {
   );
 }
 
-function ConnectionCard({ connection, writable, onHow, onFlip, onRotate, onRemove }: { connection: SyncConnection; writable: boolean; onHow: () => void; onFlip: () => void; onRotate: () => void; onRemove: () => void }) {
+function ConnectionCard({ connection, writable, onHow, onFlip, onRotate, onRemove, onCheck }: { connection: SyncConnection; writable: boolean; onHow: () => void; onFlip: () => void; onRotate: () => void; onRemove: () => void; onCheck: () => void }) {
+  const pulled = connection.mode !== "forward";
+  const needsAuth = connection.status === "reauth" || connection.status === "pending";
   // La salud la calcula el servidor (`sync/connections/{id}/health`); aquí no hay una regla de días.
   const serverHealth = useResource<SyncConnectionHealth>(useScopedPath(syncPaths.health(connection.id)));
   const reloadHealth = serverHealth.reload;
@@ -187,7 +195,10 @@ function ConnectionCard({ connection, writable, onHow, onFlip, onRotate, onRemov
     <Card>
       <AppText kind="titleS">{name}</AppText>
       <AppText tone="secondary">{fill(t.account, { name: connection.account_name })}</AppText>
-      {provider ? <AppText tone="secondary">{fill(t.provider, { name: provider })}</AppText> : null}
+      {provider && !pulled ? <AppText tone="secondary">{fill(t.provider, { name: provider })}</AppText> : null}
+      {pulled ? <AppText tone="secondary">{fill(t.mode, { name: t.modeLabels[connection.mode] ?? connection.mode, n: String(connection.poll_interval_minutes ?? "") })}</AppText> : null}
+      {pulled && connection.mailbox?.account_hint ? <AppText kind="caption" tone="secondary">{connection.mailbox.account_hint}</AppText> : null}
+      {needsAuth ? <AppText tone="negative">{t.authNeeded}</AppText> : null}
       <AppText kind="caption" tone={paused ? "secondary" : "positive"}>
         {paused ? t.paused : t.active}
         {connection.include_statements ? ` · ${t.statements}` : ""}
@@ -208,9 +219,10 @@ function ConnectionCard({ connection, writable, onHow, onFlip, onRotate, onRemov
       ) : null}
       {connection.is_manager && writable ? (
         <View style={styles.group}>
-          <Button label={t.howTo} kind="secondary" onPress={onHow} />
-          <Button label={paused ? t.resume : t.pause} kind="secondary" onPress={onFlip} />
-          <Button label={t.rotate} kind="secondary" onPress={onRotate} />
+          {!pulled ? <Button label={t.howTo} kind="secondary" onPress={onHow} /> : null}
+          {pulled && !needsAuth ? <Button label={t.checkNow} kind="secondary" onPress={onCheck} /> : null}
+          {!needsAuth ? <Button label={paused ? t.resume : t.pause} kind="secondary" onPress={onFlip} /> : null}
+          {!pulled ? <Button label={t.rotate} kind="secondary" onPress={onRotate} /> : null}
           <Button label={t.remove} kind="ghost" onPress={onRemove} />
         </View>
       ) : null}

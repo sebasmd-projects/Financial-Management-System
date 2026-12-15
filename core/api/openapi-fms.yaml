@@ -13282,9 +13282,12 @@ paths:
             `reauthentication_required`.'
     post:
       operationId: fmsSyncConnectionCreate
-      description: Exige reautenticación reciente (403 `reauthentication_required`).
+      description: 'Exige reautenticación reciente (403 `reauthentication_required`).
         Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key`
-        devuelve la conexión (200) **sin** la dirección.
+        devuelve la conexión (200) **sin** la dirección ni `authorize_url`. `mode=graph`
+        deja la conexión `pending` y devuelve `authorize_url` (Microsoft); `mode=imap`
+        exige `imap` con `acknowledge_full_access: true` y prueba la credencial antes
+        de guardarla.'
       summary: 'Conectar un banco: crea la dirección única de reenvío (128 bits) y
         la devuelve **una sola vez**'
       parameters:
@@ -13528,6 +13531,63 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/households/{household_id}/sync/connections/{id}/check:
+    post:
+      operationId: fmsSyncConnectionCheck
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Revisar ahora el buzón (Graph e IMAP). Como mucho una vez por minuto
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncCheck'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: El estado actual no lo permite.
   /api/fms/v1/households/{household_id}/sync/connections/{id}/health:
     get:
       operationId: fmsSyncConnectionHealth
@@ -13580,6 +13640,192 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/households/{household_id}/sync/connections/{id}/mailbox:
+    put:
+      operationId: fmsSyncConnectionMailbox
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Cambiar la credencial del buzón IMAP (se prueba antes; reautenticación).
+        La contraseña no vuelve en ninguna respuesta
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncImapChange'
+        required: true
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConnection'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cuerpo inválido o falta `Idempotency-Key`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
+  /api/fms/v1/households/{household_id}/sync/connections/{id}/mailbox/reveal:
+    post:
+      operationId: fmsSyncConnectionMailboxReveal
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Ver el servidor, la carpeta y el usuario del buzón sin enmascarar (reautenticación).
+        Nunca la contraseña ni el token
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncMailboxReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+  /api/fms/v1/households/{household_id}/sync/connections/{id}/reauthorize:
+    post:
+      operationId: fmsSyncConnectionReauthorize
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: 'Volver a autorizar una conexión de Graph: devuelve la URL de Microsoft
+        (reautenticación)'
+      parameters:
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConnection'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: El estado actual no lo permite.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
   /api/fms/v1/households/{household_id}/sync/connections/{id}/rotate:
     post:
       operationId: fmsSyncConnectionRotate
@@ -21701,9 +21947,12 @@ paths:
             `reauthentication_required`.'
     post:
       operationId: fmsSyncConnectionCreate_2
-      description: Exige reautenticación reciente (403 `reauthentication_required`).
+      description: 'Exige reautenticación reciente (403 `reauthentication_required`).
         Nequi y Nu solo desde la app (403 `activate_from_app`). Repetir la `Idempotency-Key`
-        devuelve la conexión (200) **sin** la dirección.
+        devuelve la conexión (200) **sin** la dirección ni `authorize_url`. `mode=graph`
+        deja la conexión `pending` y devuelve `authorize_url` (Microsoft); `mode=imap`
+        exige `imap` con `acknowledge_full_access: true` y prueba la credencial antes
+        de guardarla.'
       summary: 'Conectar un banco: crea la dirección única de reenvío (128 bits) y
         la devuelve **una sola vez**'
       parameters:
@@ -21923,6 +22172,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/sync/connections/{id}/check:
+    post:
+      operationId: fmsSyncConnectionCheck_2
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Revisar ahora el buzón (Graph e IMAP). Como mucho una vez por minuto
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sync
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncCheck'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: El estado actual no lo permite.
   /api/fms/v1/sync/connections/{id}/health:
     get:
       operationId: fmsSyncConnectionHealth_2
@@ -21969,6 +22269,174 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/sync/connections/{id}/mailbox:
+    put:
+      operationId: fmsSyncConnectionMailbox_2
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Cambiar la credencial del buzón IMAP (se prueba antes; reautenticación).
+        La contraseña no vuelve en ninguna respuesta
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sync
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncImapChange'
+        required: true
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConnection'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cuerpo inválido o falta `Idempotency-Key`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
+  /api/fms/v1/sync/connections/{id}/mailbox/reveal:
+    post:
+      operationId: fmsSyncConnectionMailboxReveal_2
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Ver el servidor, la carpeta y el usuario del buzón sin enmascarar (reautenticación).
+        Nunca la contraseña ni el token
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sync
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncMailboxReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+  /api/fms/v1/sync/connections/{id}/reauthorize:
+    post:
+      operationId: fmsSyncConnectionReauthorize_2
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: 'Volver a autorizar una conexión de Graph: devuelve la URL de Microsoft
+        (reautenticación)'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sync
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncConnection'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: El estado actual no lo permite.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
   /api/fms/v1/sync/connections/{id}/rotate:
     post:
       operationId: fmsSyncConnectionRotate_2
@@ -23899,16 +24367,11 @@ components:
         * `reopen` - reopen
         * `adjust` - adjust
         * `alert` - alert
-    AuthEnum:
+    Auth080Enum:
       enum:
-      - dkim
-      - arc
-      - none
+      - password
       type: string
-      description: |-
-        * `dkim` - DKIM
-        * `arc` - ARC
-        * `none` - None
+      description: '* `password` - password'
     AuthModeEnum:
       enum:
       - cookie
@@ -30286,6 +30749,14 @@ components:
       required:
       - id
       - label
+    Kind4e2Enum:
+      enum:
+      - graph
+      - imap
+      type: string
+      description: |-
+        * `graph` - graph
+        * `imap` - imap
     Kind963Enum:
       enum:
       - income
@@ -31725,6 +32196,16 @@ components:
           description: La contraparte que se queda con todo.
       required:
       - into
+    ModeD85Enum:
+      enum:
+      - forward
+      - graph
+      - imap
+      type: string
+      description: |-
+        * `forward` - Forwarding
+        * `graph` - Microsoft Graph
+        * `imap` - IMAP
     MonthPoint:
       type: object
       properties:
@@ -34166,8 +34647,18 @@ components:
           maxLength: 60
         include_statements:
           type: boolean
+        senders:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          maxItems: 10
+        read_from:
+          $ref: '#/components/schemas/ReadFromEnum'
+        poll_interval_minutes:
+          type: integer
         status:
-          $ref: '#/components/schemas/StatusB9bEnum'
+          $ref: '#/components/schemas/SyncConnectionPatchStatusEnum'
         provider:
           $ref: '#/components/schemas/ProviderEnum'
     PatchedUserParameterClose:
@@ -35238,6 +35729,16 @@ components:
       description: |-
         * `fixed` - fixed
         * `variable` - variable
+    ReadFromEnum:
+      enum:
+      - body
+      - attachments
+      - both
+      type: string
+      description: |-
+        * `body` - Message body
+        * `attachments` - Attached statements
+        * `both` - Both
     ReconcileInput:
       type: object
       properties:
@@ -37234,14 +37735,18 @@ components:
       required:
       - statement
       - statements
-    StatusB9bEnum:
+    StatusB53Enum:
       enum:
       - active
       - paused
+      - pending
+      - reauth
       type: string
       description: |-
         * `active` - Active
         * `paused` - Paused
+        * `pending` - Waiting for authorization
+        * `reauth` - Needs authorization again
     StrategyOutcome:
       type: object
       properties:
@@ -37598,6 +38103,25 @@ components:
           additionalProperties:
             type: string
           description: El subdominio de ingesta por idioma (`es`, `en`...) y `default`.
+        modes:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: 'Qué conectores ofrece este servidor: `forward` (reenvío),
+            `graph` (Microsoft; solo si está configurado) e `imap`.'
+        poll_interval:
+          allOf:
+          - $ref: '#/components/schemas/SyncInterval'
+          description: 'El rango en minutos para «revisar cada»: lo que el usuario
+            puede elegir en las conexiones de Graph e IMAP.'
+        imap_ports:
+          type: array
+          items:
+            type: integer
+          description: Los puertos IMAP que se aceptan (siempre TLS).
+        max_senders:
+          type: integer
+          description: Cuántos remitentes (direcciones o dominios) admite una conexión.
         mail_link_hosts:
           type: object
           additionalProperties:
@@ -37609,10 +38133,22 @@ components:
             cuyo host esté aquí (con `noopener noreferrer`).
       required:
       - configured
+      - imap_ports
       - ingest_domains
       - institutions
       - mail_link_hosts
+      - max_senders
+      - modes
+      - poll_interval
       - providers
+    SyncCheck:
+      type: object
+      properties:
+        queued:
+          type: boolean
+          description: '`true`: se encoló una revisión; `false`: ya había una reciente.'
+      required:
+      - queued
     SyncConnection:
       type: object
       properties:
@@ -37631,7 +38167,7 @@ components:
         account_name:
           type: string
         status:
-          $ref: '#/components/schemas/StatusB9bEnum'
+          $ref: '#/components/schemas/StatusB53Enum'
         include_statements:
           type: boolean
         last_event_at:
@@ -37684,6 +38220,57 @@ components:
           format: date-time
         rejected_count:
           type: integer
+        mode:
+          $ref: '#/components/schemas/ModeD85Enum'
+        senders:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: 'De quién acepta correo la conexión (direcciones o dominios).
+            Vacía: los dominios de firma de la institución. Solo para quien la gestiona.'
+        read_from:
+          description: |-
+            Dónde lee: el cuerpo, los extractos adjuntos o los dos.
+
+            * `body` - Message body
+            * `attachments` - Attached statements
+            * `both` - Both
+          oneOf:
+          - $ref: '#/components/schemas/ReadFromEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        poll_interval_minutes:
+          type:
+          - integer
+          - 'null'
+          description: Cada cuántos minutos revisa (Graph e IMAP). `null` en el reenvío.
+        last_checked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        next_check_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_error_code:
+          type:
+          - string
+          - 'null'
+          description: El código del último fallo de la revisión (nunca su contenido).
+        mailbox:
+          oneOf:
+          - $ref: '#/components/schemas/SyncMailbox'
+          - type: 'null'
+          description: Solo para quien la gestiona.
+        authorize_url:
+          type:
+          - string
+          - 'null'
+          description: 'Graph: la URL de Microsoft para autorizar. Solo en la respuesta
+            de crear y de `reauthorize`: abrirla en el navegador.'
         address:
           type:
           - string
@@ -37694,6 +38281,7 @@ components:
       - account_id
       - account_name
       - address
+      - authorize_url
       - created_at
       - domain
       - forwarding_code
@@ -37705,10 +38293,18 @@ components:
       - institution_name
       - is_manager
       - label
+      - last_checked_at
+      - last_error_code
       - last_event_at
+      - mailbox
+      - mode
+      - next_check_at
+      - poll_interval_minutes
       - provider
+      - read_from
       - rejected_count
       - rotated_at
+      - senders
       - status
     SyncConnectionCreate:
       type: object
@@ -37718,8 +38314,43 @@ components:
         account_id:
           type: string
           format: uuid
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/ModeD85Enum'
+          default: forward
+          description: |-
+            `forward`: reenvío a la dirección única. `graph`: Microsoft Graph (devuelve `authorize_url`). `imap`: IMAP con contraseña de aplicación (`imap` obligatorio).
+
+            * `forward` - Forwarding
+            * `graph` - Microsoft Graph
+            * `imap` - IMAP
         provider:
-          $ref: '#/components/schemas/ProviderEnum'
+          allOf:
+          - $ref: '#/components/schemas/ProviderEnum'
+          description: |-
+            Obligatorio en `forward`; en `graph` es siempre `outlook`; en `imap` por defecto `other`.
+
+            * `gmail` - Gmail
+            * `outlook` - Outlook.com
+            * `other` - Other
+        senders:
+          type: array
+          items:
+            type: string
+            maxLength: 254
+          description: 'De quién acepta correo (direcciones `alertas@banco.com` o
+            dominios `banco.com`), dentro de los dominios de firma de la institución.
+            Vacío: todos los de la institución.'
+          maxItems: 10
+        read_from:
+          allOf:
+          - $ref: '#/components/schemas/ReadFromEnum'
+          default: both
+        poll_interval_minutes:
+          type: integer
+          description: 'Graph e IMAP: cada cuántos minutos revisa (rango en `sync/catalog`).'
+        imap:
+          $ref: '#/components/schemas/SyncImap'
         label:
           type:
           - string
@@ -37728,6 +38359,8 @@ components:
         include_statements:
           type: boolean
           default: true
+          description: '¿Guardar y leer los extractos adjuntos? Apagado: los adjuntos
+            ni se leen ni se guardan.'
         locale:
           type: string
           description: Elige el subdominio del idioma (`es`, `en`).
@@ -37739,7 +38372,6 @@ components:
       required:
       - account_id
       - institution_id
-      - provider
     SyncConnectionHealth:
       type: object
       properties:
@@ -37750,15 +38382,17 @@ components:
           allOf:
           - $ref: '#/components/schemas/SyncConnectionHealthStateEnum'
           description: |-
-            `paused`: la pausaste. `quiet`: activa y sin correos hace `quiet_days` o más. `error`: el último evento fue rechazado o ilegible. `waiting`: activa y sin ningún correo todavía, aún dentro de la ventana. `ok`: lo demás.
+            `paused`: la pausaste. `quiet`: activa y sin correos hace `quiet_days` o más. `error`: el último evento fue rechazado o ilegible. `waiting`: activa y sin ningún correo todavía, aún dentro de la ventana. `pending`: Graph esperando tu autorización en Microsoft. `reauth`: la credencial dejó de valer (vuelve a autorizar o cambia la contraseña de aplicación). `ok`: lo demás.
 
+            * `pending` - pending
+            * `reauth` - reauth
             * `ok` - ok
             * `quiet` - quiet
             * `paused` - paused
             * `error` - error
             * `waiting` - waiting
         status:
-          $ref: '#/components/schemas/StatusB9bEnum'
+          $ref: '#/components/schemas/StatusB53Enum'
         last_event_at:
           type:
           - string
@@ -37792,6 +38426,18 @@ components:
           format: date-time
         rejected_count:
           type: integer
+        mode:
+          $ref: '#/components/schemas/ModeD85Enum'
+        last_checked_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        next_check_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         quiet_days:
           type: integer
           description: 'El umbral del servidor (`FMS_SYNC_HEALTH_DAYS`): días sin
@@ -37806,10 +38452,13 @@ components:
       required:
       - connection_id
       - days_since_last_event
+      - last_checked_at
       - last_error_at
       - last_error_code
       - last_event_at
       - last_event_status
+      - mode
+      - next_check_at
       - quiet
       - quiet_days
       - rejected_count
@@ -37817,6 +38466,8 @@ components:
       - status
     SyncConnectionHealthStateEnum:
       enum:
+      - pending
+      - reauth
       - ok
       - quiet
       - paused
@@ -37824,6 +38475,8 @@ components:
       - waiting
       type: string
       description: |-
+        * `pending` - pending
+        * `reauth` - reauth
         * `ok` - ok
         * `quiet` - quiet
         * `paused` - paused
@@ -37847,6 +38500,14 @@ components:
       - page
       - page_size
       - results
+    SyncConnectionPatchStatusEnum:
+      enum:
+      - active
+      - paused
+      type: string
+      description: |-
+        * `active` - active
+        * `paused` - paused
     SyncDismiss:
       type: object
       properties:
@@ -37888,7 +38549,7 @@ components:
         status:
           $ref: '#/components/schemas/SyncEventStatusEnum'
         auth:
-          $ref: '#/components/schemas/AuthEnum'
+          $ref: '#/components/schemas/SyncEventAuthEnum'
         error_code:
           type: string
         received_at:
@@ -37997,6 +38658,16 @@ components:
       - rule_id
       - status
       - suggested_category_id
+    SyncEventAuthEnum:
+      enum:
+      - dkim
+      - arc
+      - none
+      type: string
+      description: |-
+        * `dkim` - DKIM
+        * `arc` - ARC
+        * `none` - None
     SyncEventModify:
       type: object
       properties:
@@ -38078,6 +38749,84 @@ components:
           description: Cuántas propuestas esperan en «Por revisar».
       required:
       - proposed
+    SyncImap:
+      type: object
+      description: 'Un buzón IMAP del usuario. TLS siempre (993). La contraseña es
+        de escritura única: no vuelve en ninguna respuesta.'
+      properties:
+        host:
+          type: string
+          description: El servidor IMAP (un nombre público, p. ej. `imap.gmail.com`).
+          maxLength: 253
+        port:
+          type: integer
+          default: 993
+          description: Solo 993 (TLS).
+        username:
+          type: string
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          description: 'Una **contraseña de aplicación** (no la de tu cuenta). Abre
+            **todo** el buzón: usa una cuenta personal si puedes.'
+          maxLength: 256
+        folder:
+          type: string
+          default: INBOX
+          maxLength: 120
+        auth:
+          allOf:
+          - $ref: '#/components/schemas/Auth080Enum'
+          default: password
+        acknowledge_full_access:
+          type: boolean
+          description: 'Debe ser `true`: la persona sabe que estas credenciales abren
+            todo su buzón (el FMS solo pide los mensajes del banco, en solo lectura).'
+      required:
+      - acknowledge_full_access
+      - host
+      - password
+      - username
+    SyncImapChange:
+      type: object
+      description: 'Un buzón IMAP del usuario. TLS siempre (993). La contraseña es
+        de escritura única: no vuelve en ninguna respuesta.'
+      properties:
+        host:
+          type: string
+          description: El servidor IMAP (un nombre público, p. ej. `imap.gmail.com`).
+          maxLength: 253
+        port:
+          type: integer
+          default: 993
+          description: Solo 993 (TLS).
+        username:
+          type: string
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          description: 'Una **contraseña de aplicación** (no la de tu cuenta). Abre
+            **todo** el buzón: usa una cuenta personal si puedes.'
+          maxLength: 256
+        folder:
+          type: string
+          default: INBOX
+          maxLength: 120
+        auth:
+          allOf:
+          - $ref: '#/components/schemas/Auth080Enum'
+          default: password
+        acknowledge_full_access:
+          type: boolean
+          description: 'Debe ser `true`: la persona sabe que estas credenciales abren
+            todo su buzón (el FMS solo pide los mensajes del banco, en solo lectura).'
+      required:
+      - acknowledge_full_access
+      - host
+      - password
+      - username
     SyncInstitution:
       type: object
       properties:
@@ -38096,6 +38845,105 @@ components:
       - id
       - mobile_only
       - name
+    SyncInterval:
+      type: object
+      properties:
+        min:
+          type: integer
+        max:
+          type: integer
+        default:
+          type: integer
+      required:
+      - default
+      - max
+      - min
+    SyncMailbox:
+      type: object
+      description: El buzón de una conexión de Graph o IMAP. **Nunca la credencial**
+        (escritura única); el usuario sale enmascarado.
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind4e2Enum'
+        host:
+          type:
+          - string
+          - 'null'
+        port:
+          type:
+          - integer
+          - 'null'
+        folder:
+          type:
+          - string
+          - 'null'
+        account_hint:
+          type:
+          - string
+          - 'null'
+          description: El usuario o la cuenta de Microsoft **enmascarados** (`p•••@correo.com`).
+            Completos solo con `mailbox/reveal` (reautenticación).
+        supports_idle:
+          type: boolean
+          description: 'IMAP: el servidor admite IDLE (aviso instantáneo).'
+        instant:
+          type: boolean
+          description: 'Si hay aviso instantáneo: una suscripción de Microsoft viva
+            (Graph) o IDLE (IMAP). Siempre hay además la revisión por intervalo.'
+        credential_set_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - account_hint
+      - credential_set_at
+      - folder
+      - host
+      - instant
+      - kind
+      - port
+      - supports_idle
+    SyncMailboxReveal:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind4e2Enum'
+        host:
+          type:
+          - string
+          - 'null'
+        port:
+          type:
+          - integer
+          - 'null'
+        folder:
+          type:
+          - string
+          - 'null'
+        username:
+          type:
+          - string
+          - 'null'
+          description: 'IMAP: el usuario completo.'
+        account:
+          type:
+          - string
+          - 'null'
+          description: 'Graph: la cuenta de Microsoft completa.'
+        credential_set_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - account
+      - credential_set_at
+      - folder
+      - host
+      - kind
+      - port
+      - username
     SyncRuleSuggestion:
       type: object
       properties:

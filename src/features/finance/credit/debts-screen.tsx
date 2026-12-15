@@ -10,6 +10,7 @@ import { useResource } from "../hooks";
 import { Badge, Empty, ErrorState, Loading, Modal, Money, Progress, ScreenHeader, Segmented } from "../kit";
 import { CreditTabs } from "./credit-tabs";
 import { RemoveDialog } from "../shared/remove";
+import { InfoSection } from "../info/info-section";
 import { DebtEditForm, DebtForm, DebtPayForm, DebtReminderView } from "./debt-dialogs";
 
 type Direction = "owed" | "owe";
@@ -76,7 +77,7 @@ export function DebtsScreen() {
       <ul className="fin-list">
         {list.data?.results.map((debt) => (
           <li key={debt.id}>
-            <DebtCard debt={debt} onRemove={() => setRemoving(debt)} onPay={() => setDialog({ kind: "pay", debt })} onEdit={() => setDialog({ kind: "edit", debt })} onRemind={() => setDialog({ kind: "remind", debt })} />
+            <DebtCard debt={debt} onChanged={list.reload} onRemove={() => setRemoving(debt)} onPay={() => setDialog({ kind: "pay", debt })} onEdit={() => setDialog({ kind: "edit", debt })} onRemind={() => setDialog({ kind: "remind", debt })} />
           </li>
         ))}
       </ul>
@@ -107,10 +108,11 @@ export function DebtsScreen() {
   );
 }
 
-function DebtCard({ debt, onPay, onEdit, onRemind, onRemove }: { debt: Debt; onPay: () => void; onEdit: () => void; onRemind: () => void; onRemove: () => void }) {
+function DebtCard({ debt, onChanged, onPay, onEdit, onRemind, onRemove }: { debt: Debt; onChanged: () => void; onPay: () => void; onEdit: () => void; onRemind: () => void; onRemove: () => void }) {
   const { dict } = useI18n();
   const t = dict.fin.credit.debts;
   const [showPayments, setShowPayments] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
   const open = debt.status === "open";
   return (
     <article className="fin-card" aria-label={debt.person}>
@@ -151,8 +153,12 @@ function DebtCard({ debt, onPay, onEdit, onRemind, onRemove }: { debt: Debt; onP
         <button type="button" className="button button--ghost" aria-expanded={showPayments} onClick={() => setShowPayments((v) => !v)}>
           {t.payments}
         </button>
+        <button type="button" className="button button--ghost" aria-expanded={showInfo} onClick={() => setShowInfo((v) => !v)}>
+          {dict.fin.info.title}
+        </button>
       </div>
       {showPayments && <PaymentsList debtId={debt.id} />}
+      {showInfo && <InfoSection root="debts" id={debt.id} info={debt.info} onChanged={onChanged} />}
     </article>
   );
 }

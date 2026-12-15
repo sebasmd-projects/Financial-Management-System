@@ -291,6 +291,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: El estado actual no lo permite.
+  /api/fms/v1/accounts/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsAccountInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una cuenta (reautenticación si la sesión no
+        confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría
+        sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - accounts
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/accounts/{id}/share:
     post:
       operationId: fmsAccountShare
@@ -1986,6 +2045,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/budgets/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsBudgetInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de un presupuesto (reautenticación si la sesión
+        no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu
+        auditoría sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - budgets
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/budgets/suggestions:
     get:
       operationId: fmsBudgetSuggestions
@@ -2650,6 +2768,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/cards/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsCardInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una tarjeta (reautenticación si la sesión no
+        confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría
+        sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - cards
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/cards/{id}/interest:
     post:
       operationId: fmsCardInterest
@@ -5577,6 +5754,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: El estado actual no lo permite.
+  /api/fms/v1/debts/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsDebtInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una deuda personal (reautenticación si la sesión
+        no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu
+        auditoría sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - debts
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/debts/{id}/payments:
     get:
       operationId: fmsDebtPayments
@@ -7130,6 +7366,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Valida pero no se puede aplicar (`code` dice por qué).
+  /api/fms/v1/goals/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsGoalInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una meta (reautenticación si la sesión no confirmó
+        la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin
+        el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - goals
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/health:
     get:
       operationId: fmsHealth
@@ -7753,6 +8048,71 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: El estado actual no lo permite.
+  /api/fms/v1/households/{household_id}/accounts/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsAccountInfoReveal_2
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una cuenta (reautenticación si la sesión no
+        confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría
+        sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: household_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - households
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/households/{household_id}/accounts/{id}/unshare:
     post:
       operationId: fmsAccountUnshare
@@ -15216,6 +15576,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: El estado actual no lo permite.
+  /api/fms/v1/loans/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsLoanInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de un préstamo (reautenticación si la sesión no
+        confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría
+        sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - loans
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/loans/{id}/installments/{number}/pay:
     post:
       operationId: fmsLoanPay
@@ -19593,6 +20012,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: No existe (o es de otro usuario).
+  /api/fms/v1/recurrences/{id}/info/{field_id}/reveal:
+    post:
+      operationId: fmsRecurrenceInfoReveal
+      description: '`POST` para que nada viaje en la URL ni quede en una caché. Solo
+        campos marcados sensibles; en un hogar, solo propietario, administrador y
+        editor.'
+      summary: Ver un dato sensible de una recurrencia (reautenticación si la sesión
+        no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu
+        auditoría sin el valor)
+      parameters:
+      - in: path
+        name: field_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - recurrences
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InfoReveal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Demasiadas peticiones (cupo de la ruta).
   /api/fms/v1/recurrences/detected:
     post:
       operationId: fmsRecurrenceDetectedCreate
@@ -22717,6 +23195,10 @@ components:
     Account:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         id:
           type: string
           format: uuid
@@ -22772,6 +23254,7 @@ components:
       - enforce_funds
       - gmf_exempt
       - id
+      - info
       - institution
       - is_default
       - kind
@@ -22787,6 +23270,10 @@ components:
     AccountCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -23587,6 +24074,10 @@ components:
     Budget:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         id:
           type: string
           format: uuid
@@ -23675,6 +24166,7 @@ components:
       - exceed_percent
       - exceeded_by
       - id
+      - info
       - label
       - limit
       - movements_filter
@@ -23692,6 +24184,10 @@ components:
     BudgetCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         dimension:
           $ref: '#/components/schemas/BudgetDimensionEnum'
         target_id:
@@ -24075,6 +24571,10 @@ components:
     Card:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         warnings:
           type: array
           items:
@@ -24184,6 +24684,7 @@ components:
       - cut_day
       - handling_fee
       - id
+      - info
       - installment_system
       - insurance
       - is_default
@@ -24262,6 +24763,10 @@ components:
     CardCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -25961,6 +26466,10 @@ components:
     Debt:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         id:
           type: string
           format: uuid
@@ -26014,6 +26523,7 @@ components:
       - direction
       - due_date
       - id
+      - info
       - note
       - overdue
       - paid_percent
@@ -26025,6 +26535,10 @@ components:
     DebtCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         direction:
           $ref: '#/components/schemas/DebtDirectionEnum'
         person:
@@ -27979,6 +28493,10 @@ components:
     Goal:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         id:
           type: string
           format: uuid
@@ -28045,6 +28563,7 @@ components:
       required:
       - account_id
       - id
+      - info
       - kind
       - monthly_needed
       - months_left
@@ -28078,6 +28597,10 @@ components:
     GoalCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -29337,6 +29860,109 @@ components:
       required:
       - indicators
       - month
+    Info:
+      type: object
+      properties:
+        notes:
+          type:
+          - string
+          - 'null'
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/InfoField'
+      required:
+      - fields
+      - notes
+    InfoField:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/InfoFieldKindEnum'
+        label:
+          type: string
+        sensitive:
+          type: boolean
+        has_value:
+          type: boolean
+        value:
+          type:
+          - string
+          - 'null'
+          description: '`null` si el campo es sensible: solo `POST …/info/{id}/reveal`
+            lo entrega.'
+      required:
+      - has_value
+      - id
+      - kind
+      - label
+      - sensitive
+      - value
+    InfoFieldInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: 'El de un campo existente: sin `value` conserva el suyo. Uno
+            desconocido crea un campo nuevo.'
+        kind:
+          $ref: '#/components/schemas/InfoFieldKindEnum'
+        label:
+          type: string
+          maxLength: 60
+        value:
+          type: string
+          description: 'Obligatorio en un campo nuevo. `url`: solo https, sin usuario
+            ni contraseña. No se puede quitar `sensitive` sin mandarlo.'
+          maxLength: 1000
+        sensitive:
+          type: boolean
+          description: '`secret` siempre es sensible. Ausente: se conserva.'
+      required:
+      - kind
+      - label
+    InfoFieldKindEnum:
+      enum:
+      - text
+      - reference
+      - url
+      - username
+      - secret
+      type: string
+      description: |-
+        * `text` - text
+        * `reference` - reference
+        * `url` - url
+        * `username` - username
+        * `secret` - secret
+    InfoInput:
+      type: object
+      properties:
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/InfoFieldInput'
+          description: Sustituye la lista entera, en este orden (hasta 20).
+    InfoReveal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        value:
+          type: string
+      required:
+      - id
+      - value
     InstallmentEffect:
       type: object
       properties:
@@ -29909,6 +30535,10 @@ components:
     Loan:
       type: object
       properties:
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         warnings:
           type: array
           items:
@@ -30028,6 +30658,7 @@ components:
       - first_period_may_vary
       - id
       - index_key
+      - info
       - installments_paid
       - insurance
       - interest_paid_total
@@ -30050,6 +30681,10 @@ components:
     LoanCreate:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -32803,6 +33438,10 @@ components:
     PatchedAccountPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -32839,6 +33478,10 @@ components:
     PatchedBudgetPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         limit:
           type: string
           pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
@@ -32873,6 +33516,10 @@ components:
     PatchedCardPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -33032,6 +33679,10 @@ components:
     PatchedDebtPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         due_date:
           type:
           - string
@@ -33066,6 +33717,10 @@ components:
     PatchedGoalPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -33095,6 +33750,10 @@ components:
     PatchedLoanPatch:
       type: object
       properties:
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         name:
           type: string
           maxLength: 80
@@ -33389,6 +34048,10 @@ components:
           - 'null'
           maximum: 365
           minimum: 0
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
         frequency:
           $ref: '#/components/schemas/FrequencyEnum'
         start_date:
@@ -34979,6 +35642,10 @@ components:
           type:
           - integer
           - 'null'
+        info:
+          allOf:
+          - $ref: '#/components/schemas/Info'
+          description: Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`).
         next_dates:
           type: array
           items:
@@ -34996,6 +35663,7 @@ components:
       - expected_amount
       - frequency
       - id
+      - info
       - is_estimate
       - kind
       - name
@@ -35214,6 +35882,10 @@ components:
           - 'null'
           maximum: 365
           minimum: 0
+        info:
+          oneOf:
+          - $ref: '#/components/schemas/InfoInput'
+          - type: 'null'
       required:
       - account_id
       - expected_amount

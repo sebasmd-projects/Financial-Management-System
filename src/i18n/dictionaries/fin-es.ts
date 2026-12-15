@@ -5,6 +5,7 @@ import { errorsEEs, finEEs } from "./fin-e-es";
 import { finBEs } from "./fin-b-es";
 import { finHelpEs } from "./fin-help-es";
 import { errorsXEs, finXEs } from "./fin-x-es";
+import { errorsIEs, finIEs } from "./fin-i-es";
 import { errorsFEs, finFEs } from "./fin-f-es";
 import { errorsTEs, finTEs } from "./fin-t-es";
 import { errorsUEs, finUEs } from "./fin-u-es";
@@ -22,6 +23,7 @@ export const finEs = {
     ...errorsEEs,
     ...errorsHEs,
     ...errorsXEs,
+    ...errorsIEs,
     ...errorsFEs,
     ...errorsTEs,
     ...errorsUEs,
@@ -612,6 +614,7 @@ export const finEs = {
   ...finDEs,
   ...finEEs,
   ...finXEs,
+  ...finIEs,
   ...finFEs,
   ...finTEs,
   ...finUEs,

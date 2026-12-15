@@ -18,6 +18,7 @@ import { shareable } from "../../household/blockers";
 import { ReadOnlyBanner } from "../../household/notices";
 import { setScope, useCanWrite, useScope } from "../../household/scope-store";
 import { ShareAccountDialog, UnshareAccountDialog } from "../../household/share-account";
+import { InfoSection } from "../info/info-section";
 
 /** Detalle de cuenta (diseño §3.6): saldos, acciones, bandera 4x1000 y «Ver asientos». */
 export function AccountDetail({ id }: { id: string }) {
@@ -162,6 +163,7 @@ export function AccountDetail({ id }: { id: string }) {
         />
       )}
 
+      <InfoSection root="accounts" id={a.id} info={a.info} canEdit={canWrite} canReveal={canWrite} onChanged={account.reload} />
       <RemoveDialog open={removing} kind="account" id={a.id} name={a.name} onClose={() => setRemoving(false)} onDone={() => { setRemoving(false); router.push(href("cuentas")); }} />
       <Modal open={renaming} title={dict.fin.own.account.editTitle} onClose={() => setRenaming(false)}>
         <RenameForm

@@ -12,6 +12,7 @@ import { ConditionsEditor } from "./conditions-editor";
 import { termsSummary } from "./conditions-fields";
 import { OccurrenceList } from "./fixed-expenses";
 import { RemoveDialog } from "../shared/remove";
+import { InfoSection } from "../info/info-section";
 
 type Status = "active" | "paused" | "cancelled";
 
@@ -157,6 +158,8 @@ export function RecurrenceDetail({ id }: { id: string }) {
           }}
         />
       </Modal>
+
+      <InfoSection root="recurrences" id={r.id} info={r.info} onChanged={recurrence.reload} />
 
       <Section title={t.data}>
         <DefinitionList

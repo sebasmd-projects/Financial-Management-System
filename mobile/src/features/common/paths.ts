@@ -35,6 +35,8 @@ export const paths = {
   notifications: (unread: boolean) => `/notifications${query({ unread: unread ? true : undefined })}`,
   notificationsRead: "/notifications/read",
   notificationSnooze: (id: string) => `/notifications/${encodeURIComponent(id)}/snooze`,
+  occurrence: (id: string) => `/occurrences/${encodeURIComponent(id)}`,
+  recurrence: (id: string) => `/recurrences/${encodeURIComponent(id)}`,
   occurrencePay: (id: string) => `/occurrences/${encodeURIComponent(id)}/pay`,
   notificationPrefs: "/notification-prefs",
   pushFcm: "/push/endpoints/fcm",

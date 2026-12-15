@@ -25,6 +25,7 @@ import { AmountField, Badge, Banner, DefinitionList, ErrorState, FormActions, Lo
 import { indexOf, isUvr, pesoEstimate } from "../uvr/logic";
 import { PendingAmount, RegisterIndexLink } from "../uvr/pending";
 import { IndexValues, useValuation, ValuationPanel, VariableRatePanel } from "../uvr/panels";
+import { InfoSection } from "../info/info-section";
 
 /** Un préstamo (`/creditos/[id]`): saldo, avance, próxima cuota con su reparto y «Pagar cuota». */
 export function LoanDetail({ id }: { id: string }) {
@@ -171,6 +172,7 @@ export function LoanDetail({ id }: { id: string }) {
       <PrepaidInterestPanel loan={l} canWrite={canWrite} onChanged={loan.reload} />
       <RatesPanel loanId={l.id} canRecalculate={l.system !== "custom"} onChanged={loan.reload} />
       <LatePanel loanId={l.id} />
+      <InfoSection root="loans" id={l.id} info={l.info} onChanged={loan.reload} />
       <Modal open={editing} title={dict.fin.own.loan.editTitle} onClose={() => setEditing(false)}>
         <LoanEditForm
           loan={l}

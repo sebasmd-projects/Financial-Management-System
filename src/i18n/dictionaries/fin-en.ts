@@ -5,6 +5,7 @@ import { errorsEEn, finEEn } from "./fin-e-en";
 import { finBEn } from "./fin-b-en";
 import { finHelpEn } from "./fin-help-en";
 import { errorsXEn, finXEn } from "./fin-x-en";
+import { errorsIEn, finIEn } from "./fin-i-en";
 import { errorsFEn, finFEn } from "./fin-f-en";
 import { errorsTEn, finTEn } from "./fin-t-en";
 import { errorsUEn, finUEn } from "./fin-u-en";
@@ -23,6 +24,7 @@ export const finEn: FinDictionary = {
     ...errorsEEn,
     ...errorsHEn,
     ...errorsXEn,
+    ...errorsIEn,
     ...errorsFEn,
     ...errorsTEn,
     ...errorsUEn,
@@ -613,6 +615,7 @@ export const finEn: FinDictionary = {
   ...finDEn,
   ...finEEn,
   ...finXEn,
+  ...finIEn,
   ...finFEn,
   ...finTEn,
   ...finUEn,

@@ -1,4 +1,5 @@
 import { Linking } from "react-native";
+import { safeHttpsUrl } from "@core/info";
 import type { MailHosts, MailLink } from "@core/sync";
 import { sanitizeMailLink } from "./deeplink";
 
@@ -11,6 +12,21 @@ export async function openMail(link: Pick<MailLink, "url" | "provider"> | null |
   if (!url) return false;
   try {
     await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Abre una dirección guardada en las notas de un ítem (la de una página de pago): solo https, sin usuario ni contraseña (`core/info::safeHttpsUrl`,
+ * que el servidor ya validó al guardarla). Sale FUERA de esta app, en el navegador del teléfono.
+ */
+export async function openHttps(url: string): Promise<boolean> {
+  const safe = safeHttpsUrl(url);
+  if (!safe) return false;
+  try {
+    await Linking.openURL(safe);
     return true;
   } catch {
     return false;

@@ -15,6 +15,8 @@ const t = es.summary;
 export interface SummaryActions {
   onShortcut: (shortcut: Shortcut | null, plainName?: string) => void;
   onAlert: (alert: Alert) => void;
+  /** Tocar un gasto fijo: abre sus notas y datos de pago (solo en lo personal: las recurrencias no son del hogar). */
+  onFixed?: (item: FixedItem) => void;
 }
 
 /**
@@ -36,7 +38,7 @@ export function SummaryView({ data, past, scoped, actions }: { data: Dashboard; 
           <View style={past ? styles.dim : undefined}>
             <Rail items={data.rail} />
           </View>
-          <FixedGrid d={data} />
+          <FixedGrid d={data} onFixed={scoped ? undefined : actions.onFixed} />
         </>
       )}
       <View style={[styles.stack, past ? styles.dim : undefined]}>
@@ -223,7 +225,7 @@ function RailCard({ item }: { item: RailItem }) {
   );
 }
 
-function FixedGrid({ d }: { d: Dashboard }) {
+function FixedGrid({ d, onFixed }: { d: Dashboard; onFixed?: (item: FixedItem) => void }) {
   const grid = d.fixed_expenses;
   return (
     <View style={styles.section}>
@@ -237,7 +239,7 @@ function FixedGrid({ d }: { d: Dashboard }) {
       ) : (
         <View style={styles.grid}>
           {grid.items.map((item) => (
-            <FixedTile key={item.occurrence_id} item={item} />
+            <FixedTile key={item.occurrence_id} item={item} onPress={onFixed} />
           ))}
           {grid.more > 0 ? (
             <View style={[styles.tile, { borderColor: "transparent" }]}>
@@ -252,15 +254,19 @@ function FixedGrid({ d }: { d: Dashboard }) {
   );
 }
 
-function FixedTile({ item }: { item: FixedItem }) {
+function FixedTile({ item, onPress }: { item: FixedItem; onPress?: (item: FixedItem) => void }) {
   const c = useTheme();
   const overdue = item.status === "overdue";
   const paid = item.status === "paid";
   const barColor = overdue ? c.negative : paid ? c.positive : c.primary;
   return (
-    <View
+    <Pressable
       accessible
+      accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={`${item.name}, ${t.fixedStatus[item.status]}, ${item.percent} %`}
+      accessibilityHint={onPress ? t.fixedInfoHint : undefined}
+      disabled={!onPress}
+      onPress={() => onPress?.(item)}
       style={[styles.tile, { backgroundColor: overdue ? c.negativeContainer : paid ? c.surface2 : c.surface, borderColor: item.status === "soon" ? c.warning : c.border }]}
     >
       <Text numberOfLines={1} style={[type.label, { color: overdue ? c.onNegativeContainer : c.textPrimary }]}>
@@ -289,7 +295,7 @@ function FixedTile({ item }: { item: FixedItem }) {
           <View style={{ width: `${Math.min(Math.max(item.percent, 0), 100)}%`, height: 4, backgroundColor: barColor }} />
         </View>
       )}
-    </View>
+    </Pressable>
   );
 }
 

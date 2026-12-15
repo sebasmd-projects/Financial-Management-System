@@ -20,6 +20,7 @@ import { CardEditForm } from "./card-edit";
 import { RemoveDialog } from "../shared/remove";
 import { Icon } from "@/ui/icons";
 import { useCanWrite } from "../../household/scope-store";
+import { InfoSection } from "../info/info-section";
 
 /** Tarjeta de crédito (`/tarjetas/[id]`, diseño §3.7): cupo, fechas, extracto, acciones y compras a cuotas pendientes. */
 export function CardDetail({ id }: { id: string }) {
@@ -210,6 +211,8 @@ export function CardDetail({ id }: { id: string }) {
       )}
 
       <FeesPanel cardId={c.id} />
+
+      <InfoSection root="cards" id={c.id} info={c.info} onChanged={card.reload} />
 
       <Modal open={action === "purchase"} title={t.purchase} onClose={() => setAction(null)}>
         <PurchasePanel card={c} onDone={done} />

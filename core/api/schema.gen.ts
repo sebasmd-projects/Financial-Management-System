@@ -61,6 +61,26 @@ export interface paths {
         patch: operations["fmsAccountPatch"];
         trace?: never;
     };
+    "/api/fms/v1/accounts/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una cuenta (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsAccountInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/accounts/{id}/share": {
         parameters: {
             query?: never;
@@ -504,6 +524,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fms/v1/budgets/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de un presupuesto (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsBudgetInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/budgets/suggestions": {
         parameters: {
             query?: never;
@@ -687,6 +727,26 @@ export interface paths {
          *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
          */
         delete: operations["fmsCardFeeDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/cards/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una tarjeta (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsCardInfoReveal"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1538,6 +1598,26 @@ export interface paths {
         patch: operations["fmsDebtPatch"];
         trace?: never;
     };
+    "/api/fms/v1/debts/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una deuda personal (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsDebtInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/debts/{id}/payments": {
         parameters: {
             query?: never;
@@ -2048,6 +2128,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fms/v1/goals/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una meta (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsGoalInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/health": {
         parameters: {
             query?: never;
@@ -2211,6 +2311,26 @@ export interface paths {
          *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
          */
         patch: operations["fmsAccountPatch_2"];
+        trace?: never;
+    };
+    "/api/fms/v1/households/{household_id}/accounts/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una cuenta (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsAccountInfoReveal_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/fms/v1/households/{household_id}/accounts/{id}/unshare": {
@@ -4372,6 +4492,26 @@ export interface paths {
         patch: operations["fmsLoanPatch"];
         trace?: never;
     };
+    "/api/fms/v1/loans/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de un préstamo (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsLoanInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/loans/{id}/installments/{number}/pay": {
         parameters: {
             query?: never;
@@ -5767,6 +5907,26 @@ export interface paths {
         patch: operations["fmsRecurrencePatch"];
         trace?: never;
     };
+    "/api/fms/v1/recurrences/{id}/info/{field_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ver un dato sensible de una recurrencia (reautenticación si la sesión no confirmó la contraseña o el TOTP hace menos de 10 minutos; queda en tu auditoría sin el valor)
+         * @description `POST` para que nada viaje en la URL ni quede en una caché. Solo campos marcados sensibles; en un hogar, solo propietario, administrador y editor.
+         */
+        post: operations["fmsRecurrenceInfoReveal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fms/v1/recurrences/detected": {
         parameters: {
             query?: never;
@@ -6807,6 +6967,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Account: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** Format: uuid */
             id: string;
             type: components["schemas"]["AccountTypeEnum"];
@@ -6837,6 +6999,7 @@ export interface components {
             projected_balance: string;
         };
         AccountCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             name: string;
             kind: components["schemas"]["AccountCreateKindEnum"];
             institution_id?: number | null;
@@ -7244,6 +7407,8 @@ export interface components {
         /** @enum {unknown} */
         BlankEnum: "";
         Budget: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** Format: uuid */
             id: string;
             dimension: components["schemas"]["BudgetDimensionEnum"];
@@ -7305,6 +7470,7 @@ export interface components {
             };
         };
         BudgetCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             dimension: components["schemas"]["BudgetDimensionEnum"];
             /** Format: uuid */
             target_id: string;
@@ -7489,6 +7655,8 @@ export interface components {
             effect: string;
         };
         Card: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** @description `rate_above_usury` si su tasa supera la usura vigente (FMS-2b). */
             warnings?: components["schemas"]["Warning"][];
             /** Format: uuid */
@@ -7601,6 +7769,7 @@ export interface components {
          */
         CardAdjustmentKindEnum: "installment" | "revolving_interest";
         CardCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             name: string;
             /** @example 180000 */
             limit: string;
@@ -8429,6 +8598,8 @@ export interface components {
          */
         DaysInYearEnum: 360 | 365;
         Debt: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -8455,6 +8626,7 @@ export interface components {
             status: components["schemas"]["DebtStatusEnum"];
         };
         DebtCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             direction: components["schemas"]["DebtDirectionEnum"];
             person: string;
             /** @example 180000 */
@@ -9325,6 +9497,8 @@ export interface components {
             after: string | null;
         };
         Goal: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** Format: uuid */
             id: string;
             name: string;
@@ -9374,6 +9548,7 @@ export interface components {
             date: string;
         };
         GoalCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             name: string;
             kind: components["schemas"]["GoalKindEnum"];
             /** @example 180000 */
@@ -10004,6 +10179,52 @@ export interface components {
             month: string;
             indicators: components["schemas"]["Indicator"][];
         };
+        Info: {
+            notes: string | null;
+            fields: components["schemas"]["InfoField"][];
+        };
+        InfoField: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["InfoFieldKindEnum"];
+            label: string;
+            sensitive: boolean;
+            has_value: boolean;
+            /** @description `null` si el campo es sensible: solo `POST …/info/{id}/reveal` lo entrega. */
+            value: string | null;
+        };
+        InfoFieldInput: {
+            /**
+             * Format: uuid
+             * @description El de un campo existente: sin `value` conserva el suyo. Uno desconocido crea un campo nuevo.
+             */
+            id?: string;
+            kind: components["schemas"]["InfoFieldKindEnum"];
+            label: string;
+            /** @description Obligatorio en un campo nuevo. `url`: solo https, sin usuario ni contraseña. No se puede quitar `sensitive` sin mandarlo. */
+            value?: string;
+            /** @description `secret` siempre es sensible. Ausente: se conserva. */
+            sensitive?: boolean;
+        };
+        /**
+         * @description * `text` - text
+         *     * `reference` - reference
+         *     * `url` - url
+         *     * `username` - username
+         *     * `secret` - secret
+         * @enum {string}
+         */
+        InfoFieldKindEnum: "text" | "reference" | "url" | "username" | "secret";
+        InfoInput: {
+            notes?: string | null;
+            /** @description Sustituye la lista entera, en este orden (hasta 20). */
+            fields?: components["schemas"]["InfoFieldInput"][];
+        };
+        InfoReveal: {
+            /** Format: uuid */
+            id: string;
+            value: string;
+        };
         InstallmentEffect: {
             before: components["schemas"]["InstallmentSnapshot"];
             after: components["schemas"]["InstallmentSnapshot"];
@@ -10307,6 +10528,8 @@ export interface components {
             balance: string;
         };
         Loan: {
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** @description `rate_above_usury` si su tasa supera la usura vigente (FMS-2b). */
             warnings?: components["schemas"]["Warning"][];
             /** Format: uuid */
@@ -10377,6 +10600,7 @@ export interface components {
             first_due_date: string;
         };
         LoanCreate: {
+            info?: components["schemas"]["InfoInput"] | null;
             name: string;
             /**
              * @description En pesos (hasta 2 decimales) o, con `unit = UVR`, en unidades UVR (hasta 4). Nunca se redondea.
@@ -11749,6 +11973,7 @@ export interface components {
          */
         ParameterCatalogUnitEnum: "fraction" | "amount" | "count";
         PatchedAccountPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             name?: string;
             last4?: string | null;
             gmf_exempt?: boolean;
@@ -11764,6 +11989,7 @@ export interface components {
             archived?: boolean;
         };
         PatchedBudgetPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             /** @example 180000 */
             limit?: string;
             period?: components["schemas"]["BudgetPeriodEnum"];
@@ -11777,6 +12003,7 @@ export interface components {
             active?: boolean;
         };
         PatchedCardPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             name?: string;
             /** @example 180000 */
             limit?: string;
@@ -11845,6 +12072,7 @@ export interface components {
             enabled?: boolean;
         };
         PatchedDebtPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             /** Format: date */
             due_date?: string | null;
             note?: string | null;
@@ -11858,6 +12086,7 @@ export interface components {
             source?: string;
         };
         PatchedGoalPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             name?: string;
             /** @example 180000 */
             target_amount?: string;
@@ -11871,6 +12100,7 @@ export interface components {
             name?: string;
         };
         PatchedLoanPatch: {
+            info?: components["schemas"]["InfoInput"] | null;
             name?: string;
             kind?: components["schemas"]["LoanKindEnum"];
             /**
@@ -12006,6 +12236,7 @@ export interface components {
             renewal_date?: string | null;
             auto_renews?: boolean;
             cancel_alert_days?: number | null;
+            info?: components["schemas"]["InfoInput"] | null;
             frequency?: components["schemas"]["FrequencyEnum"];
             /** Format: date */
             start_date?: string;
@@ -12748,6 +12979,8 @@ export interface components {
             renewal_date: string | null;
             auto_renews: boolean;
             cancel_alert_days: number | null;
+            /** @description Notas y datos adicionales; los valores sensibles no salen (`…/info/{id}/reveal`). */
+            info: components["schemas"]["Info"];
             /** @description Las próximas 3 fechas ajustadas. */
             next_dates: string[];
         };
@@ -12845,6 +13078,7 @@ export interface components {
             /** @default false */
             auto_renews: boolean;
             cancel_alert_days?: number | null;
+            info?: components["schemas"]["InfoInput"] | null;
         };
         /**
          * @description * `fixed_expense` - Fixed expense
@@ -14645,6 +14879,64 @@ export interface operations {
             };
             /** @description El estado actual no lo permite. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsAccountInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16481,6 +16773,64 @@ export interface operations {
             };
         };
     };
+    fmsBudgetInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsBudgetSuggestions: {
         parameters: {
             query?: never;
@@ -17184,6 +17534,64 @@ export interface operations {
             };
             /** @description No existe (o es de otro usuario). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsCardInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20348,6 +20756,64 @@ export interface operations {
             };
         };
     };
+    fmsDebtInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsDebtPayments: {
         parameters: {
             query?: never;
@@ -22028,6 +22494,64 @@ export interface operations {
             };
         };
     };
+    fmsGoalInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsHealth: {
         parameters: {
             query?: never;
@@ -22683,6 +23207,65 @@ export interface operations {
             };
             /** @description El estado actual no lo permite. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsAccountInfoReveal_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                household_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -30259,6 +30842,64 @@ export interface operations {
             };
         };
     };
+    fmsLoanInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsLoanPay: {
         parameters: {
             query?: never;
@@ -34965,6 +35606,64 @@ export interface operations {
             };
             /** @description Valida pero no se puede aplicar (`code` dice por qué). */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsRecurrenceInfoReveal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                field_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InfoReveal"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Demasiadas peticiones (cupo de la ruta). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

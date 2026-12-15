@@ -13,6 +13,7 @@ import { useHref, useResource, useSubmit } from "../hooks";
 import { AmountField, Banner, ErrorState, FormActions, Loading, Modal, ScreenHeader, TextField } from "../kit";
 import { RemoveDialog } from "../shared/remove";
 import { ContributeForm, GoalCard } from "./goal-parts";
+import { InfoSection } from "../info/info-section";
 
 /** Una meta (`/presupuestos/objetivos/[id]`): su ficha, aportar, editar objetivo, fecha y aporte planeado, y archivar. */
 export function GoalDetail({ id }: { id: string }) {
@@ -56,6 +57,7 @@ export function GoalDetail({ id }: { id: string }) {
           {dict.fin.own.delete}
         </button>
       </div>
+      <InfoSection root="goals" id={g.id} info={g.info} onChanged={goal.reload} />
       <RemoveDialog open={removing} kind="goal" id={g.id} name={g.name} onClose={() => setRemoving(false)} onDone={() => { setRemoving(false); router.push(back.href); }} />
       {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
       <p className="hint">{g.kind === "pay_debt" ? t.progressDebt : t.progressNote}</p>

@@ -32,6 +32,22 @@ Respuestas del propietario a las preguntas abiertas del diseño (2026-11-10):
 
 ## Registro de decisiones
 
+### 2026-12-15: notas y datos adicionales en cada ítem, con campos sensibles
+
+Decisión del propietario: las recurrencias y suscripciones, tarjetas, créditos, deudas personales, cuentas, metas y presupuestos llevan una **nota** y una lista
+de **datos** (texto, referencia o código de pago, dirección web, usuario, secreto), cada uno con su nombre; cualquiera puede ser **sensible**. Ejemplo: la cuota de la
+administración guarda el usuario y la clave del portal (oculta, se ve y se copia con el «ojito»), la referencia de pago y la dirección para pagar.
+
+* El backend (`finance_core`, ver su README) lo cifra con la llave del ámbito y **nunca** devuelve un valor sensible en una lista o un detalle; solo `POST …/info/{id}/reveal`.
+  El ojito pide haber confirmado la contraseña o el código hace menos de 10 minutos (si no, reautenticar), tiene su cupo y queda en la auditoría **sin el valor**.
+* **Web** (`src/features/finance/info/`, `core/info.ts`): sección «Notas y datos» en el detalle de cada ítem (en deudas, un desplegable de la tarjeta) con editor. El valor revelado vive
+  solo en el estado del componente: se oculta a los 20 segundos, al ocultar la pestaña y al guardar; nada en `localStorage`, `sessionStorage`, URL ni registros. Las direcciones se
+  abren con `rel="noopener noreferrer"` y `target="_blank"` y solo si son https sin credenciales.
+* **App** (`mobile/src/features/info/`): «Datos del pago» al tocar un gasto fijo del Resumen (solo lectura; editar es en la web), con el mismo ojito. **Excepción a «sin portapapeles»**:
+  `expo-clipboard` (58.0.4) solo desde `src/ui/clipboard.ts`, que vacía el portapapeles a los 30 segundos si aún tiene lo copiado. `guards.test.ts` y `eslint.config.mjs` lo vigilan.
+* En un hogar, quien escribe (propietario, administrador, editor) ve los valores sensibles de una cuenta; el visor ve lo no sensible.
+* Exportar mis datos y «exportar antes de eliminar» incluyen la nota y los datos no sensibles, **nunca** un valor sensible.
+
 ### 2026-11-19: dependencias con al menos una semana de publicadas (antes dos)
 
 Decisión del propietario: la antigüedad mínima de una dependencia pasa de **dos semanas a una**. Una versión es elegible si se publicó

@@ -19,6 +19,7 @@ import { BudgetForm } from "./budget-form";
 import { BudgetState, stateTone } from "./budgets-screen";
 import { budgetName } from "./logic";
 import { useLookups } from "./lookups";
+import { InfoSection } from "../info/info-section";
 
 /** Detalle de un presupuesto (§3.12): presupuestado frente a real por periodo, ritmo, «Ver movimientos» y archivar. */
 export function BudgetDetail({ id }: { id: string }) {
@@ -146,6 +147,7 @@ export function BudgetDetail({ id }: { id: string }) {
           </>
         )}
       </Section>
+      <InfoSection root="budgets" id={b.id} info={b.info} onChanged={budget.reload} />
       <Modal open={editing} title={t.edit} onClose={() => setEditing(false)}>
         {editing && (
           <BudgetForm

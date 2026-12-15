@@ -1,6 +1,6 @@
 # FMS: plan de integración con los bancos (solo lectura)
 
-Estado: **versión 3, con las segundas respuestas del propietario** (2026-11-14). La fase 1 del backend (tickets B1 a B7 y B11 a B15) está en la rama
+Estado: **versión 4**: las segundas respuestas del propietario (2026-11-14) y, en §0, **las decisiones del 2026-12-15** (Graph e IMAP del propio buzón, remitentes por conexión, aviso instantáneo). La fase 1 del backend (tickets B1 a B7 y B11 a B15) está en la rama
 `feat/fms-email-sync` del repo del CV, pendiente de revisión; B8 a B10 esperan al *spike* S1 (§7). Lo que aquí se decide de arquitectura o de seguridad
 necesita un ADR nuevo (apéndice A); los agentes no editan ADR.
 
@@ -17,6 +17,33 @@ Convención de confianza en las fuentes: **[P]** fuente primaria leída (texto o
 bufetes, directorios), **[?]** sin confirmar: lo resuelve un *spike* de la fase 0.
 
 ---
+
+## 0. Decisiones del propietario del 2026-12-15 (leer el buzón del propio usuario)
+
+Estas decisiones **sustituyen** lo que el resto del documento dice en contra: el veredicto de §4.1 («B. Graph: fase 2» y «C. IMAP: No»), la regla 2 de §5.1 («el FMS nunca ve ni guarda
+credenciales del correo»), la «Fase 2: Microsoft Graph» de §6 y los puntos 3 y 5 del apéndice A (el texto *propuesto* de ADR-020, que no se editó: al formalizarlo hay que enmendarlo
+con esto). **Ningún ADR cambia**: ADR-019 no dice nada en contra. Implementación: `finance_sync` del repo del CV (README, «Conectores del buzón del usuario»; `DEPLOYMENT.md` §36.4 a §36.6).
+
+1. **Uno o varios buzones, de cualquier proveedor**, también corporativo. En la interfaz se **recomienda la cuenta personal** (una cuenta de trabajo puede bloquear el consentimiento, la contraseña de aplicación o el
+   reenvío). Tres vías: (a) el **reenvío** de siempre; (b) **Microsoft Graph**, `Mail.Read` **delegado**, OAuth con PKCE, *refresh token* cifrado con la DEK del ámbito, *callback* en
+   `/api/fms/v1/sync/oauth/microsoft/callback`; (c) **IMAP genérico sobre TLS**, con contraseña de aplicación (XOAUTH2 «donde exista»: el cliente lo sabe, la API aún no lo ofrece), credenciales cifradas con la DEK del
+   ámbito, **nunca en un registro**, reautenticación para crear, cambiar y ver, y un aviso al usuario de que la credencial abre **todo** el buzón. **Sin la API de Gmail** (alcance restringido): Gmail es reenvío o IMAP con
+   contraseña de aplicación.
+2. **Por conexión**, el usuario elige **de qué remitentes** (direcciones o dominios, dentro de los dominios de firma de su banco), **dónde** viene la información (cuerpo, extractos adjuntos o los dos) y **si los extractos
+   se guardan y se leen directamente** (hoy los OFX; el resto espera a sus lectores).
+3. **No se lee ni se guarda lo que no encaja**: Graph con `$filter`/`$search` por remitente y fecha **en el servidor de Microsoft**, con `$select` mínimo y el mensaje completo solo después de comprobar el remitente;
+   IMAP con `SEARCH FROM … SINCE …` en `EXAMINE` y `BODY.PEEK`, y el mensaje entero solo si el remitente encaja de verdad. **Nunca** se marca, mueve ni borra nada del buzón del usuario. DKIM y ARC siguen
+   mandando sobre todo lo que entra, y la propuesta es la misma (Aprobar | Modificar | Ir al correo | Descartar).
+4. **Despachador**: aviso instantáneo cuando llega correo **y** una revisión periódica de respaldo cuyo intervalo elige cada usuario (5 a 1440 minutos, 15 por defecto). Buzón de servicio del reenvío: IMAP IDLE (en un
+   hilo del `worker`, sin puertos ni servicios nuevos). Graph: suscripciones de cambios (`/api/fms/v1/sync/webhooks/microsoft`, con `validationToken` y `clientState`; renovación cada hora). IMAP del usuario: IDLE donde
+   exista y, si no, sondeo a su intervalo. Candados para que una revisión nunca se duplique. *Desviación del plan §6 apéndice A.6*: Microsoft no firma sus avisos, así que en vez de HMAC con marca de tiempo hay `clientState`
+   en tiempo constante más anti-repetición.
+5. **Toda ruta pública nueva** pasó por `check_attack_terms`, `cv-locations.conf.template` y la tabla de rutas de `test_nginx.py` (cuelgan de `/api/fms/`, sin prefijo nuevo).
+6. **Entorno**: `FMS_SYNC_MS_CLIENT_ID`, `FMS_SYNC_MS_CLIENT_SECRET`, `FMS_SYNC_MS_TENANT` (`common`), `FMS_SYNC_MS_REDIRECT_URI` por `make-env.sh`, sin valores reales en el repositorio; el paso a paso para registrar la
+   aplicación en Entra ID y para las contraseñas de aplicación está en `DEPLOYMENT.md` §36.5 y §36.6.
+7. **Dependencias**: ninguna nueva (`imaplib` y `urllib` de la biblioteca estándar).
+
+Lo que **no** cambia: solo lectura (ningún conector mueve dinero), original cifrado 30 días, nada de montos ni correos en registros, revocable, MFA y reautenticación para lo sensible.
 
 ## 1. Resumen ejecutivo y recomendación
 

@@ -32,6 +32,10 @@ export type SyncRuleSuggestion = S["SyncRuleSuggestion"];
 export type SyncSettings = S["SyncSettings"];
 export type MailLink = S["MailLink"];
 export type Provider = S["ProviderEnum"];
+export type SyncImap = S["SyncImap"];
+export type SyncMailboxReveal = S["SyncMailboxReveal"];
+export type Mode = SyncConnection["mode"];
+export type ReadFrom = NonNullable<SyncConnection["read_from"]>;
 export type CustomRule = S["CustomRule"];
 export type RuleCondition = S["Condition"];
 /** Una condición tal como llega en una sugerencia o se escribe en una prueba: campo, operador y valor son texto. */
@@ -54,6 +58,10 @@ export const syncPaths = {
   connections: "/sync/connections",
   connection: (connectionId: string) => `/sync/connections/${id(connectionId)}`,
   rotate: (connectionId: string) => `/sync/connections/${id(connectionId)}/rotate`,
+  check: (connectionId: string) => `/sync/connections/${id(connectionId)}/check`,
+  mailbox: (connectionId: string) => `/sync/connections/${id(connectionId)}/mailbox`,
+  mailboxReveal: (connectionId: string) => `/sync/connections/${id(connectionId)}/mailbox/reveal`,
+  reauthorize: (connectionId: string) => `/sync/connections/${id(connectionId)}/reauthorize`,
   health: (connectionId: string) => `/sync/connections/${id(connectionId)}/health`,
   events: (status: "proposed" | "all", page = 1) => `/sync/events?status=${status}&page=${page}&page_size=50`,
   summary: "/sync/events/summary",
@@ -93,6 +101,10 @@ export function syncApi(client: SyncClient) {
     health: (connectionId: string, options?: RequestOptions) => client.get<SyncConnectionHealth>(syncPaths.health(connectionId), options),
     rotate: (connectionId: string, key: string, options?: RequestOptions) => client.post<SyncConnection>(syncPaths.rotate(connectionId), undefined, keyed(key, options)),
     deleteConnection: (connectionId: string, options?: RequestOptions) => client.delete<void>(syncPaths.connection(connectionId), options),
+    checkNow: (connectionId: string, options?: RequestOptions) => client.post<{ queued: boolean }>(syncPaths.check(connectionId), undefined, options),
+    replaceMailbox: (connectionId: string, body: SyncImap, options?: RequestOptions) => client.put<SyncConnection>(syncPaths.mailbox(connectionId), body, options),
+    revealMailbox: (connectionId: string, options?: RequestOptions) => client.post<SyncMailboxReveal>(syncPaths.mailboxReveal(connectionId), undefined, options),
+    reauthorize: (connectionId: string, locale: string, options?: RequestOptions) => client.post<SyncConnection>(syncPaths.reauthorize(connectionId), { locale }, options),
     events: (status: "proposed" | "all", options?: RequestOptions) => client.get<SyncEventPage>(syncPaths.events(status), options),
     summary: (options?: RequestOptions) => client.get<SyncEventSummary>(syncPaths.summary, options),
     approve: (eventId: string, key: string, options?: RequestOptions) => client.post<SyncEvent>(syncPaths.approve(eventId), undefined, keyed(key, options)),
@@ -112,7 +124,7 @@ export function syncApi(client: SyncClient) {
 
 // --- conexiones ---------------------------------------------------------------------------------------------------------------------
 
-export type Health = "paused" | "waiting" | "ok" | "quiet" | "error" | "unknown";
+export type Health = "paused" | "pending" | "reauth" | "waiting" | "ok" | "quiet" | "error" | "unknown";
 
 /**
  * La salud que se le muestra a la persona. **La decide el servidor** (`GET sync/connections/{id}/health`: su último evento, el código del último
@@ -163,10 +175,90 @@ export function ingestDomain(catalog: Pick<SyncCatalog, "ingest_domains">, local
   return catalog.ingest_domains[locale] ?? catalog.ingest_domains.default ?? null;
 }
 
-/** El cuerpo de «Conectar». El `locale` elige el subdominio de ingesta; la etiqueta es opcional. */
-export function createConnectionBody(input: { institutionId: number; accountId: string; provider: Provider; label: string; includeStatements: boolean; locale: string }): SyncConnectionCreate {
+/** Los conectores en un orden estable: lo que el servidor ofrece (`catalog.modes`), sin inventar ninguno. */
+export const MODE_ORDER: readonly Mode[] = ["forward", "graph", "imap"];
+export function offeredModes(catalog: Pick<SyncCatalog, "modes">): Mode[] {
+  return MODE_ORDER.filter((m) => catalog.modes?.[m] === true);
+}
+
+/** El rango de «revisar cada» que publica el servidor (con un respaldo si el catálogo no lo trae). */
+export function intervalRange(catalog: Partial<Pick<SyncCatalog, "poll_interval">> | null | undefined): { min: number; max: number; default: number } {
+  const range = catalog?.poll_interval;
+  return range ? { min: range.min, max: range.max, default: range.default } : { min: 5, max: 1440, default: 15 };
+}
+
+/** Un número de minutos escrito por la persona dentro del rango (el servidor lo vuelve a validar). `null` si no sirve. */
+export function parseInterval(raw: string, range: { min: number; max: number }): number | null {
+  return toInt(raw, range.min, range.max);
+}
+
+const SENDER_DOMAIN = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+const SENDER_ADDRESS = /^[a-z0-9._%+-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+export const MAX_SENDERS = 10;
+
+/** Remitentes escritos como texto (separados por comas, espacios o saltos de línea) → direcciones o dominios en minúsculas, sin repetidos. `invalid` lista lo que no es ninguna. */
+export function parseSenders(text: string): { senders: string[]; invalid: string[] } {
+  const senders: string[] = [];
+  const invalid: string[] = [];
+  for (const raw of text.split(/[\s,;]+/)) {
+    const entry = raw.trim().toLowerCase().replace(/^@/, "").replace(/\.$/, "");
+    if (!entry) continue;
+    if (SENDER_ADDRESS.test(entry) || SENDER_DOMAIN.test(entry)) {
+      if (!senders.includes(entry)) senders.push(entry);
+    } else invalid.push(raw.trim());
+  }
+  return { senders, invalid };
+}
+
+/** Solo se abre una URL de autorización de Microsoft (https, su host): nunca lo que el servidor devolviera por error. */
+export function safeAuthorizeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && parsed.hostname === "login.microsoftonline.com" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface ImapInput {
+  host: string;
+  username: string;
+  password: string;
+  folder: string;
+}
+
+/** El cuerpo de «Conectar» (cualquier conector). El `locale` elige el subdominio de ingesta (reenvío) y la pantalla de vuelta (Microsoft). */
+export function createConnectionBody(input: {
+  institutionId: number;
+  accountId: string;
+  provider: Provider;
+  label: string;
+  includeStatements: boolean;
+  locale: string;
+  mode?: Mode;
+  senders?: readonly string[];
+  readFrom?: ReadFrom;
+  intervalMinutes?: number | null;
+  imap?: ImapInput | null;
+}): SyncConnectionCreate {
   const label = input.label.trim();
-  return { institution_id: input.institutionId, account_id: input.accountId, provider: input.provider, include_statements: input.includeStatements, locale: input.locale, ...(label ? { label } : {}) };
+  const mode = input.mode ?? "forward";
+  return {
+    institution_id: input.institutionId,
+    account_id: input.accountId,
+    mode,
+    include_statements: input.includeStatements,
+    locale: input.locale,
+    read_from: input.readFrom ?? "both",
+    ...(mode === "graph" ? {} : { provider: input.provider }),
+    ...(label ? { label } : {}),
+    ...(input.senders && input.senders.length > 0 ? { senders: [...input.senders] } : {}),
+    ...(mode !== "forward" && input.intervalMinutes ? { poll_interval_minutes: input.intervalMinutes } : {}),
+    ...(mode === "imap" && input.imap
+      ? { imap: { host: input.imap.host.trim(), port: 993, username: input.imap.username.trim(), password: input.imap.password, folder: input.imap.folder.trim() || "INBOX", auth: "password" as const, acknowledge_full_access: true } }
+      : {}),
+  };
 }
 
 // --- «Ir al correo» -----------------------------------------------------------------------------------------------------------------

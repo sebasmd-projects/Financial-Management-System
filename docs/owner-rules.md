@@ -201,3 +201,10 @@ Decisión del propietario (2026-11-16): el acento de la interfaz no es rosado ni
 blanco cálido (`#FBF9F4`) con `on-accent` en tinta (`#141311`); en el claro, donde el blanco no se distingue del fondo, su contraparte
 monocromática: tinta casi negra (`#141311`) con `on-accent` blanco. La serie 2 de las gráficas es un gris neutro. Los semánticos
 (`negative` carmesí, `positive` verde) no cambian.
+
+### 2026-12-15: leer el buzón del propio usuario (Graph e IMAP), remitentes por conexión y aviso instantáneo
+
+Decisiones del propietario (detalle en [el plan de bancos, §0](bank-integration-plan.md#0-decisiones-del-propietario-del-2026-12-15-leer-el-buzón-del-propio-usuario)): se puede leer uno o varios buzones de cualquier proveedor
+(también corporativo; la interfaz recomienda la cuenta personal) por reenvío, Microsoft Graph (`Mail.Read` delegado, OAuth con PKCE) o IMAP sobre TLS con contraseña de aplicación, con la credencial cifrada y de
+escritura única; el usuario elige remitentes, dónde se lee y si se guardan y leen los extractos; **nunca** se lee ni se guarda lo que no encaja y nunca se toca el buzón; aviso instantáneo más revisión periódica
+con el intervalo que cada usuario elija. Web y app: pantalla de conexiones con los tres conectores (el aviso de «abre todo tu buzón» es obligatorio en IMAP).

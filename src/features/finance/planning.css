@@ -51,6 +51,15 @@
 .summary__tile-line { font: var(--text-caption); }
 .summary__shortcuts { margin-top: var(--space-4); }
 .summary__shortcuts .fin-chips { margin: 0; padding: 0; list-style: none; flex-wrap: nowrap; overflow-x: auto; }
+/* Los atajos con historial: tarjetas de Gastos fijos (`.summary__tile`) en la fila desplazable del riel, todas del mismo ancho y alto.
+   El relleno deja ver el anillo de foco, que el desplazamiento recortaría. */
+.summary__shortcuts .summary__rail-list { padding: var(--space-4) var(--space-4) var(--space-8); }
+.summary__shortcut { width: 200px; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.summary__shortcut-head { display: flex; gap: var(--space-4); min-width: 0; font: var(--text-label); }
+.summary__shortcut-head .summary__tile-name { min-width: 0; }
+.summary__shortcut-head .money { flex: none; }
+.summary__shortcut .summary__tile-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.summary__shortcut.summary__tile--more { align-content: center; }
 .summary__alert { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-12); padding: var(--space-8) var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .summary__alert--critical { background: var(--color-negative-container); border-color: var(--color-negative); color: var(--color-on-negative-container); }
 .summary__alert--warning { background: var(--color-warning-container); border-color: var(--color-warning); color: var(--color-on-warning-container); }

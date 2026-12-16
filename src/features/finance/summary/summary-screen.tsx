@@ -16,7 +16,7 @@ import { ConsolidatedSummary } from "../../household/consolidated-summary";
 import { useScope } from "../../household/scope-store";
 import { AmountOrPending, IndexNoticeBanner, PendingAmount } from "../uvr/pending";
 import { ReviewCard } from "../sync/review-card";
-import { alertTarget, barSegments, clampIndex, isFirstUse, railTarget } from "./logic";
+import { alertTarget, barSegments, clampIndex, isFirstUse, railTarget, shortcutLabel } from "./logic";
 
 const PERIODS_BACK = 11;
 
@@ -358,31 +358,47 @@ function Shortcuts({ d }: { d: Dashboard }) {
   const href = useHref();
   const remember = (name: string, amount: string, categoryId: string | null) =>
     setDraft({ type: "expense", amount, accountId: null, toAccountId: null, categoryId, description: name, counterparty: "", nature: "", classification: "", tags: [], paymentMethodId: null });
-  const plain = d.shortcuts.length === 0;
+  const other = (className: string) => (
+    <li>
+      <Link className={className} href={href("movimiento-nuevo")} onClick={() => remember("", "", null)}>
+        {t.shortcutOther}
+      </Link>
+    </li>
+  );
   return (
     <section aria-label={t.shortcutsTitle} className="summary__shortcuts">
-      <ul className="fin-chips">
-        {plain
-          ? t.shortcutPlain.map((name) => (
-              <li key={name}>
-                <Link className="chip" href={href("movimiento-nuevo")} onClick={() => remember(name, "", null)}>
-                  {name}
-                </Link>
-              </li>
-            ))
-          : d.shortcuts.map((s) => (
+      {d.shortcuts.length === 0 ? (
+        <ul className="fin-chips">
+          {t.shortcutPlain.map((name) => (
+            <li key={name}>
+              <Link className="chip" href={href("movimiento-nuevo")} onClick={() => remember(name, "", null)}>
+                {name}
+              </Link>
+            </li>
+          ))}
+          {other("chip")}
+        </ul>
+      ) : (
+        // Como las tarjetas de Gastos fijos: «Transferencia - $200.000» y debajo el resto de la descripción, en una línea.
+        <ul className="summary__rail-list">
+          {d.shortcuts.map((s) => {
+            const label = shortcutLabel(s.name);
+            return (
               <li key={`${s.name}-${s.category_id}`}>
-                <Link className="chip" href={href("movimiento-nuevo")} onClick={() => remember(s.name, s.amount, s.category_id)}>
-                  {s.name} <Money value={s.amount} compact />
+                <Link className="summary__tile summary__shortcut" href={href("movimiento-nuevo")} onClick={() => remember(s.name, s.amount, s.category_id)}>
+                  <span className="summary__shortcut-head">
+                    <span className="summary__tile-name">{label.title}</span>
+                    <span aria-hidden="true">-</span>
+                    <Money value={s.amount} />
+                  </span>
+                  <span className="summary__tile-line muted">{label.detail}</span>
                 </Link>
               </li>
-            ))}
-        <li>
-          <Link className="chip" href={href("movimiento-nuevo")} onClick={() => remember("", "", null)}>
-            {t.shortcutOther}
-          </Link>
-        </li>
-      </ul>
+            );
+          })}
+          {other("summary__tile summary__tile--more summary__shortcut")}
+        </ul>
+      )}
     </section>
   );
 }

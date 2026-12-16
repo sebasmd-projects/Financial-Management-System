@@ -25,7 +25,7 @@ const DASH = {
     { occurrence_id: "occ-1", name: "Arriendo", status: "overdue", due_date: today, expected: "800000.00", paid: "0.00", pending: "800000.00", percent: 0, days_left: -5, estimated: false },
     { occurrence_id: "occ-2", name: "Internet", status: "paid", due_date: today, expected: "450000.00", paid: "450000.00", pending: "0.00", percent: 100, days_left: 0, estimated: false },
   ] },
-  shortcuts: [{ name: "Gasolina", amount: "180000.00", category_id: "cat-1" }],
+  shortcuts: [{ name: "Gasolina", amount: "180000.00", category_id: "cat-1" }, { name: "TRANSFERENCIA A *3013547253", amount: "200000.00", category_id: null }],
   alerts: [
     { kind: "overdue", severity: "critical", name: "Arriendo", amount: "800000.00", date: today, ref_kind: "occurrence", ref_id: "occ-1" },
     { kind: "due_today", severity: "warning", name: "Visa Bancolombia", amount: "850000.00", date: today, ref_kind: "card", ref_id: "card-1" },
@@ -107,10 +107,22 @@ describe("Resumen", () => {
   it("un atajo deja el borrador del movimiento en memoria (nunca en la URL)", async () => {
     mount(DASH);
     await wait();
-    const chip = [...host.querySelectorAll<HTMLAnchorElement>("a.chip")].find((a) => a.textContent?.includes("Gasolina"))!;
+    const chip = [...host.querySelectorAll<HTMLAnchorElement>("a.summary__shortcut")].find((a) => a.textContent?.includes("Gasolina"))!;
     expect(chip.getAttribute("href")).toBe("/es/finanzas/movimientos/nuevo");
     act(() => chip.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
     expect(peekDraft()).toMatchObject({ amount: "180000.00", categoryId: "cat-1", description: "Gasolina" });
+  });
+
+  it("un atajo se ve como una tarjeta de Gastos fijos: tipo y monto completo arriba, el resto debajo; el borrador lleva el texto original", async () => {
+    mount(DASH);
+    await wait();
+    const tile = [...host.querySelectorAll<HTMLAnchorElement>("a.summary__tile.summary__shortcut")].find((a) => a.textContent?.includes("Transferencia"))!;
+    expect(tile.querySelector(".summary__tile-name")!.textContent).toBe("Transferencia");
+    expect(tile.querySelector(".summary__shortcut-head .money [aria-hidden]")!.textContent).toBe("$200.000");
+    expect(tile.querySelector(".summary__tile-line")!.textContent).toBe("A *3013547253");
+    expect(host.querySelector("a.summary__tile--more.summary__shortcut")!.textContent).toBe("Otro…");
+    act(() => tile.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+    expect(peekDraft()).toMatchObject({ amount: "200000.00", categoryId: null, description: "TRANSFERENCIA A *3013547253" });
   });
 
   it("primer uso: estados vacíos con una acción, sin datos inventados y sin alerta falsa", async () => {

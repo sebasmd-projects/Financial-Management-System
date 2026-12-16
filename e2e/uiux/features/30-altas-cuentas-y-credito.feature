@@ -22,8 +22,7 @@ Característica: Altas por la interfaz: cuentas, tarjetas, créditos y deudas
       | Ahorros Casa       | Cuenta de ahorros| 820000  | $820.000   |
       | Billetera Digital  | Billetera        | 50000   | $50.000    |
 
-    @known-bug-3
-    Ejemplos: Efectivo (fallo conocido 3: la cuenta de efectivo pide datos de cuenta)
+    Ejemplos: Efectivo
       | nombre         | tipo     | saldo  | mostrado |
       | Caja Efectivo  | Efectivo | 200000 | $200.000 |
 

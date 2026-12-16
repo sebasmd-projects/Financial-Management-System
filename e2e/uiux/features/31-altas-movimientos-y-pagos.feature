@@ -40,14 +40,15 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
     Y completo los campos "Nombre de la meta=<nombre>; Tipo de meta=<tipo>; Objetivo=<objetivo>"
     Y guardo con "Crear|Guardar"
     Entonces la API confirma la creación
-    Y veo "<nombre>" en la lista
+    Cuando abro la pantalla "<lista>"
+    Entonces veo "<nombre>" en la lista
     Y no hay errores del servidor ni de la página
 
-    Ejemplos:
-      | nombre            | tipo                | objetivo |
-      | Vacaciones Prueba | Vacaciones          | 5000000  |
-      | Fondo Prueba      | Fondo de emergencia | 10000000 |
-      | Moto Prueba       | Comprar vehículo    | 8000000  |
+    Ejemplos: las metas de ahorro salen en «Ahorro» y las mayores en «Objetivos»
+      | nombre            | tipo                | objetivo | lista     |
+      | Vacaciones Prueba | Vacaciones          | 5000000  | Ahorro    |
+      | Fondo Prueba      | Fondo de emergencia | 10000000 | Ahorro    |
+      | Moto Prueba       | Comprar vehículo    | 8000000  | Objetivos |
 
   Esquema del escenario: Contraparte «<nombre>»
     Dado que abro la pantalla "Contrapartes"
@@ -63,7 +64,6 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
       | Tienda Dos    |
       | Tienda Tres   |
 
-  @known-bug-1
   Esquema del escenario: Categoría «<nombre>» y etiqueta (Configuración)
     Dado que abro la pantalla "Categorías"
     Cuando abro el formulario "Agregar categoría"

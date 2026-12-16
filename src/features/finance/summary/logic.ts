@@ -3,6 +3,8 @@ import type { Alert, Dashboard, RailItem } from "@/api/models";
 import type { RouteId } from "@/nav/routes";
 import { addAmounts, compareAmounts, percentOfTotal } from "@/lib/money";
 
+export { shortcutLabel } from "../../../../core/shortcuts";
+
 export interface Target {
   route: RouteId;
   params: string[];

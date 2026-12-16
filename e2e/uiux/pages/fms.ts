@@ -40,7 +40,8 @@ export class Fms {
 
   /** Abre un formulario pulsando un botón de la pantalla (fuera de un diálogo abierto). */
   async openForm(button: string | RegExp): Promise<void> {
-    await this.page.getByRole("main").getByRole("button", { name: button }).first().click();
+    const pattern = typeof button === "string" ? new RegExp(button) : button;
+    await this.page.getByRole("main").getByRole("button", { name: pattern }).first().click();
     await expect(this.dialog).toBeVisible();
   }
 
@@ -48,8 +49,26 @@ export class Fms {
     return scope.getByLabel(label, { exact: false }).first();
   }
 
+  /** Texto del mensaje de error visible de un campo: el elemento que enlaza su `aria-describedby` o el de al lado. */
+  async errorOf(label: string): Promise<string> {
+    const control = this.field(label);
+    return control.evaluate((el) => {
+      const ids = (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+      const texts = ids.map((id) => document.getElementById(id)?.textContent?.trim() ?? "").filter(Boolean);
+      return texts.join(" ");
+    });
+  }
+
+  /** ¿El foco está en el primer control inválido del formulario? */
+  async focusIsOnFirstInvalid(): Promise<boolean> {
+    const first = this.invalidControls().first();
+    if ((await first.count()) === 0) return false;
+    return first.evaluate((el) => el === document.activeElement);
+  }
+
   async fill(label: string, value: string): Promise<void> {
     const control = this.field(label);
+    await control.waitFor({ state: "visible" });
     const tag = await control.evaluate((el) => `${el.tagName}:${(el as HTMLInputElement).type}`);
     if (tag.startsWith("SELECT")) await control.selectOption({ label: value });
     else if (tag.endsWith("checkbox")) await (value === "sí" ? control.check() : control.uncheck());
@@ -57,9 +76,18 @@ export class Fms {
     else await control.fill(value);
   }
 
-  async submit(button: string | RegExp): Promise<void> {
-    await this.dialog.getByRole("button", { name: button }).click();
+  /**
+   * Intenta enviar el formulario abierto. Devuelve `"bloqueado"` si el botón está deshabilitado (la app impide el envío)
+   * o `"enviado"` tras pulsarlo.
+   */
+  async submit(button: string | RegExp): Promise<"bloqueado" | "enviado"> {
+    const pattern = typeof button === "string" ? new RegExp(button) : button;
+    const control = this.dialog.getByRole("button", { name: pattern }).first();
+    if (await control.isDisabled()) return "bloqueado";
+    await control.click();
     await this.page.waitForLoadState("networkidle");
+    await this.page.waitForTimeout(400);
+    return "enviado";
   }
 
   /** Mensajes de error de campo visibles en el diálogo (los asocia `aria-describedby`/`role=alert`/`aria-invalid`). */

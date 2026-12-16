@@ -28,3 +28,12 @@ Then("la pantalla no desborda en horizontal", async ({ fms }) => {
 Then("axe no encuentra violaciones graves ni críticas", async ({ fms }) => {
   await fms.axe();
 });
+
+Then("el formulario cabe en la pantalla", async ({ fms, page }) => {
+  const box = await fms.dialog.boundingBox();
+  const vp = page.viewportSize()!;
+  expect(box, "el diálogo no tiene caja").not.toBeNull();
+  expect(box!.x, "el diálogo se sale por la izquierda").toBeGreaterThanOrEqual(-1);
+  expect(box!.x + box!.width, "el diálogo se sale por la derecha").toBeLessThanOrEqual(vp.width + 1);
+  await fms.noHorizontalScroll();
+});

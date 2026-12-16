@@ -22,7 +22,7 @@ export function movementAccounts(accounts: readonly Account[]): Account[] {
   const ordered = [...open.filter((a) => a.is_default), ...open.filter((a) => !a.is_default)];
   const counts = new Map<string, number>();
   for (const a of ordered) counts.set(a.name.trim().toLowerCase(), (counts.get(a.name.trim().toLowerCase()) ?? 0) + 1);
-  return ordered.map((a) => ((counts.get(a.name.trim().toLowerCase()) ?? 0) > 1 ? { ...a, name: `${a.name} · ${KIND_SHORT[a.kind] ?? a.kind}${a.last4 ? ` ••${a.last4}` : ""}` } : a));
+  return ordered.map((a) => ((counts.get(a.name.trim().toLowerCase()) ?? 0) > 1 ? { ...a, name: `${a.name} · ${KIND_SHORT[a.kind] ?? a.kind}${a.last4 && a.kind !== "cash" ? ` ••${a.last4}` : ""}` } : a));
 }
 
 /** Los valores que más se repiten (empate: el más reciente, porque la lista llega ordenada del más nuevo al más viejo). */

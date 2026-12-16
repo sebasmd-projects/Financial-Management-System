@@ -23,6 +23,14 @@ export function accountGroup(account: Pick<Account, "kind">): AccountGroup {
   return "otro";
 }
 
+/**
+ * Efectivo es solo efectivo (propietario, 2026-12): no tiene banco, últimos dígitos, exención del 4x1000 ni extracto que conciliar.
+ * El libro lleva su cuenta de activo; la interfaz no le pide ni le muestra datos de cuenta bancaria (aunque un dato viejo los tuviera).
+ */
+export function hasBankDetails(account: Pick<Account, "kind">): boolean {
+  return account.kind !== "cash";
+}
+
 let kindShort: Record<string, string> = {};
 /** El proveedor de idioma registra aquí los nombres cortos de los tipos de cuenta («Ahorros», «Tarjeta») para desambiguar nombres repetidos. */
 export function setAccountKindLabels(labels: Record<string, string>): void {
@@ -39,7 +47,7 @@ export function disambiguate<T extends Pick<Account, "name" | "kind" | "last4">>
     const key = (a.name ?? "").trim().toLowerCase();
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  return accounts.map((a) => ((counts.get((a.name ?? "").trim().toLowerCase()) ?? 0) > 1 ? { ...a, name: `${a.name} · ${kindShort[a.kind] ?? a.kind}${a.last4 ? ` ••${a.last4}` : ""}` } : a));
+  return accounts.map((a) => ((counts.get((a.name ?? "").trim().toLowerCase()) ?? 0) > 1 ? { ...a, name: `${a.name} · ${kindShort[a.kind] ?? a.kind}${a.last4 && hasBankDetails(a) ? ` ••${a.last4}` : ""}` } : a));
 }
 
 /** La cuenta predeterminada primero (el resto en su orden): así `lista[0]` es la que viene preseleccionada. */

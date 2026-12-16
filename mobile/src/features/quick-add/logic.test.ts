@@ -10,6 +10,10 @@ describe("cuentas del registro rápido", () => {
   it("distingue los nombres repetidos sin renombrar y deja los únicos cortos", () => {
     expect(movementAccounts([nuSavings, nuCard, other]).map((a) => a.name)).toEqual(["Nu · Tarjeta ••7048", "Nu · Ahorros ••2395", "Bancolombia"]);
   });
+  it("el efectivo es solo efectivo: aunque un dato viejo tenga últimos dígitos, no se muestran", () => {
+    const cash = account({ id: "d", name: "Nu", kind: "cash", last4: "1111" });
+    expect(movementAccounts([nuSavings, cash]).map((a) => a.name)).toEqual(["Nu · Ahorros ••2395", "Nu · Efectivo"]);
+  });
   it("la predeterminada viene primero y preseleccionada", () => {
     const usable = movementAccounts([nuSavings, other, nuCard]);
     expect(usable[0].id).toBe("b");

@@ -2,6 +2,7 @@
  * inicial, mora en el préstamo y cuenta predeterminada. `fin-f-en.ts` cumple el mismo tipo. */
 export const errorsFEs = {
   balance_not_zero: "Para cerrarla el saldo tiene que ser cero.",
+  cash_has_no_bank_details: "El efectivo no lleva banco, últimos dígitos ni exención del 4x1000.",
   invalid_default_account: "Solo una cuenta o tarjeta abierta puede ser la predeterminada.",
   bank_installment_below_schedule: "La cuota del banco es menor que capital más interés: revisa la tasa y el plazo.",
   invalid_interest_start: "Los intereses no pueden empezar antes del desembolso ni después del primer vencimiento.",

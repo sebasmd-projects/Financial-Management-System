@@ -7,6 +7,8 @@ import { Fms } from "../pages/fms";
 export interface Observed {
   /** Respuestas de la API del FMS con estado ≥ 400: método, ruta (sin consulta), estado y `code` del cuerpo. Nunca importes. */
   apiErrors: { method: string; path: string; status: number; code: string }[];
+  /** Escrituras a la API del FMS (POST/PATCH/PUT/DELETE) con su estado: si un formulario inválido guardó algo, sale aquí. */
+  writes: { method: string; path: string; status: number }[];
   consoleErrors: string[];
   pageErrors: string[];
   /** Estado que comparten los pasos de un escenario (ids creados, nombres, etc.). */
@@ -27,10 +29,13 @@ export const test = base.extend<{ observed: Observed; shotIndex: { n: number }; 
   storageState: async ({ $tags }, use) => use(authFile(MODE === "remote" ? "demo" : personaOf($tags))),
   colorScheme: async ({ $tags }, use) => use($tags.includes("@dark") ? "dark" : "light"),
   observed: async ({ page }, use) => {
-    const observed: Observed = { apiErrors: [], consoleErrors: [], pageErrors: [], memo: {} };
+    const observed: Observed = { apiErrors: [], writes: [], consoleErrors: [], pageErrors: [], memo: {} };
     page.on("response", async (res) => {
       const url = new URL(res.url());
-      if (!url.pathname.startsWith("/api/fms/") || res.status() < 400) return;
+      if (!url.pathname.startsWith("/api/fms/")) return;
+      const method = res.request().method();
+      if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") observed.writes.push({ method, path: url.pathname, status: res.status() });
+      if (res.status() < 400) return;
       let code = "";
       try {
         code = String(((await res.json()) as { code?: unknown }).code ?? "");

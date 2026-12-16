@@ -22,7 +22,7 @@ export const paths = {
   summaryBoth: (householdId: string, period?: string) => `/summary${query({ scope: "both", household_id: householdId, period })}`,
   households: "/households",
   accounts: `/accounts${query({ page_size: 100 })}`,
-  categories: `/categories${query({ page_size: 200, archived: false })}`,
+  categories: `/categories${query({ page_size: 100, archived: false })}`,
   categoriesRoot: "/categories",
   categoryDefaults: "/categories/defaults",
   cards: `/cards${query({ page_size: 100 })}`,

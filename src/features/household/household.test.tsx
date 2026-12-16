@@ -150,7 +150,7 @@ describe("movimientos en el hogar: autoría y solo lectura", () => {
     [`GET ${API}/households`]: list(role),
     [`POST ${API}/households/${H}/movements/search`]: page([movement()]),
     [`GET ${API}/households/${H}/accounts?page_size=100`]: page([]),
-    [`GET ${API}/households/${H}/categories?page_size=200`]: page([]),
+    [`GET ${API}/households/${H}/categories?page_size=100`]: page([]),
   });
   it("cada movimiento dice quién lo creó y quién lo editó", async () => {
     setScope({ kind: "household", id: H });
@@ -167,7 +167,7 @@ describe("movimientos en el hogar: autoría y solo lectura", () => {
   });
   it("«Ambos» avisa que la lista es la personal y ofrece pasar al hogar", async () => {
     setScope({ kind: "both", id: H });
-    const m = await mount(<MovementsScreen preset="all" routeId="movimientos" />, { [`GET ${API}/households`]: list("editor"), [`POST ${API}/movements/search`]: page([]), [`GET ${API}/accounts?page_size=100`]: page([]), [`GET ${API}/categories?page_size=200`]: page([]) });
+    const m = await mount(<MovementsScreen preset="all" routeId="movimientos" />, { [`GET ${API}/households`]: list("editor"), [`POST ${API}/movements/search`]: page([]), [`GET ${API}/accounts?page_size=100`]: page([]), [`GET ${API}/categories?page_size=100`]: page([]) });
     expect(m.visible()).toContain(es.fin.hh.bothNotice.body);
     click(byText(m.host, "button", es.fin.hh.bothNotice.action));
     expect(getScope()).toEqual({ kind: "household", id: H });

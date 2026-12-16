@@ -49,6 +49,9 @@ export const roots = {
   counterparties: "/counterparties",
 } as const;
 
+/** El `page_size` máximo del backend (`FMS_PAGE_SIZE_MAX`): más es un 400 `invalid_page`. Una lista completa se lee por páginas (`useAll`). */
+export const MAX_PAGE_SIZE = 100;
+
 export const paths = {
   summary: (period?: string) => `/summary${query({ period })}`,
   accounts: (params: Record<string, QueryValue> = {}) => `/accounts${query({ page_size: 100, ...params })}`,
@@ -60,10 +63,10 @@ export const paths = {
   movementEdit: (movementId: string, step: "preview" | "apply") => `/movements/${id(movementId)}/edit/${step}`,
   movementEntries: (movementId: string) => `/movements/${id(movementId)}/entries`,
   transfers: () => "/transfers",
-  categories: (params: Record<string, QueryValue> = {}) => `/categories${query({ page_size: 200, ...params })}`,
+  categories: (params: Record<string, QueryValue> = {}) => `/categories${query({ page_size: 100, ...params })}`,
   category: (categoryId: string) => `/categories/${id(categoryId)}`,
-  tags: () => `/tags${query({ page_size: 200 })}`,
-  costCenters: () => `/cost-centers${query({ page_size: 200 })}`,
+  tags: () => `/tags${query({ page_size: 100 })}`,
+  costCenters: () => `/cost-centers${query({ page_size: 100 })}`,
   tag: (tagId: string) => `/tags/${id(tagId)}`,
   paymentMethods: () => "/payment-methods",
   institutions: () => "/institutions",
@@ -183,7 +186,7 @@ export const paths = {
   loanValuation: (loanId: string, on?: string) => `/loans/${id(loanId)}/valuation${query({ on })}`,
   loanRevalue: (loanId: string) => `/loans/${id(loanId)}/revalue`,
   loanReprice: (loanId: string) => `/loans/${id(loanId)}/reprice`,
-  counterparties: (params: Record<string, QueryValue> = {}) => `/counterparties${query({ page_size: 200, ...params })}`,
+  counterparties: (params: Record<string, QueryValue> = {}) => `/counterparties${query({ page_size: 100, ...params })}`,
   counterparty: (counterpartyId: string) => `/counterparties/${id(counterpartyId)}`,
   counterpartyIdentifiers: (counterpartyId: string) => `/counterparties/${id(counterpartyId)}/identifiers`,
   counterpartyIdentifier: (counterpartyId: string, identifierId: string) => `/counterparties/${id(counterpartyId)}/identifiers/${id(identifierId)}`,

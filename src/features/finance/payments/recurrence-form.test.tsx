@@ -11,7 +11,7 @@ import { RecurrenceForm } from "./recurrence-form";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => undefined, replace: () => undefined }), usePathname: () => "/es/finanzas" }));
 
 const ACCOUNTS = { count: 1, page: 1, page_size: 100, results: [{ id: "acc-1", name: "Ahorros", kind: "savings", status: "active", posted_balance: "5000000.00" }] };
-const EMPTY = { count: 0, page: 1, page_size: 200, results: [] };
+const EMPTY = { count: 0, page: 1, page_size: 100, results: [] };
 
 let host: HTMLDivElement;
 let root: Root;
@@ -50,7 +50,7 @@ describe("nueva recurrencia con meses, pausas y ventanas de pago", () => {
   it("envía months, skip_months, skip_ranges y las ventanas, con Idempotency-Key y el descuento como porcentaje en puntos", async () => {
     const mock = mockFetch({
       "GET /api/fms/v1/accounts?page_size=100": { status: 200, json: ACCOUNTS },
-      "GET /api/fms/v1/categories?page_size=200&archived=false": { status: 200, json: EMPTY },
+      "GET /api/fms/v1/categories?page_size=100&archived=false": { status: 200, json: EMPTY },
       "POST /api/fms/v1/recurrences/preview": { status: 200, json: { dates: [] } },
       "POST /api/fms/v1/recurrences": { status: 201, json: { id: "rec-9" } },
     });
@@ -98,7 +98,7 @@ describe("nueva recurrencia con meses, pausas y ventanas de pago", () => {
   it("un rango de pausa al revés avisa y no se envía nada", async () => {
     const mock = mockFetch({
       "GET /api/fms/v1/accounts?page_size=100": { status: 200, json: ACCOUNTS },
-      "GET /api/fms/v1/categories?page_size=200&archived=false": { status: 200, json: EMPTY },
+      "GET /api/fms/v1/categories?page_size=100&archived=false": { status: 200, json: EMPTY },
       "POST /api/fms/v1/recurrences/preview": { status: 200, json: { dates: [] } },
     });
     vi.stubGlobal("fetch", mock.fetch);

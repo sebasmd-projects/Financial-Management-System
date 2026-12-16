@@ -81,13 +81,11 @@ Característica: Estados vacíos de cada pantalla (cuenta nueva con 2FA y sin da
       | Conexiones      | Conexiones de correo         | Aún no conectas ningún banco      |
       | Autoconfirmación| Reglas de autoconfirmación   | Aún no tienes reglas de autoconfirmación |
 
-    @known-bug-1
-    Ejemplos: Configuración financiera (fallo conocido 1: las listas piden page_size=200 y la API responde 400 invalid_page)
+    Ejemplos: Configuración financiera
       | pantalla     | titulo     | mensaje               |
       | Categorías   | Categorías | Categorías            |
       | Etiquetas    | Etiquetas  | Etiquetas             |
 
-  @known-bug-1
   Esquema del escenario: <pantalla>: ninguna petición a la API falla con una cuenta vacía
     Dado que abro la pantalla "<pantalla>"
     Entonces ninguna petición a la API falla

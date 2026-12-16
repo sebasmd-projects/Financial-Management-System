@@ -29,8 +29,7 @@ Característica: Formularios con datos vacíos (combinaciones de entradas)
       | Autoconfirmación | Autoconfirmación | Nueva regla              | Crear\|Guardar  |
       | Contraparte   | Contrapartes | Agregar contraparte            | Guardar         |
 
-    @known-bug-1
-    Ejemplos: Configuración (fallo conocido 1)
+    Ejemplos: Configuración
       | formulario | pantalla   | abrir              | guardar |
       | Categoría  | Categorías | Agregar categoría  | Guardar |
       | Etiqueta   | Etiquetas  | Agregar etiqueta   | Guardar |

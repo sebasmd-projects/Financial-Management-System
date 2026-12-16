@@ -30,6 +30,15 @@ export const test = base.extend<{ observed: Observed; shotIndex: { n: number }; 
   colorScheme: async ({ $tags }, use) => use($tags.includes("@dark") ? "dark" : "light"),
   observed: async ({ page }, use) => {
     const observed: Observed = { apiErrors: [], writes: [], consoleErrors: [], pageErrors: [], memo: {} };
+    // Contra un sitio DESPLEGADO la suite es de solo lectura: cualquier escritura del navegador a la API se aborta (y se cuenta).
+    if (MODE === "remote") {
+      await page.route(/\/(api\/fms|_allauth)\//, (route) => {
+        const m = route.request().method();
+        if (m === "GET" || m === "HEAD" || m === "OPTIONS") return route.continue();
+        observed.writes.push({ method: m, path: new URL(route.request().url()).pathname, status: 0 });
+        return route.abort("blockedbyclient");
+      });
+    }
     page.on("response", async (res) => {
       const url = new URL(res.url());
       if (!url.pathname.startsWith("/api/fms/")) return;

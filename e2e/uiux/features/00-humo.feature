@@ -35,7 +35,7 @@ Característica: Humo de las pantallas principales
     Entonces ninguna petición a la API falla
 
   @demo-data
-  Esquema del escenario: Los datos sembrados aparecen en <pantalla>
+  Esquema del escenario: Los datos sembrados aparecen en <pantalla>: <texto>
     Dado que abro la pantalla "<pantalla>"
     Entonces veo el texto "<texto>"
 
@@ -46,4 +46,5 @@ Característica: Humo de las pantallas principales
       | Cuentas     | Crédito Demo Moto   |
       | Movimientos | Mercado semanal demo|
       | Deudas      | Ana Demo            |
-      | Objetivos   | Vacaciones Demo     |
+      | Objetivos   | Moto Demo           |
+      | Ahorro      | Vacaciones Demo     |

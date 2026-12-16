@@ -7,8 +7,8 @@ import { chromiumPath, REPORT_DIR, BASE_URL, MODE } from "./support/env";
  *   @smoke       caminos críticos, solo lectura (también contra un sitio desplegado: `--base-url`)
  *   @regression  todo, incluidas las combinaciones de datos vacíos y las altas (3+ por entidad)
  *   @responsive  corre además a 390 px (móvil); lo demás, solo a 1440 px (escritorio)
- *   @known-bug-N fallo CONOCIDO (1: Configuración, 2: aviso «¿Te cobraron…?», 3: cuenta de efectivo)
- * Se elige con `UIUX_TAGS` (expresión de etiquetas de Cucumber), p. ej. `@smoke` o `@regression and not @known-bug-1`.
+ *   @known-bug   reservada para un fallo YA DOCUMENTADO que se decide dejar rojo; hoy no hay ninguno
+ * Se elige con `UIUX_TAGS` (expresión de etiquetas de Cucumber), p. ej. `@smoke` o `@regression and not @known-bug`.
  */
 const tags = process.env.UIUX_TAGS || (MODE === "remote" ? "@smoke and @readonly" : undefined);
 const testDir = defineBddConfig({

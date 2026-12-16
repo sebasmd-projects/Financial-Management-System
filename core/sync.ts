@@ -48,7 +48,7 @@ export type RuleCreate = S["CustomRuleCreate"];
 export type RulePatch = S["PatchedCustomRulePatch"];
 export type DryRun = S["DryRun"];
 export type EventStatus = S["SyncEventStatusEnum"];
-export type EventKind = "income" | "expense" | "transfer_in" | "transfer_out";
+export type EventKind = "income" | "expense" | "transfer_in" | "transfer_out" | "withdrawal";
 
 const id = (value: string) => encodeURIComponent(value);
 
@@ -324,15 +324,39 @@ export function editableFields(event: Pick<SyncEvent, "status" | "match">): { mo
   return { modify: false, type: false, account: false };
 }
 
-/** El tipo del movimiento (`income` o `expense`) de un evento; las transferencias no se cambian aquí. */
+/** El tipo del movimiento (`income` o `expense`) de un evento por lo que dijo el correo; un retiro de efectivo sale de la cuenta (`expense` en el signo). */
 export function eventMoneyType(kind: SyncEvent["kind"]): "income" | "expense" | null {
   if (kind === "income" || kind === "transfer_in") return "income";
-  if (kind === "expense" || kind === "transfer_out") return "expense";
+  if (kind === "expense" || kind === "transfer_out" || kind === "withdrawal") return "expense";
   return null;
 }
 
+export type MovementType = "income" | "expense" | "transfer";
+
+/**
+ * El tipo del movimiento propuesto: el que dice el servidor (`movement_type`: un retiro de efectivo es una **transferencia**, no un gasto) o, si
+ * todavía no hay movimiento (un retiro sin cuenta de efectivo que elegir), el que el correo implica.
+ */
+export function eventMovementType(event: Pick<SyncEvent, "kind" | "movement_type">): MovementType | null {
+  if (event.movement_type) return event.movement_type;
+  if (event.kind === "withdrawal") return "transfer";
+  return eventMoneyType(event.kind);
+}
+
+/** ¿Se puede pedir «Transferencia» en «Modificar»? Solo lo que **sale** de la cuenta y es nuevo: el servidor igual lo exige (`transfer_needs_outflow`). */
+export function canBeTransfer(event: Pick<SyncEvent, "status" | "match" | "kind" | "movement_type">): boolean {
+  if (!editableFields(event).type) return false;
+  const type = eventMovementType(event);
+  return type === "expense" || type === "transfer";
+}
+
+/** Un retiro sin cuenta de efectivo que elegir: no se puede aprobar tal cual (`422 destination_required`), hay que elegir el destino en «Modificar». */
+export const needsDestination = (event: Pick<SyncEvent, "status" | "destination_required">): boolean => event.status === "proposed" && event.destination_required === true;
+
 export interface ModifyDraft {
-  type: "income" | "expense";
+  type: MovementType;
+  /** La cuenta destino de una transferencia (otra cuenta propia): vacía si no hay. */
+  toAccountId: string;
   amount: string;
   date: string;
   accountId: string;
@@ -345,7 +369,8 @@ export interface ModifyDraft {
 /** El borrador de «Modificar» con lo que el evento ya trae (todo editable, el monto incluido). */
 export function draftFromEvent(event: SyncEvent): ModifyDraft {
   return {
-    type: eventMoneyType(event.kind) ?? "expense",
+    type: eventMovementType(event) ?? "expense",
+    toAccountId: event.to_account_id ?? "",
     amount: event.amount ?? "",
     date: event.date ?? "",
     accountId: event.account_id,
@@ -356,7 +381,7 @@ export function draftFromEvent(event: SyncEvent): ModifyDraft {
   };
 }
 
-export type ModifyProblem = "amount" | "date" | "counterparty" | "description" | "notes" | "no_changes";
+export type ModifyProblem = "amount" | "date" | "counterparty" | "description" | "notes" | "destination" | "no_changes";
 
 export type ModifyResult = { ok: true; body: SyncEventModify } | { ok: false; problems: ModifyProblem[] };
 
@@ -379,12 +404,23 @@ export function buildModify(event: SyncEvent, draft: ModifyDraft): ModifyResult 
   if (!isBusinessDate(draft.date)) problems.push("date");
   else if (draft.date !== event.date) body.date = draft.date;
 
-  const originalType = eventMoneyType(event.kind);
-  if (fields.type && originalType !== null && draft.type !== originalType) body.type = draft.type;
+  const originalType = eventMovementType(event);
+  const source = fields.account && draft.accountId ? draft.accountId : event.account_id;
+  if (fields.type && originalType !== null && draft.type !== originalType && draft.type !== "transfer") body.type = draft.type;
   if (fields.account && draft.accountId && draft.accountId !== event.account_id) body.account_id = draft.accountId;
 
+  // Una transferencia pide su destino (otra cuenta, no el origen); el servidor lo valida de nuevo (ámbito, activa, distinta, solo de lo que sale).
+  if (draft.type === "transfer" && fields.type) {
+    if (!draft.toAccountId || draft.toAccountId === source || !canBeTransfer(event)) problems.push("destination");
+    else {
+      const fresh = originalType !== "transfer" || needsDestination(event);
+      if (fresh) body.type = "transfer";
+      if (fresh || draft.toAccountId !== (event.to_account_id ?? "")) body.to_account_id = draft.toAccountId;
+    }
+  }
+
   const originalCategory = event.suggested_category_id ?? "";
-  if (draft.categoryId !== originalCategory) body.category_id = draft.categoryId || null;
+  if (draft.type !== "transfer" && draft.categoryId !== originalCategory) body.category_id = draft.categoryId || null;
 
   const counterparty = draft.counterparty.trim();
   if (counterparty.length > LIMITS.counterparty) problems.push("counterparty");

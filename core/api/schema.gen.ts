@@ -9854,10 +9854,11 @@ export interface components {
          * @description * `import` - import
          *     * `confirm` - confirm
          *     * `link` - link
+         *     * `merge` - merge
          *     * `skip` - skip
          * @enum {string}
          */
-        ImportActionEnum: "import" | "confirm" | "link" | "skip";
+        ImportActionEnum: "import" | "confirm" | "link" | "merge" | "skip";
         ImportBatch: {
             /** Format: uuid */
             id: string;
@@ -10071,11 +10072,12 @@ export interface components {
          * @description * `new` - new
          *     * `matches_pending` - matches_pending
          *     * `matches_confirmed` - matches_confirmed
+         *     * `matches_other_leg` - matches_other_leg
          *     * `possible_duplicate` - possible_duplicate
          *     * `duplicate` - duplicate
          * @enum {string}
          */
-        ImportMatchEnum: "new" | "matches_pending" | "matches_confirmed" | "possible_duplicate" | "duplicate";
+        ImportMatchEnum: "new" | "matches_pending" | "matches_confirmed" | "matches_other_leg" | "possible_duplicate" | "duplicate";
         ImportPreview: {
             kind: components["schemas"]["ImportFileKindEnum"];
             /** @description `true`: confirma el mapeo de columnas y vuelve a enviar el archivo. */
@@ -10144,6 +10146,7 @@ export interface components {
              *     * `import` - import
              *     * `confirm` - confirm
              *     * `link` - link
+             *     * `merge` - merge
              *     * `skip` - skip
              */
             action: components["schemas"]["ImportActionEnum"];
@@ -10159,6 +10162,19 @@ export interface components {
              * @description Categoría sugerida por su contraparte (solo se propone).
              */
             category_id: string | null;
+            /**
+             * @description `cash_withdrawal`: un retiro de cajero o corresponsal, que se importa como transferencia a la cuenta de efectivo y no como gasto; `user`: lo que elegiste en `transfers`; vacío: un movimiento normal.
+             *
+             *     * `` -
+             *     * `cash_withdrawal` - cash_withdrawal
+             *     * `user` - user
+             */
+            transfer_reason: components["schemas"]["TransferReasonEnum"] | components["schemas"]["BlankEnum"];
+            /**
+             * Format: uuid
+             * @description La cuenta destino de la transferencia. `null` con `transfer_reason` (un retiro sin cuenta de efectivo que elegir): la fila queda en `skip` con `issue=transfer_destination_required` hasta que elijas el destino en `transfers`.
+             */
+            transfer_to_id: string | null;
             /**
              * @description Solo tarjetas: qué es la fila (compra, pago, avance, interés, cuota de manejo, seguro, reembolso o ajuste).
              *
@@ -10242,7 +10258,7 @@ export interface components {
             account_id: string;
             /** @description JSON del mapeo (ver `ImportMapping`); sin él se usa el guardado del banco. */
             mapping?: string;
-            /** @description JSON `{"fila": "import"|"skip"}` para cambiar la acción por defecto de una fila. */
+            /** @description JSON `{"fila": "import"|"skip"|"merge"}` para cambiar la acción por defecto de una fila (`merge`: solo en `matches_other_leg`, funde con la otra pierna). */
             overrides?: string;
             /** @default true */
             save_mapping: boolean;
@@ -10255,6 +10271,8 @@ export interface components {
              * @default auto
              */
             sign: components["schemas"]["SignEnum"];
+            /** @description Solo cuentas: JSON `{"fila": "<id de la cuenta destino>"}` para importar una fila **nueva** que sale de la cuenta como transferencia a esa cuenta (cualquier cuenta propia activa: efectivo, Nequi...), o `{"fila": ""}` para dejarla como movimiento. El servidor valida el destino (≠ origen, mismo ámbito, activo). */
+            transfers?: string;
             /** @description Solo tarjetas: JSON `{"fila": {"kind", "installments", "counter_account"}}` con lo que cambiaste de cada fila. */
             edits?: string;
         };
@@ -10567,10 +10585,11 @@ export interface components {
          *     * `expense` - expense
          *     * `transfer_in` - transfer_in
          *     * `transfer_out` - transfer_out
+         *     * `withdrawal` - withdrawal
          *     * `` -
          * @enum {string}
          */
-        Kind963Enum: "income" | "expense" | "transfer_in" | "transfer_out";
+        Kind7deEnum: "income" | "expense" | "transfer_in" | "transfer_out" | "withdrawal";
         /**
          * @description * `handling_fee` - handling_fee
          *     * `insurance` - insurance
@@ -14373,7 +14392,7 @@ export interface components {
             date: string | null;
             /** @example 180000 */
             amount: string | null;
-            kind: components["schemas"]["Kind963Enum"] | components["schemas"]["BlankEnum"];
+            kind: components["schemas"]["Kind7deEnum"] | components["schemas"]["BlankEnum"];
             counterparty: string | null;
             /** @description La descripción **actual** del movimiento propuesto (o del pendiente con el que cruzó): lo que «Modificar» muestra y edita. Solo para el dueño o los miembros del hogar; nunca el correo. */
             description: string | null;
@@ -14397,6 +14416,21 @@ export interface components {
              * @description La categoría del movimiento propuesto (sugerida por el historial).
              */
             suggested_category_id: string | null;
+            /**
+             * @description El tipo del movimiento propuesto (o del pendiente con el que cruzó): un retiro de efectivo es `transfer`, no `expense`.
+             *
+             *     * `income` - income
+             *     * `expense` - expense
+             *     * `transfer` - transfer
+             */
+            movement_type: components["schemas"]["MovementFilterTypeEnum"] | components["schemas"]["NullEnum"];
+            /**
+             * Format: uuid
+             * @description Si es una transferencia: la cuenta destino (para un retiro, la cuenta de efectivo del ámbito).
+             */
+            to_account_id: string | null;
+            /** @description `true`: un retiro de efectivo sin cuenta de efectivo que elegir (ninguna o varias). Aprobar es `422 destination_required`; «Modificar» con `type=transfer` y `to_account_id` lo resuelve. */
+            destination_required: boolean;
             mail_link: components["schemas"]["MailLink"] | null;
         };
         /**
@@ -14407,13 +14441,25 @@ export interface components {
          */
         SyncEventAuthEnum: "dkim" | "arc" | "none";
         SyncEventModify: {
-            type?: components["schemas"]["AmountTypeEnum"];
+            /**
+             * @description `transfer` solo para lo que sale de la cuenta (no para un ingreso) y pide `to_account_id`.
+             *
+             *     * `income` - income
+             *     * `expense` - expense
+             *     * `transfer` - transfer
+             */
+            type?: components["schemas"]["MovementFilterTypeEnum"];
             /** @example 180000 */
             amount?: string;
             /** Format: date */
             date?: string;
             /** Format: uuid */
             account_id?: string;
+            /**
+             * Format: uuid
+             * @description El destino de la transferencia: otra cuenta propia del mismo ámbito (cuenta o tarjeta), activa y distinta del origen. Se valida en el servidor (`transfer_needs_two_accounts`, `destination_not_active`, `invalid_target_account`; de otro ámbito: 404).
+             */
+            to_account_id?: string;
             /** Format: uuid */
             category_id?: string | null;
             counterparty?: string | null;
@@ -14522,7 +14568,7 @@ export interface components {
         SyncRuleSuggestion: {
             /** @description Para descartarla (`rule-suggestions/dismiss`). */
             key: string;
-            kind: components["schemas"]["Kind963Enum"];
+            kind: components["schemas"]["Kind7deEnum"];
             text: string;
             count: number;
             /** @example 180000 */
@@ -14724,6 +14770,13 @@ export interface components {
         TransferOwnership: {
             user_id: number;
         };
+        /**
+         * @description * `` -
+         *     * `cash_withdrawal` - cash_withdrawal
+         *     * `user` - user
+         * @enum {string}
+         */
+        TransferReasonEnum: "cash_withdrawal" | "user";
         TrendPoint: {
             /** Format: date */
             month: string;

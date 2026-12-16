@@ -12,17 +12,18 @@ import { NameDialog, type NameTarget } from "../counterparties/name-dialog";
 import { RecurrenceSuggestions } from "../counterparties/recurrence-suggestions";
 import { Badge, Banner, Money, Pager, Section, Segmented } from "../kit";
 import { CardRowFields, KindSummary, SignControl } from "./card-rows";
-import { effectiveAction, filterEntries, isBlocked, previewEntries, storedAs, tally, type EntryFilter, type RowEdit, type SignChoice } from "./logic";
+import { canTransfer, effectiveAction, filterEntries, isBlocked, needsDestination, previewEntries, storedAs, tally, type EntryFilter, type RowEdit, type SignChoice } from "./logic";
 
 const PAGE = 25;
 const MATCH_TONE: Record<ImportMatch, "neutral" | "info" | "positive" | "warning" | "negative"> = {
   new: "positive",
   matches_pending: "info",
   matches_confirmed: "neutral",
+  matches_other_leg: "info",
   possible_duplicate: "warning",
   duplicate: "negative",
 };
-const MATCHES: readonly ImportMatch[] = ["new", "matches_pending", "matches_confirmed", "possible_duplicate", "duplicate"];
+const MATCHES: readonly ImportMatch[] = ["new", "matches_pending", "matches_confirmed", "matches_other_leg", "possible_duplicate", "duplicate"];
 
 /** Lo que el lector ignoró: fórmulas y filas ilegibles. Va arriba y escrito, para que nada desaparezca en silencio. */
 export function IgnoredNotes({ preview }: { preview: ImportPreview }) {
@@ -50,6 +51,31 @@ export function IgnoredNotes({ preview }: { preview: ImportPreview }) {
   );
 }
 
+/**
+ * «Importar como»: un movimiento normal o una **transferencia** a otra cuenta propia (efectivo, Nequi...). Un retiro de cajero ya viene como
+ * transferencia a la cuenta de efectivo; si no hay una sola, se elige aquí (nunca se vuelve un gasto por omisión). El servidor valida el destino.
+ */
+function TransferField({ row, accounts, onChange, busy }: { row: ImportPreviewRow; accounts: readonly Account[]; onChange: (row: ImportPreviewRow, accountId: string) => void; busy: boolean }) {
+  const { dict } = useI18n();
+  const t = dict.fin.imp.review.transfer;
+  const waiting = needsDestination(row);
+  return (
+    <label className="fin-row__sub imp-transfer">
+      <span className="muted">{t.label} </span>
+      <select value={row.transfer_to_id ?? ""} disabled={busy} onChange={(event) => onChange(row, event.target.value)} data-testid={`transfer-${row.number}`}>
+        <option value="">{waiting ? t.choose : t.none}</option>
+        {accounts.map((a) => (
+          <option key={a.id} value={a.id}>
+            {fill(t.to, { name: a.name })}
+          </option>
+        ))}
+      </select>
+      <span className="visually-hidden"> {fill(dict.fin.imp.review.row, { number: String(row.number) })}</span>
+      {waiting && <span className="hint"> {t.required}</span>}
+    </label>
+  );
+}
+
 /** Paso 3 (diseño §3.6): fila por fila, con el cruce y la decisión por defecto; la persona puede incluir u omitir. */
 export function ReviewStep({
   preview,
@@ -59,6 +85,8 @@ export function ReviewStep({
   sign = "auto",
   onSign,
   onEdit,
+  onTransfer,
+  source,
   busy = false,
   onNamed,
 }: {
@@ -70,6 +98,10 @@ export function ReviewStep({
   sign?: SignChoice;
   onSign?: (sign: SignChoice) => void;
   onEdit?: (row: ImportPreviewRow, patch: RowEdit) => void;
+  /** Solo cuentas: elegir con qué cuenta propia se importa una fila nueva que sale como transferencia (`""`: movimiento normal). */
+  onTransfer?: (row: ImportPreviewRow, accountId: string) => void;
+  /** La cuenta del archivo (no puede ser su propio destino). */
+  source?: string;
   busy?: boolean;
   /** «Ponerle nombre» a una cuenta de una fila: se guardó (el padre vuelve a calcular la vista previa para que se vea el nombre). */
   onNamed?: (message: string) => void;
@@ -105,6 +137,7 @@ export function ReviewStep({
           <li>{fill(t.willImport, { count: String(counts.import) })}</li>
           <li>{fill(t.willConfirm, { count: String(counts.confirm) })}</li>
           <li>{fill(t.willLink, { count: String(counts.link) })}</li>
+          {counts.merge > 0 && <li>{fill(t.willMerge, { count: String(counts.merge) })}</li>}
           <li>{fill(t.willSkip, { count: String(counts.skip) })}</li>
         </ul>
         {isCard && <KindSummary preview={preview} />}
@@ -137,7 +170,7 @@ export function ReviewStep({
           return (
             <li key={row.number} className={`fin-row fin-row--static imp-row${included ? "" : " imp-row--skipped"}`}>
               <label className="imp-row__check">
-                <input type="checkbox" checked={included} disabled={row.match === "duplicate" || (isCard && isBlocked(row))} onChange={(event) => onToggle(row, event.target.checked)} />
+                <input type="checkbox" checked={included} disabled={row.match === "duplicate" || (isCard && isBlocked(row)) || needsDestination(row)} onChange={(event) => onToggle(row, event.target.checked)} />
                 <span className="visually-hidden">{fill(t.include, { number: String(row.number) })}</span>
               </label>
               <span className="fin-row__main">
@@ -174,6 +207,9 @@ export function ReviewStep({
                   <span key={reason} className="fin-row__sub muted">{t.reasons[reason]}</span>
                 ))}
                 {isCard && onEdit && <CardRowFields row={row} accounts={accounts} onEdit={onEdit} busy={busy} />}
+                {!isCard && onTransfer && canTransfer(row) && canWrite && (
+                  <TransferField row={row} accounts={accounts.filter((a) => a.id !== source && a.status !== "closed")} onChange={onTransfer} busy={busy} />
+                )}
               </span>
               <Money value={row.amount} sign="always" kind={row.amount.startsWith("-") ? "egreso" : "ingreso"} />
             </li>

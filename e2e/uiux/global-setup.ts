@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync } from "node:fs";
-import { AUTH_DIR, MODE, STATE_DIR } from "./support/env";
+import { AUTH_DIR, BASE_URL, MODE, STATE_DIR } from "./support/env";
 import { loginAs } from "./support/login";
 import { startLocalStack, stopLocalStack } from "./support/stack";
 import { seedDemoData } from "./support/seed-data";
@@ -15,8 +15,12 @@ export default async function globalSetup(): Promise<void> {
     await loginAs("demo");
     return;
   }
-  stopLocalStack(); // restos de una ejecución anterior que no se cerró
-  await startLocalStack();
-  for (const persona of ["vacio", "crea", "demo"] as const) await loginAs(persona);
-  await seedDemoData();
+  // `UIUX_REUSE=1`: reutiliza la pila ya levantada (con `UIUX_KEEP=1` en la ejecución anterior) para iterar rápido; no resiembra.
+  const reuse = process.env.UIUX_REUSE && (await fetch(`${BASE_URL}/_fms/healthz`).then((r) => r.ok).catch(() => false));
+  if (!reuse) {
+    stopLocalStack(); // restos de una ejecución anterior que no se cerró
+    await startLocalStack();
+  }
+  for (const persona of ["vacio", "crea", "demo", "nuevo"] as const) await loginAs(persona);
+  if (!reuse) await seedDemoData();
 }

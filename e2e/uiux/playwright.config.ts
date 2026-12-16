@@ -43,6 +43,8 @@ export default defineConfig({
     timezoneId: "America/Bogota",
     trace: "retain-on-failure",
     video: "off",
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
     launchOptions,
   },
   projects: [

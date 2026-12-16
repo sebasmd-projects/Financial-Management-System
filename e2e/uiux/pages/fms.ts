@@ -34,6 +34,11 @@ export class Fms {
     await expect(this.page.locator("main h1").first()).toBeVisible();
   }
 
+  /** Donde viven los campos: el diálogo abierto o, si no hay, el `<main>` (los formularios de página: movimiento, recurrencia). */
+  get form(): Locator {
+    return this.page.locator("dialog[open], [role=dialog]:visible").last().or(this.page.getByRole("main")).last();
+  }
+
   get dialog(): Locator {
     return this.page.locator("dialog[open], [role=dialog]:visible").last();
   }
@@ -45,8 +50,9 @@ export class Fms {
     await expect(this.dialog).toBeVisible();
   }
 
-  field(label: string | RegExp, scope: Locator = this.dialog): Locator {
-    return scope.getByLabel(label, { exact: false }).first();
+  field(label: string | RegExp, scope: Locator = this.form): Locator {
+    // Solo controles de formulario: el botón «?» de ayuda también lleva el nombre del campo en su aria-label.
+    return scope.getByLabel(label, { exact: false }).and(scope.locator("input, select, textarea")).first();
   }
 
   /** Texto del mensaje de error visible de un campo: el elemento que enlaza su `aria-describedby` o el de al lado. */
@@ -66,12 +72,26 @@ export class Fms {
     return first.evaluate((el) => el === document.activeElement);
   }
 
+  /** Rellena varios campos a partir de `Campo=valor; Campo=valor` (los separa `;`). Casillas y radios: cualquier valor las marca, `no` las desmarca. */
+  async fillMany(data: string): Promise<void> {
+    for (const pair of data.split(";").map((p) => p.trim()).filter(Boolean)) {
+      const i = pair.indexOf("=");
+      await this.fill(pair.slice(0, i).trim(), pair.slice(i + 1).trim());
+    }
+  }
+
+  /** Abre el menú «Más acciones de <nombre>» de una fila y elige una acción. */
+  async rowAction(name: string, action: string): Promise<void> {
+    await this.page.getByRole("button", { name: `Más acciones de ${name}` }).click();
+    await this.page.getByRole("menuitem", { name: action }).click();
+  }
+
   async fill(label: string, value: string): Promise<void> {
     const control = this.field(label);
     await control.waitFor({ state: "visible" });
     const tag = await control.evaluate((el) => `${el.tagName}:${(el as HTMLInputElement).type}`);
     if (tag.startsWith("SELECT")) await control.selectOption({ label: value });
-    else if (tag.endsWith("checkbox")) await (value === "sí" ? control.check() : control.uncheck());
+    else if (tag.endsWith("checkbox")) await (value === "no" ? control.uncheck() : control.check());
     else if (tag.endsWith("radio")) await control.check();
     else await control.fill(value);
   }
@@ -82,7 +102,7 @@ export class Fms {
    */
   async submit(button: string | RegExp): Promise<"bloqueado" | "enviado"> {
     const pattern = typeof button === "string" ? new RegExp(button) : button;
-    const control = this.dialog.getByRole("button", { name: pattern }).first();
+    const control = this.form.getByRole("button", { name: pattern }).first();
     if (await control.isDisabled()) return "bloqueado";
     await control.click();
     await this.page.waitForLoadState("networkidle");
@@ -92,7 +112,7 @@ export class Fms {
 
   /** Mensajes de error de campo visibles en el diálogo (los asocia `aria-describedby`/`role=alert`/`aria-invalid`). */
   invalidControls(): Locator {
-    return this.dialog.locator("[aria-invalid=true]");
+    return this.form.locator("[aria-invalid=true]");
   }
 
   async closeDialog(): Promise<void> {

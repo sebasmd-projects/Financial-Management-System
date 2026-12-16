@@ -82,7 +82,7 @@ export const accounts = {
 export const categories = {
   count: 1,
   page: 1,
-  page_size: 200,
+  page_size: 100,
   results: [{ id: "77777777-7777-4777-8777-777777777777", name: "Combustible", kind: "expense", parent_id: null, path: ["Transporte", "Combustible"], account_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", default_nature: "", default_classification: "", archived: false }],
 };
 

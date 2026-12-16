@@ -15,7 +15,7 @@ import { CardList } from "../cards/cards-screen";
 import { LoansSection } from "../loans/loans-section";
 import { RemoveDialog, RowMenu } from "../shared/remove";
 import { useAll, useHref, useResource, useSubmit } from "../hooks";
-import { accountGroup, SPENDABLE_KINDS } from "../helpers";
+import { accountGroup, hasBankDetails, SPENDABLE_KINDS } from "../helpers";
 import { AmountField, Badge, Banner, Checkbox, Empty, ErrorState, FormActions, LinkTabs, Loading, Modal, Money, ScreenHeader, SelectField, TextField } from "../kit";
 import { paths, roots } from "@/api/paths";
 import { ReadOnlyBanner } from "../../household/notices";
@@ -209,11 +209,11 @@ export function AccountRow({ account, householdId }: { account: Account; househo
         </span>
         <span className="fin-row__sub muted">
           {dict.fin.accountKinds[account.kind] ?? account.kind}
-          {account.last4 ? ` · •••• ${account.last4}` : ""}
-          {account.institution ? ` · ${account.institution.name}` : ""}
+          {hasBankDetails(account) && account.last4 ? ` · •••• ${account.last4}` : ""}
+          {hasBankDetails(account) && account.institution ? ` · ${account.institution.name}` : ""}
         </span>
         <span className="fin-row__badges">
-          {account.gmf_exempt && <Badge tone="info">{t.exemptGmf}</Badge>}
+          {hasBankDetails(account) && account.gmf_exempt && <Badge tone="info">{t.exemptGmf}</Badge>}
           {account.status !== "active" && <Badge tone="warning">{t.status[account.status]}</Badge>}
         </span>
       </span>
@@ -285,20 +285,22 @@ function AccountForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
   const openingValue = opening.trim() === "" ? "0" : normalizeAmountInput(opening);
   const nameError = touched && name.trim() === "" ? dict.fin.common.requiredField : null;
   const openingError = openingValue === null ? dict.fin.common.invalidAmount : null;
+  const bank = hasBankDetails({ kind });
   const last4Error = last4 !== "" && !/^\d{4}$/.test(last4) ? t.last4Invalid : null;
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setTouched(true);
-    if (name.trim() === "" || openingValue === null || last4Error) return;
+    if (name.trim() === "" || openingValue === null || (bank && last4Error)) return;
+    // Efectivo no lleva banco, últimos dígitos ni exención: lo que se escribió antes de elegirlo no viaja.
     const body = {
       name: name.trim(),
       kind,
       opening_balance: openingValue,
       opening_date: todayBogota(),
-      gmf_exempt: exempt,
-      ...(institution ? { institution_id: toInt(institution) } : {}),
-      ...(last4 ? { last4 } : {}),
+      gmf_exempt: bank && exempt,
+      ...(bank && institution ? { institution_id: toInt(institution) } : {}),
+      ...(bank && last4 ? { last4 } : {}),
     };
     const result = await submit.run(body, (key) => api.post(roots.accounts, body, { idempotencyKey: key, locale }));
     if (result.ok) onDone();
@@ -308,10 +310,10 @@ function AccountForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
     <form onSubmit={onSubmit} noValidate className="fin-form">
       <TextField label={t.fields.name} value={name} onChange={setName} maxLength={80} required error={nameError} />
       <SelectField label={t.fields.kind} value={kind} onChange={(v) => setKind(v as CreatableKind)} options={SPENDABLE_KINDS.map((k) => ({ value: k, label: dict.fin.accountKinds[k] }))} />
-      <SelectField label={t.fields.institution} value={institution} onChange={setInstitution} placeholder={t.noInstitution} options={(institutions.data ?? []).map((i) => ({ value: String(i.id), label: i.name }))} />
+      {bank && <SelectField label={t.fields.institution} value={institution} onChange={setInstitution} placeholder={t.noInstitution} options={(institutions.data ?? []).map((i) => ({ value: String(i.id), label: i.name }))} />}
       <AmountField label={t.fields.opening} hint={t.fields.openingHint} value={opening} onChange={setOpening} error={openingError} />
-      <TextField label={t.fields.last4} value={last4} onChange={setLast4} inputMode="numeric" maxLength={4} error={last4Error} />
-      <Checkbox label={t.fields.exempt} help={dict.fin.help.texts.gmfExempt} hint={t.fields.exemptHint} checked={exempt} onChange={setExempt} />
+      {bank && <TextField label={t.fields.last4} value={last4} onChange={setLast4} inputMode="numeric" maxLength={4} error={last4Error} />}
+      {bank && <Checkbox label={t.fields.exempt} help={dict.fin.help.texts.gmfExempt} hint={t.fields.exemptHint} checked={exempt} onChange={setExempt} />}
       {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
       <FormActions>
         <button type="submit" className="button button--primary" disabled={submit.pending}>

@@ -24,8 +24,8 @@ afterEach(() => {
 
 describe("centros de costo y atributos (Configuración)", () => {
   const routes = {
-    "GET /api/fms/v1/tags?page_size=200": page([]),
-    "GET /api/fms/v1/cost-centers?page_size=200": page([CENTER]),
+    "GET /api/fms/v1/tags?page_size=100": page([]),
+    "GET /api/fms/v1/cost-centers?page_size=100": page([CENTER]),
     "GET /api/fms/v1/custom-attributes?page_size=100": page([PROJECT]),
   };
 
@@ -96,11 +96,11 @@ describe("centros de costo y atributos (Configuración)", () => {
 describe("movimiento con centro de costo y atributos", () => {
   const base = {
     "GET /api/fms/v1/accounts?page_size=100": page([ACCOUNT]),
-    "GET /api/fms/v1/categories?page_size=200&archived=false": page([]),
-    "GET /api/fms/v1/tags?page_size=200": page([]),
+    "GET /api/fms/v1/categories?page_size=100&archived=false": page([]),
+    "GET /api/fms/v1/tags?page_size=100": page([]),
     "GET /api/fms/v1/payment-methods": { status: 200, json: [] },
     "GET /api/fms/v1/movements?page_size=30": page([]),
-    "GET /api/fms/v1/cost-centers?page_size=200": page([CENTER]),
+    "GET /api/fms/v1/cost-centers?page_size=100": page([CENTER]),
     "GET /api/fms/v1/custom-attributes?page_size=100": page([PROJECT]),
     "POST /api/fms/v1/movements": { status: 201, json: { id: "m-1", status: "confirmado", warnings: [] } },
   };

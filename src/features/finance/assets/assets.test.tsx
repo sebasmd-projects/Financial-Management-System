@@ -210,8 +210,8 @@ describe("detalle del activo y vehículo", () => {
     view = await mountScreen(<AssetDetail id="a1" />, {
       ...routes,
       "GET /api/fms/v1/accounts?page_size=100": page([ACCOUNT]),
-      "GET /api/fms/v1/categories?page_size=200&archived=false": page([]),
-      "GET /api/fms/v1/cost-centers?page_size=200": page([]),
+      "GET /api/fms/v1/categories?page_size=100&archived=false": page([]),
+      "GET /api/fms/v1/cost-centers?page_size=100": page([]),
       "POST /api/fms/v1/assets/a1/costs": { status: 201, json: {} },
     });
     click(byText(view.host, "button", "Agregar costo anual"));

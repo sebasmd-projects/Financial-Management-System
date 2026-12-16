@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paths, query } from "./paths";
+import { MAX_PAGE_SIZE, paths, query } from "./paths";
 
 describe("rutas de la API: nada de montos en la URL", () => {
   it("query omite los vacíos y codifica", () => {
@@ -15,5 +15,22 @@ describe("rutas de la API: nada de montos en la URL", () => {
   });
   it("los ids se codifican (un id raro no abre otra ruta)", () => {
     expect(paths.movement("../x?y=1")).toBe("/movements/..%2Fx%3Fy%3D1");
+  });
+  it("ninguna ruta pide más de FMS_PAGE_SIZE_MAX por página (el backend responde 400 invalid_page: Configuración quedaba en error)", () => {
+    const sizes: number[] = [];
+    for (const [name, build] of Object.entries(paths)) {
+      let url: string;
+      try {
+        url = typeof build === "function" ? (build as (...args: string[]) => string)("x", "x", "x") : build;
+      } catch {
+        continue; // un argumento de prueba que la ruta rechaza (p. ej. una clave con montos): no es una lista
+      }
+      const size = new URL(url, "http://localhost").searchParams.get("page_size");
+      if (size !== null) {
+        sizes.push(Number(size));
+        expect(Number(size), name).toBeLessThanOrEqual(MAX_PAGE_SIZE);
+      }
+    }
+    expect(sizes.length).toBeGreaterThan(10);
   });
 });

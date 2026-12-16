@@ -15,7 +15,7 @@ afterEach(() => {
 describe("Contrapartes", () => {
   it("lista el nombre y, debajo, la cuenta con sus últimos dígitos (nunca el valor completo)", async () => {
     view = await mountScreen(<CounterpartiesScreen />, {
-      "GET /api/fms/v1/counterparties?page_size=100": { status: 200, json: { count: 2, page: 1, page_size: 200, results: [SHOP, MOM] } },
+      "GET /api/fms/v1/counterparties?page_size=100": { status: 200, json: { count: 2, page: 1, page_size: 100, results: [SHOP, MOM] } },
     });
     expect(view.visible()).toContain("Mi Madre");
     expect(view.host.querySelector("[data-testid=accounts-p-1]")?.textContent).toBe("Nequi ··0001");
@@ -25,7 +25,7 @@ describe("Contrapartes", () => {
 
   it("explica cómo empezar cuando no hay ninguna", async () => {
     view = await mountScreen(<CounterpartiesScreen />, {
-      "GET /api/fms/v1/counterparties?page_size=100": { status: 200, json: { count: 0, page: 1, page_size: 200, results: [] } },
+      "GET /api/fms/v1/counterparties?page_size=100": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } },
     });
     expect(view.visible()).toContain("Todavía no tienes contrapartes");
   });

@@ -98,8 +98,8 @@ describe("monedas y tasas (config)", () => {
 describe("cobro en otra moneda en el movimiento", () => {
   const base = {
     "GET /api/fms/v1/accounts?page_size=100": page([ACCOUNT]),
-    "GET /api/fms/v1/categories?page_size=200&archived=false": page([]),
-    "GET /api/fms/v1/tags?page_size=200": page([]),
+    "GET /api/fms/v1/categories?page_size=100&archived=false": page([]),
+    "GET /api/fms/v1/tags?page_size=100": page([]),
     "GET /api/fms/v1/payment-methods": { status: 200, json: [] },
     "GET /api/fms/v1/movements?page_size=30": page([]),
     "GET /api/fms/v1/currencies": { status: 200, json: [USD] },

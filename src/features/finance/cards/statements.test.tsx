@@ -195,7 +195,7 @@ describe("formulario de tarjeta y de compra", () => {
 
   it("«Compra con tasa de promoción» manda follows_card_rate: false", async () => {
     view = await mountScreen(<PurchasePanel card={CARD} />, {
-      "GET /api/fms/v1/categories?page_size=200&archived=false&kind=expense": { status: 200, json: { count: 0, page: 1, page_size: 200, results: [] } },
+      "GET /api/fms/v1/categories?page_size=100&archived=false&kind=expense": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } },
       "GET /api/fms/v1/accounts?page_size=100": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } },
       "POST /api/fms/v1/cards/visa/simulate": { status: 200, json: { purchase_value: "100.00", installments: 1, first_payment: "100.00", total_interest: "0.00", total_real_cost: "100.00", monthly_rate_percent: "0", rows: [], available_after: "1.00", exceeds_limit: false } },
     });

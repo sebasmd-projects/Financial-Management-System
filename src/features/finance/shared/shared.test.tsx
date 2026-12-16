@@ -35,8 +35,8 @@ const base = {
   "GET /api/fms/v1/shared/balances": { status: 200, json: BALANCES },
   "GET /api/fms/v1/shared/purchases?page_size=50": page([PURCHASE]),
   "GET /api/fms/v1/accounts?page_size=100": ACCOUNTS,
-  "GET /api/fms/v1/categories?page_size=200&archived=false": CATEGORIES,
-  "GET /api/fms/v1/counterparties?page_size=200": PEOPLE,
+  "GET /api/fms/v1/categories?page_size=100&archived=false": CATEGORIES,
+  "GET /api/fms/v1/counterparties?page_size=100": PEOPLE,
 };
 
 /** Lo que se ve: sin el texto solo para lectores de pantalla (que repite cada monto en palabras). */

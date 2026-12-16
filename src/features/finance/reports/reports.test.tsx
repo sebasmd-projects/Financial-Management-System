@@ -82,10 +82,10 @@ describe("informe con filtros comunes", () => {
   it("los filtros comunes van en el CUERPO del POST (periodo, categoría, tipo); la URL nunca los lleva", async () => {
     const routes = {
       "POST /api/fms/v1/reports/income_statement/query": json(INCOME),
-      "GET /api/fms/v1/categories?page_size=200": json({ count: 1, page: 1, page_size: 200, results: [{ id: "c-mercado", name: "Mercado", kind: "expense", parent_id: null, path: ["Mercado"], account_id: "x", default_nature: "", default_classification: "", archived: false }] }),
+      "GET /api/fms/v1/categories?page_size=100": json({ count: 1, page: 1, page_size: 100, results: [{ id: "c-mercado", name: "Mercado", kind: "expense", parent_id: null, path: ["Mercado"], account_id: "x", default_nature: "", default_classification: "", archived: false }] }),
       "GET /api/fms/v1/accounts?page_size=100": json({ count: 0, page: 1, page_size: 100, results: [] }),
       "GET /api/fms/v1/cards?page_size=100": json({ count: 0, page: 1, page_size: 100, results: [] }),
-      "GET /api/fms/v1/tags?page_size=200": json({ count: 0, page: 1, page_size: 200, results: [] }),
+      "GET /api/fms/v1/tags?page_size=100": json({ count: 0, page: 1, page_size: 100, results: [] }),
     };
     mounted = await mountScreen(<ReportScreen reportKey="income_statement" />, routes);
     click(byText<HTMLLabelElement>(mounted.host, "label", "Un mes").control ?? null);

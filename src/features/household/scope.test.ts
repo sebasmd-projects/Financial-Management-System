@@ -22,7 +22,7 @@ describe("ruta de la API según el ámbito", () => {
     ["/reports", `/households/${HID}/reports`],
     ["/dashboard?period=2026-10", `/households/${HID}/dashboard?period=2026-10`],
     ["/summary", `/households/${HID}/summary`],
-    ["/categories?page_size=200", `/households/${HID}/categories?page_size=200`],
+    ["/categories?page_size=100", `/households/${HID}/categories?page_size=100`],
     ["/payment-methods", `/households/${HID}/payment-methods`],
   ])("en el hogar %s → hogar", (path, expected) => {
     expect(scopedPath(path, household)).toBe(expected);

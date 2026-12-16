@@ -8,7 +8,7 @@ import type { Account, DetectedRecurrence, ImportBatch, ImportMapping, ImportPre
 import { paths, roots } from "@/api/paths";
 import { formatDate } from "@/lib/dates";
 import { useI18n } from "@/i18n/provider";
-import { fill, movementAccounts } from "../helpers";
+import { fill, hasBankDetails, movementAccounts } from "../helpers";
 import { useAll, useHref, useResource, useSubmit } from "../hooks";
 import { Badge, Banner, Empty, ErrorState, FormActions, Loading, Modal, Pager, ScreenHeader, Section, SelectField } from "../kit";
 import { buildUpload, fileProblem, overridesBody, tally, toggleRow, uploadFingerprint, withEdit, ACCEPTED_EXTENSIONS, type RowEdit, type SignChoice } from "./logic";
@@ -63,10 +63,12 @@ export function ImportScreen() {
   const fileId = useId();
 
   const afterSuggestions = useSuggestionsAfter(result);
-  const usable = movementAccounts(accounts.items);
+  const all = movementAccounts(accounts.items);
+  // El efectivo no tiene extracto: el archivo es de un banco, una billetera o una tarjeta (pero sí puede ser la otra pierna de una transferencia).
+  const usable = all.filter(hasBankDetails);
   const account = usable.find((a) => a.id === accountId) ?? usable[0] ?? null;
   const isCard = account?.kind === "credit_card";
-  const counterAccounts = usable.filter((a) => a.kind !== "credit_card");
+  const counterAccounts = all.filter((a) => a.kind !== "credit_card");
   const steps: { id: Stage; label: string }[] = [
     { id: "file", label: t.steps.file },
     { id: "mapping", label: t.steps.mapping },

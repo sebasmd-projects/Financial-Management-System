@@ -31,7 +31,7 @@ const SUGGESTION = {
 };
 const BASE = {
   "GET /api/fms/v1/sync/catalog": { status: 200, json: CATALOG },
-  "GET /api/fms/v1/categories?page_size=200&archived=false": CATEGORIES,
+  "GET /api/fms/v1/categories?page_size=100&archived=false": CATEGORIES,
   [SUGGESTIONS]: { status: 200, json: { results: [] } },
 };
 const DRY = { trigger: "sync_event", evaluated: 4, matched: 2, would_notify: 0, truncated: false, notification_id: null, rows: [{ subject_id: "x1", label: "Cumple A", matched: true, values: {} }, { subject_id: "x2", label: "No cumple B", matched: false, values: {} }] };
@@ -194,7 +194,7 @@ describe("reglas de autoconfirmación del hogar", () => {
   const HH = {
     ...HOUSEHOLDS("editor"),
     "GET /api/fms/v1/sync/catalog": { status: 200, json: CATALOG },
-    [`GET /api/fms/v1/households/${H}/categories?page_size=200&archived=false`]: CATEGORIES,
+    [`GET /api/fms/v1/households/${H}/categories?page_size=100&archived=false`]: CATEGORIES,
     [`GET /api/fms/v1/households/${H}/sync/rule-suggestions`]: { status: 200, json: { results: [SUGGESTION] } },
   };
   const HH_RULES = `GET /api/fms/v1/households/${H}/automation/rules?page_size=100`;

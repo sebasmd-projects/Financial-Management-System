@@ -103,6 +103,14 @@ function chooseFile(host: HTMLElement, file: File) {
 const csv = () => new File(["Fecha;Descripción;Valor;Saldo\n"], "extracto.csv", { type: "text/csv", lastModified: 1760000000000 });
 
 describe("importar extracto", () => {
+  it("el efectivo no tiene extracto: no se ofrece como cuenta del archivo", async () => {
+    const cash = { ...ACCOUNT, id: "c-1", kind: "cash", name: "Efectivo" };
+    view = await mountScreen(<ImportScreen />, { ...base, "GET /api/fms/v1/accounts?page_size=100": page([cash, ACCOUNT]) });
+    const options = [...view.host.querySelectorAll("option")].map((o) => o.textContent);
+    expect(options).toContain("Ahorros Bancolombia");
+    expect(options).not.toContain("Efectivo");
+  });
+
   it("rechaza en el cliente lo que no es CSV, Excel ni OFX, sin subir nada", async () => {
     view = await mountScreen(<ImportScreen />, base);
     chooseFile(view.host, new File(["x"], "extracto.pdf"));

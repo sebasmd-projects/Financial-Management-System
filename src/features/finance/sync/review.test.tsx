@@ -12,7 +12,7 @@ const PROPOSED = "GET /api/fms/v1/sync/events?status=proposed&page=1&page_size=5
 const BASE = {
   "GET /api/fms/v1/sync/connections?page_size=100": page([CONNECTION]),
   "GET /api/fms/v1/accounts?page_size=100": ACCOUNTS,
-  "GET /api/fms/v1/categories?page_size=200&archived=false": CATEGORIES,
+  "GET /api/fms/v1/categories?page_size=100&archived=false": CATEGORIES,
 };
 const events = (...rows: unknown[]) => ({ status: 200, json: { count: rows.length, page: 1, page_size: 50, results: rows } });
 

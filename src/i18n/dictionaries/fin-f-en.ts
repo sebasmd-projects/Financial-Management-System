@@ -2,6 +2,7 @@ import type { errorsFEs, finFEs } from "./fin-f-es";
 
 export const errorsFEn: typeof errorsFEs = {
   balance_not_zero: "To close it the balance must be zero.",
+  cash_has_no_bank_details: "Cash has no bank, last digits or 4x1000 exemption.",
   invalid_default_account: "Only an open account or card can be the default.",
   bank_installment_below_schedule: "The bank installment is lower than principal plus interest: check the rate and term.",
   invalid_interest_start: "Interest cannot start before the disbursement or after the first due date.",

@@ -17,9 +17,9 @@ vi.mock("next/navigation", () => ({
 
 const cat = (id: string, path: string[], kind: "expense" | "income" = "expense"): Category =>
   ({ id, name: path[path.length - 1], kind, parent_id: null, path, account_id: "x", default_nature: "", default_classification: "", archived: false }) as Category;
-const page = (results: unknown[]) => ({ status: 200, json: { count: results.length, page: 1, page_size: 200, results } });
+const page = (results: unknown[]) => ({ status: 200, json: { count: results.length, page: 1, page_size: 100, results } });
 const ACCOUNT = { id: "a-1", type: "asset", kind: "savings", system_key: "", name: "Ahorros", last4: null, institution: null, parent_id: null, currency: "COP", gmf_exempt: false, liquid: true, enforce_funds: false, posted_balance: "5000000.00", projected_balance: "5000000.00", archived: false, default: true, balance: "5000000.00" };
-const LIST = "GET /api/fms/v1/categories?page_size=200&archived=false";
+const LIST = "GET /api/fms/v1/categories?page_size=100&archived=false";
 
 let view: Mounted | null = null;
 afterEach(() => {
@@ -173,7 +173,7 @@ describe("movimiento nuevo: crear la categoría desde el selector no borra lo ya
     view = await mountScreen(<MovementForm />, {
       "GET /api/fms/v1/accounts?page_size=100": page([ACCOUNT]),
       [LIST]: () => page(created ? [NEW] : [cat("c-1", ["Mercado"])]),
-      "GET /api/fms/v1/tags?page_size=200": page([]),
+      "GET /api/fms/v1/tags?page_size=100": page([]),
       "GET /api/fms/v1/payment-methods": { status: 200, json: [] },
       "GET /api/fms/v1/movements?page_size=30": page([]),
       "POST /api/fms/v1/categories": () => { created = true; return { status: 201, json: NEW }; },

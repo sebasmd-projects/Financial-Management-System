@@ -18,12 +18,12 @@ afterEach(() => {
 });
 
 const cat = (id: string, name: string) => ({ id, name, kind: "expense", parent_id: null, path: [name], account_id: "x", default_nature: "", default_classification: "", archived: false });
-const page = <T,>(results: T[]) => ({ count: results.length, page: 1, page_size: 200, results });
+const page = <T,>(results: T[]) => ({ count: results.length, page: 1, page_size: 100, results });
 const lookupRoutes = {
-  "GET /api/fms/v1/categories?page_size=200": { status: 200, json: page([cat("c-mercado", "Mercado"), cat("c-rest", "Restaurantes")]) },
+  "GET /api/fms/v1/categories?page_size=100": { status: 200, json: page([cat("c-mercado", "Mercado"), cat("c-rest", "Restaurantes")]) },
   "GET /api/fms/v1/accounts?page_size=100": { status: 200, json: page([{ id: "acc-1", name: "Ahorros", kind: "savings", status: "active", posted_balance: "5000000.00" }, { id: "acc-2", name: "Fondo viaje", kind: "fund", status: "active", posted_balance: "3200000.00" }]) },
-  "GET /api/fms/v1/tags?page_size=200": { status: 200, json: page([]) },
-  "GET /api/fms/v1/cost-centers?page_size=200": { status: 200, json: page([]) },
+  "GET /api/fms/v1/tags?page_size=100": { status: 200, json: page([]) },
+  "GET /api/fms/v1/cost-centers?page_size=100": { status: 200, json: page([]) },
 };
 const budget = (over: Record<string, unknown>) => ({
   id: "b-1", dimension: "category", target_id: "c-mercado", period: "monthly", period_start: "2026-11-01", period_end: "2026-11-30", limit: "800000.00", spent: "640000.00", remaining: "160000.00", exceeded_by: "0.00", percent: "80.00", state: "attention", days_left: 20, per_day: "8000.00", pace: "960000.00", warn_percent: 80, exceed_percent: 100, active: true, label: null,

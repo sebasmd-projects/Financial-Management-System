@@ -31,8 +31,8 @@ async function settle() {
 function mount(routes: Record<string, MockReply>, locale: "es" | "en" = "es") {
   const mock = mockFetch({
     "GET /api/fms/v1/accounts?page_size=100": page([ACCOUNT]),
-    "GET /api/fms/v1/categories?page_size=200&archived=false": page([CATEGORY]),
-    "GET /api/fms/v1/tags?page_size=200": page([]),
+    "GET /api/fms/v1/categories?page_size=100&archived=false": page([CATEGORY]),
+    "GET /api/fms/v1/tags?page_size=100": page([]),
     "GET /api/fms/v1/payment-methods": { status: 200, json: [] },
     "GET /api/fms/v1/movements?page_size=30": page([RECENT]),
     ...routes,

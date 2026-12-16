@@ -11,7 +11,7 @@ import { useI18n } from "@/i18n/provider";
 import { EntryTable } from "../movements/entry-table";
 import { useHref, useResource, useSubmit } from "../hooks";
 import { Badge, Banner, Checkbox, DefinitionList, ErrorState, FormActions, Loading, Modal, Money, Pager, ScreenHeader, Section, TextField } from "../kit";
-import { accountGroup } from "../helpers";
+import { accountGroup, hasBankDetails } from "../helpers";
 import { RemoveDialog } from "../shared/remove";
 import { Icon } from "@/ui/icons";
 import { shareable } from "../../household/blockers";
@@ -48,6 +48,7 @@ export function AccountDetail({ id }: { id: string }) {
   const a = account.data;
   const differs = compareAmounts(a.projected_balance, a.posted_balance) !== 0;
   const group = accountGroup(a);
+  const bank = hasBankDetails(a);
 
   async function setExempt(value: boolean) {
     const result = await toggle.run({ gmf_exempt: value }, (key) => api.patch<Account>(paths.account(id), { gmf_exempt: value }, { idempotencyKey: key }));
@@ -90,7 +91,7 @@ export function AccountDetail({ id }: { id: string }) {
               <Icon name="star" size={14} /> {dict.fin.own.default.badge}
             </Badge>
           )}
-          {a.gmf_exempt && <Badge tone="info">{t.exemptGmf}</Badge>}
+          {bank && a.gmf_exempt && <Badge tone="info">{t.exemptGmf}</Badge>}
           {a.status !== "active" && <Badge tone="warning">{t.status[a.status]}</Badge>}
         </p>
       </section>
@@ -101,7 +102,7 @@ export function AccountDetail({ id }: { id: string }) {
             {t.transfer}
           </Link>
         )}
-        {(group === "bancos" || group === "efectivo") && scope.kind !== "household" && (
+        {group === "bancos" && scope.kind !== "household" && (
           <Link className="button button--ghost" href={href("cuenta-conciliar", [a.id])}>
             {dict.fin.recon.action}
           </Link>
@@ -125,13 +126,13 @@ export function AccountDetail({ id }: { id: string }) {
       </div>
 
       <Section title={t.settings}>
-        <Checkbox label={t.fields.exempt} help={dict.fin.help.texts.gmfExempt} hint={t.fields.exemptHint} checked={a.gmf_exempt} disabled={!canWrite} onChange={(v) => void setExempt(v)} />
+        {bank && <Checkbox label={t.fields.exempt} help={dict.fin.help.texts.gmfExempt} hint={t.fields.exemptHint} checked={a.gmf_exempt} disabled={!canWrite} onChange={(v) => void setExempt(v)} />}
         {toggle.error && <Banner tone="negative" live="assertive">{toggle.error}</Banner>}
         <DefinitionList
           rows={[
             { label: t.fields.kind, value: dict.fin.accountKinds[a.kind] ?? a.kind },
-            ...(a.institution ? [{ label: t.fields.institution, value: a.institution.name }] : []),
-            ...(a.last4 ? [{ label: t.fields.last4, value: `•••• ${a.last4}` }] : []),
+            ...(bank && a.institution ? [{ label: t.fields.institution, value: a.institution.name }] : []),
+            ...(bank && a.last4 ? [{ label: t.fields.last4, value: `•••• ${a.last4}` }] : []),
           ]}
         />
       </Section>
@@ -203,7 +204,8 @@ function RenameForm({ account, onDone, onCancel }: { account: Account; onDone: (
   const [name, setName] = useState(account.name);
   const [last4, setLast4] = useState(account.last4 ?? "");
   const [isDefault, setDefault] = useState(account.is_default);
-  const last4Bad = last4 !== "" && !/^\d{4}$/.test(last4);
+  const bank = hasBankDetails(account);
+  const last4Bad = bank && last4 !== "" && !/^\d{4}$/.test(last4);
   // La predeterminada es de una cuenta de activo o tarjeta abierta.
   const canDefault = account.status === "active" && accountGroup(account) !== "prestamo" && accountGroup(account) !== "otro";
   async function onSubmit(event: React.FormEvent) {
@@ -211,7 +213,7 @@ function RenameForm({ account, onDone, onCancel }: { account: Account; onDone: (
     if (name.trim() === "" || last4Bad) return;
     const body: Record<string, unknown> = {};
     if (name.trim() !== account.name) body.name = name.trim();
-    if ((last4 || null) !== account.last4) body.last4 = last4 || null;
+    if (bank && (last4 || null) !== account.last4) body.last4 = last4 || null;
     if (isDefault !== account.is_default) body.is_default = isDefault;
     if (Object.keys(body).length === 0) return onDone();
     const result = await submit.run(body, (key) => api.patch(paths.account(account.id), body, { idempotencyKey: key, locale }));
@@ -220,7 +222,7 @@ function RenameForm({ account, onDone, onCancel }: { account: Account; onDone: (
   return (
     <form onSubmit={onSubmit} className="fin-form" noValidate>
       <TextField label={dict.fin.accounts.fields.name} value={name} onChange={setName} maxLength={80} required />
-      <TextField label={o.account.last4} value={last4} onChange={setLast4} inputMode="numeric" maxLength={4} error={last4Bad ? dict.fin.accounts.last4Invalid : null} />
+      {bank && <TextField label={o.account.last4} value={last4} onChange={setLast4} inputMode="numeric" maxLength={4} error={last4Bad ? dict.fin.accounts.last4Invalid : null} />}
       {canDefault && <Checkbox label={o.default.toggle} hint={o.default.hint} checked={isDefault} onChange={setDefault} />}
       {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
       <FormActions>

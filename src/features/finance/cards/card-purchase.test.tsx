@@ -48,7 +48,7 @@ afterEach(() => {
 describe("compra a cuotas con tarjeta", () => {
   it("la simulación muestra el costo real GRANDE y el valor de la compra pequeño, con capital e interés en columnas separadas", async () => {
     const mock = mockFetch({
-      "GET /api/fms/v1/categories?page_size=200&archived=false&kind=expense": { status: 200, json: { count: 0, page: 1, page_size: 200, results: [] } },
+      "GET /api/fms/v1/categories?page_size=100&archived=false&kind=expense": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } },
       "GET /api/fms/v1/accounts?page_size=100": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } },
       "POST /api/fms/v1/cards/card-1/simulate": { status: 200, json: SIMULATION },
     });

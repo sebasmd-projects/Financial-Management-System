@@ -40,4 +40,15 @@ for slug, activate in ACCOUNTS:
     if activate:
         services.activate(user, version=current_version())
     print(f"seed: {email} activate={activate}")
+
+# Dominios de firma INVENTADOS (example.test) para las instituciones con analizador: sin ellos el asistente «Conectar un banco»
+# no ofrece ningún banco. Dato global y sintético; el servidor de correo real no interviene.
+import datetime  # noqa: E402
+
+from apps.finance_ledger.models import Institution  # noqa: E402
+from domain.finance.sync import parsers  # noqa: E402
+from apps.finance_sync.models import SyncSenderDomain  # noqa: E402
+
+for inst in Institution.objects.filter(code__in=parsers.institutions(), active=True):
+    SyncSenderDomain.objects.get_or_create(institution=inst, domain=f"{inst.code}.alertas.example.test", valid_from=datetime.date(2020, 1, 1), defaults={"source": "uiux-seed"})
 print("seed: ok")

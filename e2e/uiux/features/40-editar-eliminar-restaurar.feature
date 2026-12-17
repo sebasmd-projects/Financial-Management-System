@@ -25,7 +25,8 @@ Característica: Editar, eliminar y restaurar desde la Papelera
 
   Escenario: Editar el monto de una deuda
     Dado que abro la pantalla "Deudas"
-    Cuando pulso "Editar" en la fila "Luis Prueba"
+    Cuando completo los campos "Debo=sí"
+    Y pulso "Editar" en la fila "Luis Prueba"
     Y completo los campos "Monto=130000"
     Y guardo con "Guardar|Crear"
     Entonces la API confirma el cambio

@@ -42,6 +42,8 @@ function djangoEnv(): NodeJS.ProcessEnv {
     EMAIL_MX_CHECK: "false",
     VISITOR_THROTTLE_SCALE: "100",
     OTP_TOTP_THROTTLE_FACTOR: "0",
+    // Con dominio de ingesta (inventado) se pueden CREAR conexiones de correo sin ningún servidor real.
+    FMS_SYNC_INGEST_DOMAINS: "ingest.example.test",
     UV_SYSTEM_CERTS: "1",
   };
 }

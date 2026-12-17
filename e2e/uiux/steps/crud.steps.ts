@@ -48,7 +48,8 @@ Then("veo {string} en la lista", async ({ page }, text: string) => {
 });
 
 Then("ya no veo {string} en la lista", async ({ page }, text: string) => {
-  await expect(page.getByRole("main").getByText(text, { exact: false })).toHaveCount(0);
+  // Filas, no texto suelto: el aviso «pasó a la papelera» también nombra al elemento.
+  await expect(page.getByRole("main").locator("li, article, tr").filter({ hasText: text })).toHaveCount(0);
 });
 
 Then("veo la fila {string} con {string}", async ({ page }, name: string, text: string) => {
@@ -69,4 +70,14 @@ Then("el importe de la fila {string} está entre {int} y {int} pesos", async ({ 
   // Cifras enteras del texto en es-CO (puntos de miles). Solo para comprobar lo que se muestra.
   const pesos = BigInt(m![1].replace(/\./g, ""));
   expect(pesos >= BigInt(min) && pesos <= BigInt(max), `importe mostrado ${pesos} fuera de [${min}, ${max}]`).toBe(true);
+});
+
+When("pulso {string} en el formulario", async ({ fms, page }, button: string) => {
+  await fms.form.getByRole("button", { name: new RegExp(button) }).first().click();
+  await page.waitForTimeout(300);
+});
+
+Then("el valor de {string} se ve oculto", async ({ page }, name: string) => {
+  const row = page.getByRole("main").locator("li, article").filter({ hasText: name }).last();
+  await expect(row).toContainText("••••");
 });

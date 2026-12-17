@@ -62,7 +62,8 @@ Característica: Altas por la interfaz: cuentas, tarjetas, créditos y deudas
     Y completo los campos "Tipo=<tipo>; Persona=<persona>; Monto=<monto>; Fecha acordada=<fecha>"
     Y guardo con "Crear|Guardar"
     Entonces la API confirma la creación
-    Y veo "<persona>" en la lista
+    Cuando completo los campos "<tipo>=sí"
+    Entonces veo "<persona>" en la lista
     Y no hay errores del servidor ni de la página
 
     Ejemplos:

@@ -23,16 +23,16 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
 
   Esquema del escenario: Recurrencia «<nombre>» (<tipo>)
     Dado que abro la pantalla "Nueva recurrencia"
-    Cuando completo los campos "Tipo=<tipo>; Nombre=<nombre>; Monto esperado=<monto>; Se paga desde=Cuenta Corriente 1; Frecuencia=<frecuencia>; Empieza=<inicio>; Día del mes=<dia>"
+    Cuando completo los campos "Tipo=<tipo>; Nombre=<nombre>; Monto esperado=<monto>; <cuenta>=Cuenta Corriente 1; Frecuencia=<frecuencia>; Empieza=<inicio>; Día del mes=<dia>"
     Y guardo con "Crear recurrencia"
     Entonces la API confirma la creación
     Y no hay errores del servidor ni de la página
 
     Ejemplos:
-      | nombre           | tipo         | monto  | frecuencia | inicio     | dia |
-      | Arriendo Prueba  | Gasto fijo   | 900000 | Mensual    | 2026-12-05 | 5   |
-      | Netflix Prueba   | Suscripción  | 24900  | Mensual    | 2026-12-10 | 10  |
-      | Salario Prueba   | Ingreso      | 3200000| Quincenal  | 2026-12-15 | 15  |
+      | nombre           | tipo         | cuenta         | monto   | frecuencia | inicio     | dia |
+      | Arriendo Prueba  | Gasto fijo   | Se paga desde  | 900000  | Mensual    | 2026-12-05 | 5   |
+      | Netflix Prueba   | Suscripción  | Se paga desde  | 24900   | Mensual    | 2026-12-10 | 10  |
+      | Salario Prueba   | Ingreso      | Entra a        | 3200000 | Quincenal  | 2026-12-15 | 15  |
 
   Esquema del escenario: Meta «<nombre>»
     Dado que abro la pantalla "Objetivos"

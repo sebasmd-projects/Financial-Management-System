@@ -7,7 +7,7 @@ export const NOMBRES: Record<string, string> = {
   Transferencias: "movimientos-transferencias", "Por revisar": "movimientos-por-revisar", Compartidos: "compartidos",
   Cuentas: "cuentas", Bancos: "cuentas-bancos", Efectivo: "cuentas-efectivo", Débito: "cuentas-debito", Tarjetas: "cuentas-credito",
   Extractos: "extractos", Importar: "cuentas-importar", Hogar: "hogares", Invitaciones: "hogar-invitaciones",
-  "Gastos fijos": "pagos-fijos", Suscripciones: "pagos-suscripciones", Calendario: "pagos-calendario", "Nueva recurrencia": "pagos-recurrencia-nueva",
+  "Gastos fijos": "pagos-fijos", Suscripciones: "pagos-suscripciones", Calendario: "pagos-calendario", "Nueva recurrencia": "pagos-recurrencia-nueva", "Nuevo movimiento": "movimiento-nuevo",
   Créditos: "creditos", Cuotas: "creditos-cuotas", Intereses: "creditos-intereses", Amortizaciones: "creditos-amortizaciones", Deudas: "creditos-deudas",
   Presupuestos: "plan-presupuestos", Ahorro: "plan-ahorro", Objetivos: "plan-objetivos", Indicadores: "plan-indicadores",
   Informes: "informes", Estadísticas: "informes-estadisticas", Proyecciones: "informes-proyecciones", "Comparar escenarios": "informes-comparar",

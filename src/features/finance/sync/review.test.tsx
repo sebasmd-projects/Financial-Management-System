@@ -161,7 +161,7 @@ describe("«Por revisar» (W2)", () => {
     expect(view.mock.calls.find((c) => c.url.endsWith("/modify"))!.body).toEqual({ type: "transfer", to_account_id: "cash-1" });
   });
 
-  it("cualquier egreso se puede volver transferencia eligiendo la cuenta destino; un ingreso no ofrece la opción", async () => {
+  it("cualquier egreso se puede volver transferencia eligiendo la cuenta destino; un ingreso, eligiendo el origen", async () => {
     view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(EVENT), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...EVENT, status: "modified" } } });
     click(byText(view.host, "button", "Modificar"));
     await wait();
@@ -175,10 +175,25 @@ describe("«Por revisar» (W2)", () => {
     await wait();
     expect(view.mock.calls.find((c) => c.url.endsWith("/modify"))!.body).toEqual({ type: "transfer", to_account_id: "cash-1" });
     view.unmount();
-    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events({ ...EVENT, kind: "income", movement_type: "income" }) });
+    const inflow = { ...EVENT, kind: "income", movement_type: "income", suggested_category_id: null };
+    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(inflow), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...inflow, status: "modified" } } });
     click(byText(view.host, "button", "Modificar"));
     await wait();
-    expect(modal().querySelector("input[type=radio][value=transfer]")).toBeNull();
+    const form2 = modal();
+    click(form2.querySelector<HTMLInputElement>("input[type=radio][value=transfer]"));
+    await wait();
+    expect(form2.textContent).toContain("Cuenta de origen");
+    expect(form2.textContent).not.toContain("Cuenta destino");
+    click(byText(form2, "button", "Guardar y aprobar"));
+    await wait();
+    expect(view.mock.calls.some((c) => c.url.endsWith("/modify"))).toBe(false); // sin origen no sale a la red
+    expect(form2.textContent).toContain("Elige una cuenta de origen");
+    const from = [...form2.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "cash-1"))!;
+    expect([...from.options].some((o) => o.value === "acc-1")).toBe(false); // no la misma cuenta del ingreso
+    typeInto(from, "cash-1");
+    click(byText(form2, "button", "Guardar y aprobar"));
+    await wait();
+    expect(view.mock.calls.find((c) => c.url.endsWith("/modify"))!.body).toEqual({ type: "transfer", from_account_id: "cash-1" });
   });
 
   it("Modificar muestra la descripción y la nota actuales; solo se envía lo que cambió y vaciar las borra", async () => {

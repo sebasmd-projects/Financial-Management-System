@@ -394,6 +394,7 @@ export const finDEn = {
         none: "Regular movement",
         choose: "Choose the destination account…",
         to: "Transfer to {name}",
+        from: "Transfer from {name}",
         required: "A cash withdrawal is not an expense: choose which account the money went to.",
       },
       ofxBalance: "Statement balance: {balance}",

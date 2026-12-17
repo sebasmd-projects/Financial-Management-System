@@ -497,3 +497,11 @@ reevalúa cuando la SFC expida el estándar de historial transaccional o un agre
 * «Modificar» (web y app) y la vista previa del extracto ofrecen **Transferencia** con selector de cuenta destino (cualquier cuenta propia activa del mismo ámbito; el servidor lo valida).
 * Dos conexiones o extractos que ven las dos piernas de una misma transferencia (mismo monto, sentido contrario, ±3 días, único candidato, de origen automático) se **funden en una**.
   La regla completa está en el README de `finance_import` del repositorio del CV.
+
+## Decisión del propietario del 2026-12-17: lo que entra también puede ser transferencia
+
+* Una propuesta o fila que **entra** (un ingreso) se puede volver transferencia a mano **eligiendo la cuenta origen** (otra cuenta propia del mismo ámbito, activa, de activo y distinta de la que recibe): en
+  «Modificar» (`from_account_id`) y en la vista previa del extracto («Transferencia desde…», `transfer_from_id`). Antes era `transfer_needs_outflow`.
+* Si la cuenta elegida **ya tiene la otra pierna** (movimiento automático, mismo monto, ±3 días, único en esa cuenta) se **funden en una**: nunca se crea una segunda transferencia.
+* Con varias cuentas de efectivo activas, un retiro va a la cuenta **predeterminada** del usuario si es de efectivo (`is_default`); si no, se sigue preguntando (un hogar no tiene predeterminada).
+* Las reglas de autoconfirmación de retiros hechas cuando un retiro era un gasto (`kind=expense` + «retiro») se rehacen a `kind=withdrawal` con `manage fms_migrate_withdrawal_rules` (lo ejecuta `deploy.sh`).

@@ -180,8 +180,45 @@ export function HelpTip({ label, text }: { label: string; text: string }) {
   );
 }
 
+/**
+ * Foco al primer campo inválido (WCAG 3.3.1, UI/UX): tras un envío inválido el foco se queda en el botón y quien usa teclado o lector de pantalla no
+ * sabe qué falló. Se resuelve UNA vez aquí, en el armazón de todo campo del kit (`FieldShell`: texto, monto, área, lista, combobox), no en cada
+ * formulario, y vale igual para el error que llega del servidor (422) cuando el formulario lo pasa como `error` del campo.
+ *
+ * Un `submit` reciente (capturado antes de que React lo atienda; se olvida en 5 s o en cuanto se teclea) mueve el foco al PRIMER control con
+ * `aria-invalid` del formulario, aunque el foco estuviera en otro campo (Enter dentro de un campo). Sin envío, un error que aparece mientras se
+ * escribe NO le quita el foco a quien escribe. Si el error ya estaba y se reenvía igual, el `submit` vuelve a mandar el foco al primero.
+ */
+const RECENT_SUBMIT_MS = 5000;
+let lastSubmit: { form: EventTarget | null; at: number } | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("submit", (event) => { lastSubmit = { form: event.target, at: Date.now() }; }, true);
+  document.addEventListener("input", () => { lastSubmit = null; }, true);
+}
+const TEXT_CONTROL = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),select,textarea";
+
+function useFocusWhenInvalid(id: string, error: string | null | undefined) {
+  useEffect(() => {
+    if (!error) return;
+    const control = document.getElementById(id);
+    const form = control?.closest("form");
+    if (!control || !form) return;
+    const focusIfFirst = () => {
+      if (form.querySelector('[aria-invalid="true"]') === control) control.focus();
+    };
+    const active = document.activeElement;
+    const typingElsewhere = active instanceof HTMLElement && active !== control && form.contains(active) && active.matches(TEXT_CONTROL);
+    const submitted = lastSubmit !== null && lastSubmit.form === form && Date.now() - lastSubmit.at < RECENT_SUBMIT_MS;
+    if (submitted || !typingElsewhere) focusIfFirst();
+    const onSubmit = () => window.setTimeout(focusIfFirst, 0);
+    form.addEventListener("submit", onSubmit);
+    return () => form.removeEventListener("submit", onSubmit);
+  }, [id, error]);
+}
+
 export function FieldShell({ id, label, hint, error, required, help, children }: BaseField & { id: string; children: ReactNode }) {
   const { dict } = useI18n();
+  useFocusWhenInvalid(id, error);
   const labelNode = (
     <label htmlFor={id} className="field__label">
       {label}

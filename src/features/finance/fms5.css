@@ -1,12 +1,15 @@
 /* Comentarios del propietario: menú «⋮» de las filas, acción de eliminar y estrella de «predeterminada». */
 .fin-list > li.has-menu { position: relative; }
 .fin-list > li.has-menu > .fin-row { padding-right: 56px; }
-.row-menu { position: absolute; top: 50%; right: var(--space-8); transform: translateY(-50%); }
+/* `transform` crea un contexto de apilamiento: sin `z-index` aquí el menú (z-index 20 de dentro) quedaba atrapado y las filas siguientes —también
+   posicionadas, y después en el DOM— lo tapaban. Con `z-index: 1` el botón y su menú pintan por encima de toda fila; debajo de la barra superior y la inferior. */
+.row-menu { position: absolute; top: 50%; right: var(--space-8); transform: translateY(-50%); z-index: 1; }
 .row-menu__list {
   position: absolute; right: 0; top: 100%; z-index: 20; min-width: 160px; margin: var(--space-4) 0 0; padding: var(--space-4);
   list-style: none; display: grid; background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
 }
+.row-menu__list--up { top: auto; bottom: 100%; margin: 0 0 var(--space-4); }
 .row-menu__list a, .row-menu__list button {
   display: block; width: 100%; min-height: 44px; padding: var(--space-8) var(--space-12); text-align: left; background: transparent; border: 0;
   border-radius: var(--radius-sm); color: var(--color-text-primary); font: inherit; text-decoration: none; cursor: pointer;

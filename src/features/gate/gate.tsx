@@ -24,10 +24,13 @@ export function Gate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isLanding = parseFmsPath(pathname)?.isLanding === true;
   const loginUrl = view.kind === "anonymous" && !isLanding ? loginRedirectUrl(locale, pathname) : null;
+  // Solo se redirige AUTOMÁTICAMENTE desde una ruta de la app. Fuera de ella (p. ej. `/es/account/login` servida por esta misma app en un entorno sin
+  // el enrutado de nginx) el destino es la misma página: redirigir recargaba sin fin y pedía `/me` ~10 veces por segundo. Queda el enlace manual.
+  const autoRedirect = loginUrl !== null && parseFmsPath(pathname) !== null;
 
   useEffect(() => {
-    if (loginUrl) window.location.replace(loginUrl);
-  }, [loginUrl]);
+    if (autoRedirect && loginUrl) window.location.replace(loginUrl);
+  }, [autoRedirect, loginUrl]);
 
   if (isLanding && (view.kind === "loading" || view.kind === "anonymous" || view.kind === "error")) return <>{children}</>;
 

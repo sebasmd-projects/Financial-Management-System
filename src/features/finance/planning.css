@@ -13,7 +13,7 @@
 .fin-unsplit { display: grid; gap: var(--space-4); }
 
 /* ---------- Resumen (diseño §2): una columna en el teléfono, dos en escritorio ---------- */
-.summary__grid { display: grid; gap: var(--space-16); }
+.summary__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); } /* `minmax(0, 1fr)`: el carril de próximos pagos (flex + scroll) no ensancha la columna. Los carriles son `position: relative` para que el texto `visually-hidden` (absoluto) de sus tarjetas quede recortado por ellos y no cuente en el ancho de la página */
 @media (min-width: 1024px) {
   .summary__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
   .summary__kpi { grid-column: 1 / -1; }
@@ -33,7 +33,7 @@
 .summary__bar-free { background: var(--color-positive); }
 .summary__liquidity { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); min-height: var(--target-min); padding: 0; border: 0; background: none; color: var(--color-text-secondary); font: var(--text-body-s); text-align: left; cursor: pointer; }
 .summary__link { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--color-primary); font: var(--text-label); text-decoration: none; }
-.summary__rail-list { display: flex; gap: var(--space-8); margin: 0; padding: 0 0 var(--space-8); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+.summary__rail-list { position: relative; display: flex; gap: var(--space-8); margin: 0; padding: 0 0 var(--space-8); list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
 .summary__rail-list > li { flex: none; scroll-snap-align: start; }
 .summary__rail-card { display: grid; gap: var(--space-4); width: 168px; min-height: 96px; padding: var(--space-8); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; text-decoration: none; }
 .summary__rail-card--soon, .summary__rail-card--today { border-color: var(--color-warning); }
@@ -50,7 +50,7 @@
 .summary__tile-name { font: var(--text-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .summary__tile-line { font: var(--text-caption); }
 .summary__shortcuts { margin-top: var(--space-4); }
-.summary__shortcuts .fin-chips { margin: 0; padding: 0; list-style: none; flex-wrap: nowrap; overflow-x: auto; }
+.summary__shortcuts .fin-chips { position: relative; margin: 0; padding: 0; list-style: none; flex-wrap: nowrap; overflow-x: auto; }
 .summary__alert { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-12); padding: var(--space-8) var(--space-12); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .summary__alert--critical { background: var(--color-negative-container); border-color: var(--color-negative); color: var(--color-on-negative-container); }
 .summary__alert--warning { background: var(--color-warning-container); border-color: var(--color-warning); color: var(--color-on-warning-container); }

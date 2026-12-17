@@ -11,6 +11,7 @@ export const finXEn = {
     title: "Statements",
     intro: "Your statements month by month: closed ones are real; later ones are projected from your installments and the latest known rate.",
     noCards: "You have no cards yet",
+    yourCards: "Your cards",
     noCardsBody: "Add a card to see its statements.",
     emptyTitle: "No statements to show",
     emptyBody: "Once the card has purchases or installments, you will see each month here.",

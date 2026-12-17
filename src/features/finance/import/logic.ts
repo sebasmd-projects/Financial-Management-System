@@ -162,6 +162,18 @@ export function editsBody(edits: ReadonlyMap<number, RowEdit>): Record<string, {
   );
 }
 
+/** El cuerpo `transfers` que espera la API (`{"fila": "<id de la cuenta destino>" | ""}`), o `null` si no hay. */
+export function transfersBody(transfers: ReadonlyMap<number, string>): Record<string, string> | null {
+  if (transfers.size === 0) return null;
+  return Object.fromEntries([...transfers].map(([row, account]) => [String(row), account]));
+}
+
+/** Una fila nueva que sale de la cuenta se puede importar como transferencia (cualquier cuenta propia): lo que sale, no lo que entra, ni tarjetas. */
+export const canTransfer = (row: Pick<ImportPreviewRow, "match" | "amount">): boolean => row.match === "new" && row.amount.startsWith("-");
+
+/** Un retiro (o lo elegido) que aún no tiene cuenta destino: no se puede incluir hasta elegirla (`422 transfer_destination_required`). */
+export const needsDestination = (row: Pick<ImportPreviewRow, "issue">): boolean => row.issue === "transfer_destination_required";
+
 export interface UploadInput {
   file: File;
   accountId: string;
@@ -171,6 +183,8 @@ export interface UploadInput {
   /** Solo tarjetas: cómo viene el signo de los valores y lo que la persona cambió de cada fila. */
   sign?: SignChoice;
   edits?: ReadonlyMap<number, RowEdit>;
+  /** Solo cuentas: fila → cuenta destino con la que se importa como transferencia, o `""` para dejarla como movimiento (el servidor valida el destino). */
+  transfers?: ReadonlyMap<number, string>;
 }
 
 /** El multipart de `POST imports/preview` y `POST imports`. El archivo se lee solo para enviarlo: no se guarda en ningún lado. */
@@ -184,12 +198,14 @@ export function buildUpload(input: UploadInput): FormData {
   if (input.sign && input.sign !== "auto") form.set("sign", input.sign);
   const edits = editsBody(input.edits ?? new Map());
   if (edits) form.set("edits", JSON.stringify(edits));
+  const transfers = transfersBody(input.transfers ?? new Map());
+  if (transfers) form.set("transfers", JSON.stringify(transfers));
   return form;
 }
 
 /** La huella de una intención de importar (para la `Idempotency-Key`): identifica el archivo sin leerlo ni guardarlo. */
 export function uploadFingerprint(input: UploadInput): unknown {
-  return { name: input.file.name, size: input.file.size, modified: input.file.lastModified, account: input.accountId, mapping: input.mapping, overrides: input.overrides ?? {}, save: input.saveMapping ?? null, sign: input.sign ?? "auto", edits: editsBody(input.edits ?? new Map()) };
+  return { name: input.file.name, size: input.file.size, modified: input.file.lastModified, account: input.accountId, mapping: input.mapping, overrides: input.overrides ?? {}, save: input.saveMapping ?? null, sign: input.sign ?? "auto", edits: editsBody(input.edits ?? new Map()), transfers: transfersBody(input.transfers ?? new Map()) };
 }
 
 /** La acción efectiva de una fila: lo que decidió la persona, o la de por defecto. */
@@ -222,11 +238,13 @@ export interface Tally {
   import: number;
   confirm: number;
   link: number;
+  /** Funde con la otra pierna de una transferencia (2026-12-16). */
+  merge: number;
   skip: number;
 }
 
 export function tally(rows: readonly ImportPreviewRow[], choices: ReadonlyMap<number, "import" | "skip">): Tally {
-  const out: Tally = { import: 0, confirm: 0, link: 0, skip: 0 };
+  const out: Tally = { import: 0, confirm: 0, link: 0, merge: 0, skip: 0 };
   for (const row of rows) out[effectiveAction(row, choices)] += 1;
   return out;
 }
@@ -250,10 +268,10 @@ export function filterEntries(entries: readonly PreviewEntry[], filter: EntryFil
 }
 
 /** Cómo se guardará una fila según la acción efectiva (la que propone el servidor o la que eligió la persona). */
-export type StoredAs = "income" | "expense" | "confirm" | "link" | "skip";
-export function storedAs(row: Pick<ImportPreviewRow, "number" | "action" | "amount">, choices: ReadonlyMap<number, "import" | "skip">): StoredAs {
+export type StoredAs = "income" | "expense" | "transfer" | "confirm" | "link" | "merge" | "skip";
+export function storedAs(row: Pick<ImportPreviewRow, "number" | "action" | "amount"> & { transfer_to_id?: string | null }, choices: ReadonlyMap<number, "import" | "skip">): StoredAs {
   const action = effectiveAction(row, choices);
-  if (action === "import") return row.amount.startsWith("-") ? "expense" : "income";
+  if (action === "import") return row.transfer_to_id ? "transfer" : row.amount.startsWith("-") ? "expense" : "income";
   return action;
 }
 

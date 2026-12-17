@@ -489,3 +489,11 @@ reevalúa cuando la SFC expida el estándar de historial transaccional o un agre
 * **«Ir al correo»**: los hosts permitidos salen de `sync/catalog` (`mail_link_hosts`); se valida el host del proveedor del enlace, solo https, `noopener noreferrer`, con una lista incorporada si el catálogo no llega.
 * Repetir la `Idempotency-Key` de crear no devuelve la dirección (solo se guarda el hash): el camino es **rotar**.
 
+
+## Decisión del propietario del 2026-12-16: un retiro de efectivo no es un gasto
+
+* El correo de un retiro (`kind=withdrawal`) y la fila «RETIRO CAJERO» de un extracto se proponen como **transferencia** de la cuenta del banco a **la** cuenta de efectivo del ámbito (usuario u hogar);
+  así lo que se gasta después del efectivo no cuenta la misma plata dos veces. Sin una sola cuenta de efectivo el destino queda por elegir (`destination_required`): nunca cae a gasto por omisión.
+* «Modificar» (web y app) y la vista previa del extracto ofrecen **Transferencia** con selector de cuenta destino (cualquier cuenta propia activa del mismo ámbito; el servidor lo valida).
+* Dos conexiones o extractos que ven las dos piernas de una misma transferencia (mismo monto, sentido contrario, ±3 días, único candidato, de origen automático) se **funden en una**.
+  La regla completa está en el README de `finance_import` del repositorio del CV.

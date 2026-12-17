@@ -128,6 +128,59 @@ describe("«Por revisar» (W2)", () => {
     expect(view.visible()).toContain("Aprobado con tus cambios");
   });
 
+  it("un retiro de efectivo se muestra como transferencia, no como egreso, y «Modificar» puede cambiar su destino", async () => {
+    const withdrawal = { ...EVENT, kind: "withdrawal", movement_type: "transfer", to_account_id: "cash-1", suggested_category_id: null };
+    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(withdrawal), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...withdrawal, status: "modified" } } });
+    expect(view.visible()).toContain("Retiro de efectivo");
+    expect(view.host.querySelector(".fin-row__amount")?.textContent).not.toContain("−");
+    click(byText(view.host, "button", "Modificar"));
+    await wait();
+    const form = modal();
+    expect(form.textContent).toContain("Cuenta destino");
+    expect(form.textContent).not.toContain("Categoría"); // una transferencia no lleva categoría
+    const to = [...form.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "cash-1"))!;
+    expect(to.value).toBe("cash-1"); // el destino que propuso el servidor
+  });
+
+  it("un retiro sin cuenta de efectivo que elegir no se aprueba tal cual: pide el destino y «Modificar» lo envía", async () => {
+    const waiting = { ...EVENT, kind: "withdrawal", movement_type: null, movement_id: null, to_account_id: null, destination_required: true, suggested_category_id: null };
+    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(waiting), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...waiting, status: "modified" } } });
+    expect(view.visible()).toContain("elige a qué cuenta pasó la plata");
+    expect(byText<HTMLButtonElement>(view.host, "button", "Aprobar").disabled).toBe(true);
+    click(byText(view.host, "button", "Modificar"));
+    await wait();
+    const form = modal();
+    click(byText(form, "button", "Guardar y aprobar"));
+    await wait();
+    expect(view.mock.calls.some((c) => c.url.endsWith("/modify"))).toBe(false); // sin destino no sale a la red
+    expect(form.textContent).toContain("Elige una cuenta destino");
+    const select = [...form.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "cash-1"))!;
+    typeInto(select, "cash-1");
+    click(byText(form, "button", "Guardar y aprobar"));
+    await wait();
+    expect(view.mock.calls.find((c) => c.url.endsWith("/modify"))!.body).toEqual({ type: "transfer", to_account_id: "cash-1" });
+  });
+
+  it("cualquier egreso se puede volver transferencia eligiendo la cuenta destino; un ingreso no ofrece la opción", async () => {
+    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(EVENT), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...EVENT, status: "modified" } } });
+    click(byText(view.host, "button", "Modificar"));
+    await wait();
+    const form = modal();
+    click(form.querySelector<HTMLInputElement>("input[type=radio][value=transfer]"));
+    await wait();
+    const select = [...form.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "cash-1"))!;
+    expect([...select.options].some((o) => o.value === "acc-1")).toBe(false); // no el mismo origen
+    typeInto(select, "cash-1");
+    click(byText(form, "button", "Guardar y aprobar"));
+    await wait();
+    expect(view.mock.calls.find((c) => c.url.endsWith("/modify"))!.body).toEqual({ type: "transfer", to_account_id: "cash-1" });
+    view.unmount();
+    view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events({ ...EVENT, kind: "income", movement_type: "income" }) });
+    click(byText(view.host, "button", "Modificar"));
+    await wait();
+    expect(modal().querySelector("input[type=radio][value=transfer]")).toBeNull();
+  });
+
   it("Modificar muestra la descripción y la nota actuales; solo se envía lo que cambió y vaciar las borra", async () => {
     const withNotes = { ...EVENT, description: "Compra Éxito", notes: "con la tarjeta" };
     view = await mountScreen(<ReviewScreen />, { ...BASE, [PROPOSED]: events(withNotes), "POST /api/fms/v1/sync/events/e1/modify": { status: 200, json: { ...withNotes, status: "modified" } } });

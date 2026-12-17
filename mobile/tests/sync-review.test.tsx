@@ -87,6 +87,34 @@ describe("Por revisar (M2)", () => {
     expect(mockPost).toHaveBeenCalledWith("/sync/events/e1/modify", { amount: "250000" }, { idempotencyKey: expect.stringMatching(/^key-/) });
   });
 
+  it("un retiro de efectivo es una transferencia: se pide el destino en «Modificar» y no se aprueba sin él", async () => {
+    proposed = [{ ...event, kind: "withdrawal", movement_type: null, movement_id: null, to_account_id: null, destination_required: true, suggested_category_id: null }];
+    mockPost.mockResolvedValue({ ok: true, status: 200, data: { ...event, status: "modified" } });
+    await render(<ReviewScreen />);
+    expect(await screen.findByText(/elige a qué cuenta pasó la plata/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Aprobar" }).props.accessibilityState?.disabled ?? screen.getByRole("button", { name: "Aprobar" }).props.disabled).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Modificar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar y aprobar" }));
+    expect(await screen.findByText(/cuenta destino distinta del origen/)).toBeTruthy();
+    expect(mockPost).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getAllByRole("button", { name: "Efectivo" })[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar y aprobar" }));
+    expect(await screen.findByText("Aprobado con tus cambios. Puedes deshacerlo.")).toBeTruthy();
+    expect(mockPost).toHaveBeenCalledWith("/sync/events/e1/modify", { type: "transfer", to_account_id: "cash-1" }, { idempotencyKey: expect.stringMatching(/^key-/) });
+  });
+
+  it("cualquier egreso se puede volver transferencia eligiendo otra cuenta propia", async () => {
+    mockPost.mockResolvedValue({ ok: true, status: 200, data: { ...event, status: "modified" } });
+    await render(<ReviewScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Modificar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Transferencia" }));
+    expect(screen.queryByText("Categoría")).toBeNull();
+    await fireEvent.press(screen.getAllByRole("button", { name: "Nequi" })[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar y aprobar" }));
+    expect(await screen.findByText("Aprobado con tus cambios. Puedes deshacerlo.")).toBeTruthy();
+    expect(mockPost).toHaveBeenCalledWith("/sync/events/e1/modify", { type: "transfer", to_account_id: "acc-2" }, { idempotencyKey: expect.stringMatching(/^key-/) });
+  });
+
   it("modificar sin cambios, o con un monto en cero, no sale a la red", async () => {
     await render(<ReviewScreen />);
     await fireEvent.press(await screen.findByRole("button", { name: "Modificar" }));

@@ -9,7 +9,7 @@ import { CategoryCombobox } from "../category-combobox";
 import { accountGroup, disambiguate } from "../helpers";
 import { useAll, useSubmit } from "../hooks";
 import { AmountField, Banner, FormActions, Segmented, SelectField, TextArea, TextField } from "../kit";
-import { buildModify, draftFromEvent, editableFields, syncApi, type ModifyDraft, type ModifyProblem, type SyncEvent } from "../../../../core/sync";
+import { buildModify, canBeTransfer, draftFromEvent, editableFields, eventMovementType, needsDestination, syncApi, type ModifyDraft, type ModifyProblem, type SyncEvent } from "../../../../core/sync";
 
 const sync = syncApi(api);
 
@@ -27,6 +27,8 @@ export function ModifyForm({ event, onDone, onCancel }: { event: SyncEvent; onDo
   const [draft, setDraft] = useState<ModifyDraft>(() => draftFromEvent(event));
   const [problems, setProblems] = useState<ModifyProblem[]>([]);
   const options = useMemo(() => disambiguate(accounts.items.filter((a) => a.status !== "closed" && (accountGroup(a) === "bancos" || accountGroup(a) === "efectivo" || a.id === event.account_id))), [accounts.items, event.account_id]);
+  const toOptions = useMemo(() => disambiguate(accounts.items.filter((a) => a.status === "active" && a.id !== (draft.accountId || event.account_id) && (accountGroup(a) === "bancos" || accountGroup(a) === "efectivo" || a.id === draft.toAccountId))), [accounts.items, draft.accountId, draft.toAccountId, event.account_id]);
+  const allowTransfer = canBeTransfer(event);
   const set = <K extends keyof ModifyDraft>(key: K, value: ModifyDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const problem = (key: ModifyProblem) => (problems.includes(key) ? t.problems[key] : null);
 
@@ -46,13 +48,27 @@ export function ModifyForm({ event, onDone, onCancel }: { event: SyncEvent; onDo
     <form className="fin-form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <p>{t.modifyIntro}</p>
       {!fields.type && <p className="hint">{t.modifyLimited}</p>}
-      {fields.type && (draft.type === "income" || draft.type === "expense") && event.kind !== "transfer_in" && event.kind !== "transfer_out" && (
-        <Segmented legend={t.type} variant="chips" value={draft.type} onChange={(v) => set("type", v as "income" | "expense")} options={[{ value: "expense", label: t.types.expense }, { value: "income", label: t.types.income }]} />
+      {needsDestination(event) && <p className="hint">{t.destinationRequired}</p>}
+      {fields.type && (allowTransfer || (event.kind !== "transfer_in" && event.kind !== "transfer_out")) && (
+        <Segmented
+          legend={t.type}
+          variant="chips"
+          value={draft.type}
+          onChange={(v) => set("type", v as ModifyDraft["type"])}
+          options={[
+            { value: "expense", label: t.types.expense },
+            ...(event.kind !== "transfer_in" && event.kind !== "transfer_out" && eventMovementType(event) !== "transfer" ? [{ value: "income", label: t.types.income }] : []),
+            ...(allowTransfer ? [{ value: "transfer", label: t.types.transfer }] : []),
+          ]}
+        />
+      )}
+      {draft.type === "transfer" && (
+        <SelectField label={t.toAccount} value={draft.toAccountId} onChange={(v) => set("toAccountId", v)} options={[{ value: "", label: t.chooseAccount }, ...toOptions.map((a) => ({ value: a.id, label: a.name }))]} error={problem("destination")} />
       )}
       <AmountField label={t.amount} value={draft.amount} onChange={(v) => set("amount", v)} required error={problem("amount")} apiCode={submit.errorCode} />
       <TextField label={t.date} type="date" value={draft.date} onChange={(v) => set("date", v)} required error={problem("date")} />
       {fields.account && <SelectField label={t.accountField} value={draft.accountId} onChange={(v) => set("accountId", v)} options={options.map((a) => ({ value: a.id, label: a.name }))} />}
-      {event.kind !== "transfer_in" && event.kind !== "transfer_out" && (
+      {event.kind !== "transfer_in" && event.kind !== "transfer_out" && draft.type !== "transfer" && (
         <CategoryCombobox label={t.category} kind={draft.type} categories={categories} value={draft.categoryId} onChange={(v) => set("categoryId", v)} placeholder={t.noCategory} />
       )}
       <TextField label={t.counterparty} value={draft.counterparty} onChange={(v) => set("counterparty", v)} maxLength={120} error={problem("counterparty")} />

@@ -29341,12 +29341,14 @@ components:
       - import
       - confirm
       - link
+      - merge
       - skip
       type: string
       description: |-
         * `import` - import
         * `confirm` - confirm
         * `link` - link
+        * `merge` - merge
         * `skip` - skip
     ImportBatch:
       type: object
@@ -29794,6 +29796,7 @@ components:
       - new
       - matches_pending
       - matches_confirmed
+      - matches_other_leg
       - possible_duplicate
       - duplicate
       type: string
@@ -29801,6 +29804,7 @@ components:
         * `new` - new
         * `matches_pending` - matches_pending
         * `matches_confirmed` - matches_confirmed
+        * `matches_other_leg` - matches_other_leg
         * `possible_duplicate` - possible_duplicate
         * `duplicate` - duplicate
     ImportPreview:
@@ -29949,6 +29953,7 @@ components:
             * `import` - import
             * `confirm` - confirm
             * `link` - link
+            * `merge` - merge
             * `skip` - skip
         counterparty:
           type:
@@ -29976,6 +29981,23 @@ components:
           - 'null'
           format: uuid
           description: Categoría sugerida por su contraparte (solo se propone).
+        transfer_reason:
+          description: "`cash_withdrawal`: un retiro de cajero o corresponsal, que
+            se importa como transferencia a la cuenta de efectivo y no como gasto;
+            `user`: lo que elegiste en `transfers`; vacío: un movimiento normal.\n\n*
+            `` - \n* `cash_withdrawal` - cash_withdrawal\n* `user` - user"
+          oneOf:
+          - $ref: '#/components/schemas/TransferReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        transfer_to_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: 'La cuenta destino de la transferencia. `null` con `transfer_reason`
+            (un retiro sin cuenta de efectivo que elegir): la fila queda en `skip`
+            con `issue=transfer_destination_required` hasta que elijas el destino
+            en `transfers`.'
         kind:
           description: |-
             Solo tarjetas: qué es la fila (compra, pago, avance, interés, cuota de manejo, seguro, reembolso o ajuste).
@@ -30066,6 +30088,8 @@ components:
       - reference
       - refund_of_id
       - refund_of_row
+      - transfer_reason
+      - transfer_to_id
       - validity
     ImportPreviewRowValidityEnum:
       enum:
@@ -30142,8 +30166,9 @@ components:
             del banco.
         overrides:
           type: string
-          description: 'JSON `{"fila": "import"|"skip"}` para cambiar la acción por
-            defecto de una fila.'
+          description: 'JSON `{"fila": "import"|"skip"|"merge"}` para cambiar la acción
+            por defecto de una fila (`merge`: solo en `matches_other_leg`, funde con
+            la otra pierna).'
         save_mapping:
           type: boolean
           default: true
@@ -30157,6 +30182,13 @@ components:
             * `auto` - auto
             * `charges_negative` - charges_negative
             * `charges_positive` - charges_positive
+        transfers:
+          type: string
+          description: 'Solo cuentas: JSON `{"fila": "<id de la cuenta destino>"}`
+            para importar una fila **nueva** que sale de la cuenta como transferencia
+            a esa cuenta (cualquier cuenta propia activa: efectivo, Nequi...), o `{"fila":
+            ""}` para dejarla como movimiento. El servidor valida el destino (≠ origen,
+            mismo ámbito, activo).'
         edits:
           type: string
           description: 'Solo tarjetas: JSON `{"fila": {"kind", "installments", "counter_account"}}`
@@ -30757,15 +30789,17 @@ components:
       description: |-
         * `graph` - graph
         * `imap` - imap
-    Kind963Enum:
+    Kind7deEnum:
       enum:
       - income
       - expense
       - transfer_in
       - transfer_out
+      - withdrawal
       type: string
       description: "* `income` - income\n* `expense` - expense\n* `transfer_in` -
-        transfer_in\n* `transfer_out` - transfer_out\n* `` - "
+        transfer_in\n* `transfer_out` - transfer_out\n* `withdrawal` - withdrawal\n*
+        `` - "
     Kind9ffEnum:
       enum:
       - handling_fee
@@ -38568,7 +38602,7 @@ components:
           example: '180000'
         kind:
           oneOf:
-          - $ref: '#/components/schemas/Kind963Enum'
+          - $ref: '#/components/schemas/Kind7deEnum'
           - $ref: '#/components/schemas/BlankEnum'
         counterparty:
           type:
@@ -38629,6 +38663,28 @@ components:
           - 'null'
           format: uuid
           description: La categoría del movimiento propuesto (sugerida por el historial).
+        movement_type:
+          description: |-
+            El tipo del movimiento propuesto (o del pendiente con el que cruzó): un retiro de efectivo es `transfer`, no `expense`.
+
+            * `income` - income
+            * `expense` - expense
+            * `transfer` - transfer
+          oneOf:
+          - $ref: '#/components/schemas/MovementFilterTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        to_account_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: 'Si es una transferencia: la cuenta destino (para un retiro,
+            la cuenta de efectivo del ámbito).'
+        destination_required:
+          type: boolean
+          description: '`true`: un retiro de efectivo sin cuenta de efectivo que elegir
+            (ninguna o varias). Aprobar es `422 destination_required`; «Modificar»
+            con `type=transfer` y `to_account_id` lo resuelve.'
         mail_link:
           oneOf:
           - $ref: '#/components/schemas/MailLink'
@@ -38644,6 +38700,7 @@ components:
       - date
       - decided_at
       - description
+      - destination_required
       - error_code
       - id
       - institution_code
@@ -38652,12 +38709,14 @@ components:
       - mail_link
       - match
       - movement_id
+      - movement_type
       - notes
       - received_at
       - reference
       - rule_id
       - status
       - suggested_category_id
+      - to_account_id
     SyncEventAuthEnum:
       enum:
       - dkim
@@ -38672,7 +38731,14 @@ components:
       type: object
       properties:
         type:
-          $ref: '#/components/schemas/AmountTypeEnum'
+          allOf:
+          - $ref: '#/components/schemas/MovementFilterTypeEnum'
+          description: |-
+            `transfer` solo para lo que sale de la cuenta (no para un ingreso) y pide `to_account_id`.
+
+            * `income` - income
+            * `expense` - expense
+            * `transfer` - transfer
         amount:
           type: string
           pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
@@ -38683,6 +38749,13 @@ components:
         account_id:
           type: string
           format: uuid
+        to_account_id:
+          type: string
+          format: uuid
+          description: 'El destino de la transferencia: otra cuenta propia del mismo
+            ámbito (cuenta o tarjeta), activa y distinta del origen. Se valida en
+            el servidor (`transfer_needs_two_accounts`, `destination_not_active`,
+            `invalid_target_account`; de otro ámbito: 404).'
         category_id:
           type:
           - string
@@ -38951,7 +39024,7 @@ components:
           type: string
           description: Para descartarla (`rule-suggestions/dismiss`).
         kind:
-          $ref: '#/components/schemas/Kind963Enum'
+          $ref: '#/components/schemas/Kind7deEnum'
         text:
           type: string
         count:
@@ -39351,6 +39424,12 @@ components:
           type: integer
       required:
       - user_id
+    TransferReasonEnum:
+      enum:
+      - cash_withdrawal
+      - user
+      type: string
+      description: "* `` - \n* `cash_withdrawal` - cash_withdrawal\n* `user` - user"
     TrendPoint:
       type: object
       properties:

@@ -13,7 +13,10 @@ import {
   safeAuthorizeUrl,
   describeCondition,
   draftFromConditions,
+  canBeTransfer,
   draftFromEvent,
+  eventMovementType,
+  needsDestination,
   draftFromRule,
   editableFields,
   emptyAutoRule,
@@ -56,6 +59,9 @@ const EVENT: SyncEvent = {
   rule_id: null,
   decided_at: null,
   suggested_category_id: "cat1",
+  movement_type: "expense",
+  to_account_id: null,
+  destination_required: false,
   mail_link: { exact: true, provider: "gmail", search_hint: "from:bancolombia.com.co 2026-11-13", url: "https://mail.google.com/mail/u/0/#search/rfc822msgid%3Aabc" },
 };
 
@@ -207,6 +213,31 @@ describe("propuestas", () => {
   it("tipo, cuenta, categoría y fecha cambian; la categoría se puede quitar con null", () => {
     const draft = { ...draftFromEvent(EVENT), type: "income" as const, accountId: "a2", categoryId: "", date: "2026-11-12" };
     expect(buildModify(EVENT, draft)).toEqual({ ok: true, body: { type: "income", account_id: "a2", category_id: null, date: "2026-11-12" } });
+  });
+  it("un retiro de efectivo es una transferencia: el tipo viene del servidor y no se pide un gasto por omisión", () => {
+    const withdrawal: SyncEvent = { ...EVENT, kind: "withdrawal", movement_type: "transfer", to_account_id: "cash1", suggested_category_id: null };
+    expect(eventMovementType(withdrawal)).toBe("transfer");
+    expect(draftFromEvent(withdrawal)).toMatchObject({ type: "transfer", toAccountId: "cash1" });
+    expect(buildModify(withdrawal, { ...draftFromEvent(withdrawal), amount: "199000" })).toEqual({ ok: true, body: { amount: "199000" } });
+    expect(buildModify(withdrawal, { ...draftFromEvent(withdrawal), toAccountId: "nequi1" })).toEqual({ ok: true, body: { to_account_id: "nequi1" } });
+  });
+  it("un retiro sin cuenta de efectivo exige elegir el destino y no se aprueba tal cual", () => {
+    const waiting: SyncEvent = { ...EVENT, kind: "withdrawal", movement_type: null, movement_id: null, to_account_id: null, destination_required: true, suggested_category_id: null };
+    expect(needsDestination(waiting)).toBe(true);
+    expect(needsDestination({ ...waiting, status: "approved" })).toBe(false);
+    expect(eventMovementType(waiting)).toBe("transfer");
+    expect(buildModify(waiting, draftFromEvent(waiting))).toEqual({ ok: false, problems: ["destination"] });
+    expect(buildModify(waiting, { ...draftFromEvent(waiting), toAccountId: "a1" })).toEqual({ ok: false, problems: ["destination"] }); // el mismo origen
+    expect(buildModify(waiting, { ...draftFromEvent(waiting), toAccountId: "nequi1" })).toEqual({ ok: true, body: { type: "transfer", to_account_id: "nequi1" } });
+  });
+  it("cualquier salida se puede volver transferencia eligiendo el destino; un ingreso no", () => {
+    expect(canBeTransfer(EVENT)).toBe(true);
+    expect(canBeTransfer({ ...EVENT, kind: "income", movement_type: "income" })).toBe(false);
+    expect(canBeTransfer({ ...EVENT, match: "matches_pending" })).toBe(false);
+    const draft = { ...draftFromEvent(EVENT), type: "transfer" as const, toAccountId: "nequi1", categoryId: "" };
+    expect(buildModify(EVENT, draft)).toEqual({ ok: true, body: { type: "transfer", to_account_id: "nequi1" } });
+    expect(buildModify(EVENT, { ...draft, toAccountId: "" })).toEqual({ ok: false, problems: ["destination"] });
+    expect(buildModify({ ...EVENT, kind: "income", movement_type: "income" }, { ...draftFromEvent(EVENT), type: "transfer", toAccountId: "nequi1" })).toEqual({ ok: false, problems: ["destination"] });
   });
   it("en una propuesta que cruzó con un pendiente, el tipo y la cuenta no viajan aunque se toquen", () => {
     const pending = { ...EVENT, match: "matches_pending" as const };

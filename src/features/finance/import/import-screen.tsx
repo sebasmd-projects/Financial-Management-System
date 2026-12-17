@@ -55,6 +55,8 @@ export function ImportScreen() {
   // Solo tarjetas: el signo que se pidió y lo que la persona cambió de cada fila. Viajan en cada vista previa y en la confirmación.
   const [sign, setSign] = useState<SignChoice>("auto");
   const [edits, setEdits] = useState<Map<number, RowEdit>>(new Map());
+  // Solo cuentas: con qué cuenta propia se importa como transferencia cada fila que sale (`""`: movimiento normal).
+  const [transfers, setTransfers] = useState<Map<number, string>>(new Map());
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportBatch | null>(null);
@@ -111,14 +113,15 @@ export function ImportScreen() {
   }
 
   /** `again`: recalcular la vista previa tras cambiar el signo o una fila (se conservan las decisiones de incluir u omitir). */
-  async function analyze(chosen: ImportMapping | null, remember = save, again?: { sign: SignChoice; edits: Map<number, RowEdit> }) {
+  async function analyze(chosen: ImportMapping | null, remember = save, again?: { sign: SignChoice; edits: Map<number, RowEdit>; transfers?: Map<number, string> }) {
     if (!file || !account) return;
     setAnalyzing(true);
     setError(null);
     try {
       const nextSign = again?.sign ?? "auto";
       const nextEdits = again?.edits ?? new Map<number, RowEdit>();
-      const response = await api.post<ImportPreview>(paths.importPreview(), buildUpload({ file, accountId: account.id, mapping: chosen, sign: nextSign, edits: nextEdits }), { locale });
+      const nextTransfers = again ? (again.transfers ?? transfers) : new Map<number, string>();
+      const response = await api.post<ImportPreview>(paths.importPreview(), buildUpload({ file, accountId: account.id, mapping: chosen, sign: nextSign, edits: nextEdits, transfers: nextTransfers }), { locale });
       if (!response.ok) {
         setError(errorText(response, dict.fin.errors));
         return;
@@ -128,6 +131,7 @@ export function ImportScreen() {
       setSave(remember);
       setSign(nextSign);
       setEdits(nextEdits);
+      setTransfers(nextTransfers);
       if (!again) setChoices(new Map());
       setStage(response.data.needs_mapping ? "mapping" : "review");
     } finally {
@@ -143,11 +147,17 @@ export function ImportScreen() {
     void analyze(sentMapping(), save, { sign, edits: withEdit(edits, row.number, patch) });
   }
 
+  function changeTransfer(row: ImportPreviewRow, accountId: string) {
+    const next = new Map(transfers);
+    next.set(row.number, accountId);
+    void analyze(sentMapping(), save, { sign, edits, transfers: next });
+  }
+
   async function commit() {
     if (!file || !account || !preview) return;
     // El mapeo que se usó en la vista previa es el que se reenvía; el guardado del banco o el del OFX los pone el servidor.
     const sent = sentMapping();
-    const input = { file, accountId: account.id, mapping: sent, overrides: overridesBody(choices), saveMapping: sent ? save : undefined, sign, edits };
+    const input = { file, accountId: account.id, mapping: sent, overrides: overridesBody(choices), saveMapping: sent ? save : undefined, sign, edits, transfers };
     const outcome = await submit.run(uploadFingerprint(input), (key) => api.post<ImportBatch>(roots.imports, buildUpload(input), { idempotencyKey: key, locale }));
     if (outcome.ok) {
       setResult(outcome.data);
@@ -158,7 +168,7 @@ export function ImportScreen() {
   }
 
   const counts = preview ? tally(preview.rows, choices) : null;
-  const nothing = counts ? counts.import + counts.confirm + counts.link === 0 : true;
+  const nothing = counts ? counts.import + counts.confirm + counts.link + counts.merge === 0 : true;
 
   return (
     <div className="screen">
@@ -242,6 +252,8 @@ export function ImportScreen() {
             sign={sign}
             onSign={changeSign}
             onEdit={changeRow}
+            onTransfer={changeTransfer}
+            source={account?.id}
             busy={analyzing}
             onNamed={(message) => {
               setNotice(message);

@@ -5,9 +5,9 @@ Característica: Lo creado se refleja en saldos, resumen, informes y exportació
   como persona que ya creó cuentas, movimientos, tarjetas y créditos
   quiero ver saldos derivados y que el resumen y los informes ya no estén vacíos
 
-  Escenario: El saldo de la cuenta corriente se deriva de sus movimientos
+  Escenario: El saldo de la cuenta corriente se deriva de sus movimientos, el aporte a la meta y el 4x1000
     Dado que abro la pantalla "Cuentas"
-    Entonces el importe de la fila "Cuenta Corriente 1" está entre 4255000 y 4266000 pesos
+    Entonces el importe de la fila "Cuenta Corriente 1" está entre 4063000 y 4063500 pesos
 
   Escenario: El resumen ya no está vacío
     Dado que abro la pantalla "Resumen"

@@ -26,7 +26,7 @@ Característica: Conexiones de correo con bancos (sin servidores reales)
     Dado que abro la pantalla "Conexiones"
     Cuando abro el formulario "Conectar un banco"
     Y completo los campos "IMAP con contraseña de aplicación=sí; Banco=Bancolombia; Cuenta de este banco=Cuenta Corriente 1"
-    Y intento guardar con "Crear la dirección"
+    Y intento guardar con "Probar y conectar"
     Entonces el envío queda bloqueado o veo errores en los campos
     Y no se guardó nada
     Y no hay errores del servidor ni de la página

@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
 
 const row = (number: number, extra: Partial<ImportPreviewRow>): ImportPreviewRow => ({
   number, date: "2026-11-03", amount: "-500000.00", description: "TRANSFERENCIAS A NEQUI", reference: "3000000001", match: "new", candidate_id: null, action: "import",
-  counterparty: null, identifier: null, identifier_hint: null, recurrence: null, category_id: null, kind: null, installments: null, period_start: null, period_end: null,
+  counterparty: null, identifier: null, identifier_hint: null, recurrence: null, category_id: null, transfer_reason: "", transfer_to_id: null, kind: null, installments: null, period_start: null, period_end: null,
   refund_of_id: null, refund_of_row: null, counter_account: null, issue: "", validity: "valid", reasons: [], ...extra,
 });
 

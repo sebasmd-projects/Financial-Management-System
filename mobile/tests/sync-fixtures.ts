@@ -19,6 +19,7 @@ export const accounts = {
   results: [
     { id: "acc-1", type: "asset", kind: "savings", name: "Ahorros Bancolombia", status: "active", last4: "1234", is_default: true },
     { id: "acc-2", type: "asset", kind: "wallet", name: "Nequi", status: "active", last4: null, is_default: false },
+    { id: "cash-1", type: "asset", kind: "cash", name: "Efectivo", status: "active", last4: null, is_default: false },
     { id: "card-1", type: "liability", kind: "credit_card", name: "Visa", status: "active", last4: null, is_default: false },
   ],
 };
@@ -78,6 +79,9 @@ export const event = {
   rule_id: null,
   decided_at: null,
   suggested_category_id: "cat-1",
+  movement_type: "expense",
+  to_account_id: null,
+  destination_required: false,
   mail_link: { exact: true, provider: "gmail", search_hint: "from:bancolombia.test 2026-11-13", url: "https://mail.google.com/mail/u/0/#search/rfc822msgid%3Aabc" },
 };
 

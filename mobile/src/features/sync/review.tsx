@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import type { components } from "@core/api/schema.gen";
 import { formatDate, formatTime } from "@core/dates";
 import { absAmount, negateAmount } from "@core/money";
-import { buildModify, canUndo, mailHostsFrom, draftFromEvent, editableFields, eventMoneyType, isProposed, syncPaths, type ModifyDraft, type ModifyProblem, type MailHosts, type SyncCatalog, type SyncConnectionPage, type SyncEvent, type SyncEventPage } from "@core/sync";
+import { buildModify, canBeTransfer, canUndo, mailHostsFrom, draftFromEvent, editableFields, eventMovementType, isProposed, needsDestination, syncPaths, type ModifyDraft, type ModifyProblem, type MailHosts, type SyncCatalog, type SyncConnectionPage, type SyncEvent, type SyncEventPage } from "@core/sync";
 import { createIntents } from "@/api/ids";
 import { bumpData } from "@/features/common/invalidate";
 import { onMemoryWipe } from "@/features/common/memory";
@@ -124,7 +124,7 @@ export function ReviewScreen() {
 function EventCard({ event, mailHosts, where, writable, focused, busy, onApprove, onDiscard, onUndo, onModify }: { event: SyncEvent; mailHosts: MailHosts; where: string | null; writable: boolean; focused: boolean; busy: boolean; onApprove: () => void; onDiscard: () => void; onUndo: () => void; onModify: () => void }) {
   const c = useTheme();
   const [mailFailed, setMailFailed] = useState(false);
-  const type = eventMoneyType(event.kind);
+  const type = eventMovementType(event);
   const title = event.counterparty || t.untitled;
   const fields = editableFields(event);
   const hint = event.mail_link?.search_hint ?? "";
@@ -158,10 +158,11 @@ function EventCard({ event, mailHosts, where, writable, focused, busy, onApprove
           {t.status[event.status] ?? event.status}
         </AppText>
         {isProposed(event) && match ? <AppText kind="bodyS">{match}</AppText> : null}
+        {needsDestination(event) ? <AppText kind="bodyS">{t.destinationRequired}</AppText> : null}
       </View>
       {isProposed(event) && writable ? (
         <View style={styles.group}>
-          <Button label={busy ? t.working : t.approve} busy={busy} onPress={onApprove} />
+          <Button label={busy ? t.working : t.approve} busy={busy} disabled={needsDestination(event)} onPress={onApprove} />
           {fields.modify ? <Button label={t.modify} kind="secondary" disabled={busy} onPress={onModify} /> : null}
           <Button label={t.discard} kind="ghost" disabled={busy} onPress={onDiscard} />
         </View>
@@ -199,6 +200,8 @@ function ModifyForm({ event, onDone }: { event: SyncEvent; onDone: (saved: SyncE
   const options = useMemo(() => movementAccounts(accounts.data?.results ?? []).filter((a) => a.kind !== "credit_card" || a.id === event.account_id), [accounts.data, event.account_id]);
   const kinds = (categories.data?.results ?? []).filter((cat) => cat.kind === draft.type && !cat.archived);
   const transfer = event.kind === "transfer_in" || event.kind === "transfer_out";
+  const allowTransfer = canBeTransfer(event);
+  const toOptions = useMemo(() => movementAccounts(accounts.data?.results ?? []).filter((a) => a.kind !== "credit_card" && a.id !== (draft.accountId || event.account_id)), [accounts.data, draft.accountId, event.account_id]);
   const set = <K extends keyof ModifyDraft>(key: K, value: ModifyDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const problem = (key: ModifyProblem) => (problems.includes(key) ? t.problems[key] : null);
 
@@ -223,10 +226,25 @@ function ModifyForm({ event, onDone }: { event: SyncEvent; onDone: (saved: SyncE
     <View style={styles.group}>
       <AppText>{t.modifyIntro}</AppText>
       {!fields.type ? <AppText kind="caption" tone="secondary">{t.modifyLimited}</AppText> : null}
-      {fields.type && !transfer ? (
+      {needsDestination(event) ? <AppText kind="caption" tone="secondary">{t.destinationRequired}</AppText> : null}
+      {fields.type && (!transfer || allowTransfer) ? (
         <View style={styles.chips}>
           <Chip label={es.sync.kinds.expense} selected={draft.type === "expense"} onPress={() => set("type", "expense")} />
-          <Chip label={es.sync.kinds.income} selected={draft.type === "income"} onPress={() => set("type", "income")} />
+          {!transfer && eventMovementType(event) !== "transfer" ? <Chip label={es.sync.kinds.income} selected={draft.type === "income"} onPress={() => set("type", "income")} /> : null}
+          {allowTransfer ? <Chip label={t.types.transfer} selected={draft.type === "transfer"} onPress={() => set("type", "transfer")} /> : null}
+        </View>
+      ) : null}
+      {draft.type === "transfer" ? (
+        <View style={styles.group}>
+          <AppText kind="label" tone="secondary">
+            {t.toAccount}
+          </AppText>
+          <View style={styles.chips}>
+            {toOptions.map((a) => (
+              <Chip key={a.id} label={a.name} selected={draft.toAccountId === a.id} onPress={() => set("toAccountId", a.id)} />
+            ))}
+          </View>
+          {problem("destination") ? <Notice>{problem("destination")}</Notice> : null}
         </View>
       ) : null}
       <Field label={t.amount} value={draft.amount} onChangeText={(v) => set("amount", v)} keyboardType="decimal-pad" placeholder={t.amountHint} error={problem("amount")} />
@@ -243,7 +261,7 @@ function ModifyForm({ event, onDone }: { event: SyncEvent; onDone: (saved: SyncE
           </View>
         </View>
       ) : null}
-      {!transfer ? (
+      {!transfer && draft.type !== "transfer" ? (
         <View style={styles.group}>
           <AppText kind="label" tone="secondary">
             {t.category}

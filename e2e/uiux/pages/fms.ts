@@ -121,7 +121,9 @@ export class Fms {
    */
   async confirmIdentityIfAsked(): Promise<void> {
     const ask = this.page.getByRole("dialog", { name: /Confirma que eres tú/ });
-    if (!(await ask.isVisible({ timeout: 1500 }).catch(() => false))) return;
+    // El aviso sale cuando responde el 403, no al pulsar: se espera un momento a que aparezca (si no aparece, no se pidió).
+    const asked = await ask.waitFor({ state: "visible", timeout: 2500 }).then(() => true, () => false);
+    if (!asked) return;
     await ask.getByLabel("Contraseña", { exact: false }).fill(TEST_PASSWORD);
     await ask.getByRole("button", { name: /^Confirmar/ }).click();
     await expect(ask).toBeHidden();

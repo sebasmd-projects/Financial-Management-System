@@ -23,7 +23,9 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
 
   Escenario: Movimiento de tipo «transferencia»: Recarga de billetera
     Dado que abro la pantalla "Nuevo movimiento"
-    Cuando completo los campos "Transferencia=sí; Monto=100000; Desde:Cuenta Corriente 1=sí; Hacia:Billetera Digital=sí; Descripción=Recarga de billetera"
+    Cuando completo los campos "Transferencia=sí; Monto=100000; Desde:Cuenta Corriente 1=sí; Hacia:Billetera Digital=sí"
+    Y pulso "Más detalles" en el formulario
+    Y completo los campos "Descripción=Recarga de billetera"
     Y guardo con "Guardar"
     Entonces la API confirma la creación
     Cuando abro la pantalla "Transferencias"
@@ -32,7 +34,9 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
 
   Escenario: Un retiro de efectivo es una transferencia al efectivo, no un gasto
     Dado que abro la pantalla "Nuevo movimiento"
-    Cuando completo los campos "Transferencia=sí; Monto=150000; Desde:Cuenta Corriente 1=sí; Hacia:Caja Efectivo=sí; Descripción=Retiro de cajero"
+    Cuando completo los campos "Transferencia=sí; Monto=150000; Desde:Cuenta Corriente 1=sí; Hacia:Caja Efectivo=sí"
+    Y pulso "Más detalles" en el formulario
+    Y completo los campos "Descripción=Retiro de cajero"
     Y guardo con "Guardar"
     Entonces la API confirma la creación
     Cuando abro la pantalla "Transferencias"

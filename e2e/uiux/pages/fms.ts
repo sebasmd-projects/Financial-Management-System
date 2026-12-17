@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { TEST_PASSWORD } from "../support/env";
 import { SCREENS } from "../support/screens";
 import type { Observed } from "../steps/fixtures";
 
@@ -87,7 +88,9 @@ export class Fms {
   }
 
   async fill(label: string, value: string): Promise<void> {
-    const control = this.field(label);
+    // «Grupo:Etiqueta» limita la búsqueda a un grupo con nombre (p. ej. «Hacia:Efectivo» en una transferencia, donde las cuentas se repiten).
+    const grouped = label.match(/^([^:]+):(.+)$/);
+    const control = grouped ? this.field(grouped[2], this.form.getByRole("group", { name: grouped[1] })) : this.field(label);
     await control.waitFor({ state: "visible" });
     const tag = await control.evaluate((el) => `${el.tagName}:${(el as HTMLInputElement).type}`);
     if (tag.startsWith("SELECT")) await control.selectOption({ label: value });
@@ -105,9 +108,23 @@ export class Fms {
     const control = this.form.getByRole("button", { name: pattern }).first();
     if (await control.isDisabled()) return "bloqueado";
     await control.click();
+    await this.confirmIdentityIfAsked();
     await this.page.waitForLoadState("networkidle");
     await this.page.waitForTimeout(400);
     return "enviado";
+  }
+
+  /**
+   * Las acciones sensibles (crear una conexión de correo, ver un secreto…) piden volver a confirmar la identidad si la sesión es de hace
+   * más de unos minutos (403 `reauthentication_required`): el aviso «Confirma que eres tú» pide la contraseña. Aquí se contesta con la de
+   * la cuenta de prueba y la petición se repite sola. En un sitio remoto la suite no escribe, así que nunca llega aquí.
+   */
+  async confirmIdentityIfAsked(): Promise<void> {
+    const ask = this.page.getByRole("dialog", { name: /Confirma que eres tú/ });
+    if (!(await ask.isVisible({ timeout: 1500 }).catch(() => false))) return;
+    await ask.getByLabel("Contraseña", { exact: false }).fill(TEST_PASSWORD);
+    await ask.getByRole("button", { name: /^Confirmar/ }).click();
+    await expect(ask).toBeHidden();
   }
 
   /** Mensajes de error de campo visibles en el diálogo (los asocia `aria-describedby`/`role=alert`/`aria-invalid`). */

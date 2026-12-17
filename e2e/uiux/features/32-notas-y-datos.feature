@@ -16,7 +16,8 @@ Característica: Notas y datos adicionales de un ítem (con campos sensibles)
 
   Esquema del escenario: Dato adicional inválido: <caso>
     Dado que abro la pantalla "Deudas"
-    Cuando pulso "^Notas y datos" en la fila "Luis Prueba"
+    Cuando completo los campos "Debo=sí"
+    Y pulso "^Notas y datos" en la fila "Luis Prueba"
     Y pulso "Editar notas y datos" en la fila "Luis Prueba"
     Y pulso "Agregar un dato" en el formulario
     Y completo los campos "<datos>"
@@ -35,7 +36,8 @@ Característica: Notas y datos adicionales de un ítem (con campos sensibles)
 
   Esquema del escenario: Nota con dato «<nombre>» (<tipo>) en la deuda de <persona>
     Dado que abro la pantalla "Deudas"
-    Cuando pulso "^Notas y datos" en la fila "<persona>"
+    Cuando completo los campos "<filtro>=sí"
+    Y pulso "^Notas y datos" en la fila "<persona>"
     Y pulso "Editar notas y datos" en la fila "<persona>"
     Y completo los campos "Notas=<nota>"
     Y pulso "Agregar un dato" en el formulario
@@ -46,10 +48,10 @@ Característica: Notas y datos adicionales de un ítem (con campos sensibles)
     Y veo "<nombre>" en la lista
 
     Ejemplos:
-      | persona      | nota                  | tipo                    | nombre         | valor                  |
-      | Ana Prueba   | Acuerdo verbal        | Texto                   | Acuerdo        | Se paga en enero       |
-      | Luis Prueba  | Ver el contrato       | Dirección web (https)   | Contrato       | https://example.test/c |
-      | Marta Prueba | Clave del portal      | Clave o secreto         | PIN del portal | 1234-prueba            |
+      | filtro   | persona      | nota                  | tipo                    | nombre         | valor                  |
+      | Me deben | Ana Prueba   | Acuerdo verbal        | Texto                   | Acuerdo        | Se paga en enero       |
+      | Debo     | Luis Prueba  | Ver el contrato       | Dirección web (https)   | Contrato       | https://example.test/c |
+      | Me deben | Marta Prueba | Clave del portal      | Clave o secreto         | PIN del portal | 1234-prueba            |
 
   Escenario: El dato sensible se ve oculto y aparece al pedirlo
     Dado que abro la pantalla "Deudas"

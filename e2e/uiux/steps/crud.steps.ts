@@ -81,3 +81,8 @@ Then("el valor de {string} se ve oculto", async ({ page }, name: string) => {
   const row = page.getByRole("main").locator("li, article").filter({ hasText: name }).last();
   await expect(row).toContainText("••••");
 });
+
+When("sigo el enlace {string}", async ({ page }, name: string) => {
+  await page.getByRole("main").getByRole("link", { name }).first().click();
+  await page.waitForLoadState("networkidle");
+});

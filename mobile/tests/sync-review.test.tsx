@@ -115,6 +115,24 @@ describe("Por revisar (M2)", () => {
     expect(mockPost).toHaveBeenCalledWith("/sync/events/e1/modify", { type: "transfer", to_account_id: "acc-2" }, { idempotencyKey: expect.stringMatching(/^key-/) });
   });
 
+  it("un ingreso también se vuelve transferencia: se elige la cuenta ORIGEN y se manda from_account_id", async () => {
+    const inflow = { ...event, kind: "income", movement_type: "income", suggested_category_id: null };
+    proposed = [inflow];
+    mockPost.mockResolvedValue({ ok: true, status: 200, data: { ...inflow, status: "modified" } });
+    await render(<ReviewScreen />);
+    await fireEvent.press(await screen.findByRole("button", { name: "Modificar" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Transferencia" }));
+    expect(screen.getByText("Cuenta de origen")).toBeTruthy();
+    expect(screen.queryByText("Cuenta destino")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar y aprobar" }));
+    expect(await screen.findByText("Elige una cuenta de origen distinta de la de este movimiento.")).toBeTruthy();
+    expect(mockPost).not.toHaveBeenCalled(); // sin origen no sale a la red
+    await fireEvent.press(screen.getAllByRole("button", { name: "Nequi" })[0]);
+    await fireEvent.press(screen.getByRole("button", { name: "Guardar y aprobar" }));
+    expect(await screen.findByText("Aprobado con tus cambios. Puedes deshacerlo.")).toBeTruthy();
+    expect(mockPost).toHaveBeenCalledWith("/sync/events/e1/modify", { type: "transfer", from_account_id: "acc-2" }, { idempotencyKey: expect.stringMatching(/^key-/) });
+  });
+
   it("modificar sin cambios, o con un monto en cero, no sale a la red", async () => {
     await render(<ReviewScreen />);
     await fireEvent.press(await screen.findByRole("button", { name: "Modificar" }));

@@ -12,7 +12,7 @@ import { NameDialog, type NameTarget } from "../counterparties/name-dialog";
 import { RecurrenceSuggestions } from "../counterparties/recurrence-suggestions";
 import { Badge, Banner, Money, Pager, Section, Segmented } from "../kit";
 import { CardRowFields, KindSummary, SignControl } from "./card-rows";
-import { canTransfer, effectiveAction, filterEntries, isBlocked, needsDestination, previewEntries, storedAs, tally, type EntryFilter, type RowEdit, type SignChoice } from "./logic";
+import { canTransfer, effectiveAction, filterEntries, isBlocked, isInbound, needsDestination, previewEntries, storedAs, tally, type EntryFilter, type RowEdit, type SignChoice } from "./logic";
 
 const PAGE = 25;
 const MATCH_TONE: Record<ImportMatch, "neutral" | "info" | "positive" | "warning" | "negative"> = {
@@ -52,21 +52,23 @@ export function IgnoredNotes({ preview }: { preview: ImportPreview }) {
 }
 
 /**
- * «Importar como»: un movimiento normal o una **transferencia** a otra cuenta propia (efectivo, Nequi...). Un retiro de cajero ya viene como
- * transferencia a la cuenta de efectivo; si no hay una sola, se elige aquí (nunca se vuelve un gasto por omisión). El servidor valida el destino.
+ * «Importar como»: un movimiento normal o una **transferencia** con otra cuenta propia (efectivo, Nequi...): lo que sale va **a** ella y lo que entra viene **de**
+ * ella (2026-12-17). Un retiro de cajero ya viene como transferencia a la cuenta de efectivo; si no hay una sola, se elige aquí (nunca se vuelve un gasto por
+ * omisión). `chosen` es lo que la persona eligió (también cuando el servidor halló la otra pierna y la fila se funde). El servidor valida la cuenta.
  */
-function TransferField({ row, accounts, onChange, busy }: { row: ImportPreviewRow; accounts: readonly Account[]; onChange: (row: ImportPreviewRow, accountId: string) => void; busy: boolean }) {
+function TransferField({ row, accounts, chosen, onChange, busy }: { row: ImportPreviewRow; accounts: readonly Account[]; chosen: string | undefined; onChange: (row: ImportPreviewRow, accountId: string) => void; busy: boolean }) {
   const { dict } = useI18n();
   const t = dict.fin.imp.review.transfer;
   const waiting = needsDestination(row);
+  const inbound = isInbound(row);
   return (
     <label className="fin-row__sub imp-transfer">
       <span className="muted">{t.label} </span>
-      <select value={row.transfer_to_id ?? ""} disabled={busy} onChange={(event) => onChange(row, event.target.value)} data-testid={`transfer-${row.number}`}>
+      <select value={chosen ?? (inbound ? row.transfer_from_id : row.transfer_to_id) ?? ""} disabled={busy} onChange={(event) => onChange(row, event.target.value)} data-testid={`transfer-${row.number}`}>
         <option value="">{waiting ? t.choose : t.none}</option>
         {accounts.map((a) => (
           <option key={a.id} value={a.id}>
-            {fill(t.to, { name: a.name })}
+            {fill(inbound ? t.from : t.to, { name: a.name })}
           </option>
         ))}
       </select>
@@ -86,6 +88,7 @@ export function ReviewStep({
   onSign,
   onEdit,
   onTransfer,
+  transfers,
   source,
   busy = false,
   onNamed,
@@ -100,6 +103,8 @@ export function ReviewStep({
   onEdit?: (row: ImportPreviewRow, patch: RowEdit) => void;
   /** Solo cuentas: elegir con qué cuenta propia se importa una fila nueva que sale como transferencia (`""`: movimiento normal). */
   onTransfer?: (row: ImportPreviewRow, accountId: string) => void;
+  /** Lo que la persona eligió por fila (cuenta con la que se importa como transferencia, o `""`). */
+  transfers?: ReadonlyMap<number, string>;
   /** La cuenta del archivo (no puede ser su propio destino). */
   source?: string;
   busy?: boolean;
@@ -207,8 +212,8 @@ export function ReviewStep({
                   <span key={reason} className="fin-row__sub muted">{t.reasons[reason]}</span>
                 ))}
                 {isCard && onEdit && <CardRowFields row={row} accounts={accounts} onEdit={onEdit} busy={busy} />}
-                {!isCard && onTransfer && canTransfer(row) && canWrite && (
-                  <TransferField row={row} accounts={accounts.filter((a) => a.id !== source && a.status !== "closed")} onChange={onTransfer} busy={busy} />
+                {!isCard && onTransfer && canTransfer(row, !!transfers?.get(row.number)) && canWrite && (
+                  <TransferField row={row} accounts={accounts.filter((a) => a.id !== source && a.status !== "closed")} chosen={transfers?.get(row.number)} onChange={onTransfer} busy={busy} />
                 )}
               </span>
               <Money value={row.amount} sign="always" kind={row.amount.startsWith("-") ? "egreso" : "ingreso"} />

@@ -343,11 +343,26 @@ export function eventMovementType(event: Pick<SyncEvent, "kind" | "movement_type
   return eventMoneyType(event.kind);
 }
 
-/** ¿Se puede pedir «Transferencia» en «Modificar»? Solo lo que **sale** de la cuenta y es nuevo: el servidor igual lo exige (`transfer_needs_outflow`). */
+/**
+ * ¿Se puede pedir «Transferencia» en «Modificar»? Una propuesta nueva, sea cual sea su sentido (propietario, 2026-12-17): lo que **sale** pide la cuenta
+ * destino y lo que **entra** (un ingreso) la cuenta origen. El servidor valida las dos (`transfer_needs_two_accounts`, `source_not_active`...).
+ */
 export function canBeTransfer(event: Pick<SyncEvent, "status" | "match" | "kind" | "movement_type">): boolean {
   if (!editableFields(event).type) return false;
   const type = eventMovementType(event);
-  return type === "expense" || type === "transfer";
+  return type === "income" || type === "expense" || type === "transfer";
+}
+
+/** ¿La propuesta **entra** a la cuenta (un ingreso)? Su «Transferencia» elige el ORIGEN (`from_account_id`), no el destino. */
+export const isInflow = (event: Pick<SyncEvent, "kind" | "movement_type">): boolean => eventMovementType(event) === "income";
+
+/** Los tipos que «Modificar» ofrece: un correo de transferencia recibida solo es ingreso o transferencia; uno de transferencia enviada, egreso o transferencia. */
+export function typeChoices(event: Pick<SyncEvent, "status" | "match" | "kind" | "movement_type">): MovementType[] {
+  if (!editableFields(event).type) return [];
+  const transfer = canBeTransfer(event);
+  if (event.kind === "transfer_in") return transfer ? ["income", "transfer"] : [];
+  if (event.kind === "transfer_out") return transfer ? ["expense", "transfer"] : [];
+  return ["expense", ...(eventMovementType(event) !== "transfer" ? (["income"] as const) : []), ...(transfer ? (["transfer"] as const) : [])];
 }
 
 /** Un retiro sin cuenta de efectivo que elegir: no se puede aprobar tal cual (`422 destination_required`), hay que elegir el destino en «Modificar». */
@@ -355,8 +370,10 @@ export const needsDestination = (event: Pick<SyncEvent, "status" | "destination_
 
 export interface ModifyDraft {
   type: MovementType;
-  /** La cuenta destino de una transferencia (otra cuenta propia): vacía si no hay. */
+  /** La cuenta destino de una transferencia que sale (otra cuenta propia): vacía si no hay. */
   toAccountId: string;
+  /** La cuenta ORIGEN de una transferencia que entra (otra cuenta propia): vacía si no hay. */
+  fromAccountId: string;
   amount: string;
   date: string;
   accountId: string;
@@ -371,6 +388,7 @@ export function draftFromEvent(event: SyncEvent): ModifyDraft {
   return {
     type: eventMovementType(event) ?? "expense",
     toAccountId: event.to_account_id ?? "",
+    fromAccountId: "",
     amount: event.amount ?? "",
     date: event.date ?? "",
     accountId: event.account_id,
@@ -381,7 +399,7 @@ export function draftFromEvent(event: SyncEvent): ModifyDraft {
   };
 }
 
-export type ModifyProblem = "amount" | "date" | "counterparty" | "description" | "notes" | "destination" | "no_changes";
+export type ModifyProblem = "amount" | "date" | "counterparty" | "description" | "notes" | "destination" | "source" | "no_changes";
 
 export type ModifyResult = { ok: true; body: SyncEventModify } | { ok: false; problems: ModifyProblem[] };
 
@@ -409,9 +427,16 @@ export function buildModify(event: SyncEvent, draft: ModifyDraft): ModifyResult 
   if (fields.type && originalType !== null && draft.type !== originalType && draft.type !== "transfer") body.type = draft.type;
   if (fields.account && draft.accountId && draft.accountId !== event.account_id) body.account_id = draft.accountId;
 
-  // Una transferencia pide su destino (otra cuenta, no el origen); el servidor lo valida de nuevo (ámbito, activa, distinta, solo de lo que sale).
+  // Una transferencia que sale pide su destino y una que entra su origen (otra cuenta, no la del evento); el servidor lo valida de nuevo (ámbito, activa, distinta).
   if (draft.type === "transfer" && fields.type) {
-    if (!draft.toAccountId || draft.toAccountId === source || !canBeTransfer(event)) problems.push("destination");
+    if (!canBeTransfer(event)) problems.push("destination");
+    else if (isInflow(event)) {
+      if (!draft.fromAccountId || draft.fromAccountId === source) problems.push("source");
+      else {
+        body.type = "transfer";
+        body.from_account_id = draft.fromAccountId;
+      }
+    } else if (!draft.toAccountId || draft.toAccountId === source) problems.push("destination");
     else {
       const fresh = originalType !== "transfer" || needsDestination(event);
       if (fresh) body.type = "transfer";

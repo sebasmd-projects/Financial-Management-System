@@ -253,6 +253,7 @@ export function ImportScreen() {
             onSign={changeSign}
             onEdit={changeRow}
             onTransfer={changeTransfer}
+            transfers={transfers}
             source={account?.id}
             busy={analyzing}
             onNamed={(message) => {

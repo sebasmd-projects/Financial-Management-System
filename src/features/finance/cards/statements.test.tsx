@@ -155,9 +155,17 @@ describe("Extractos: pestañas, líneas y Abonar", () => {
     expect(view.host.querySelector("a.button")!.textContent).toBe("Abonar");
   });
 
+  const CARDS = (results: object[]) => ({ "GET /api/fms/v1/cards?page_size=100": { status: 200, json: { count: results.length, page: 1, page_size: 100, results } } });
+
   it("sin tarjetas dice que no hay", async () => {
-    view = await mountScreen(<StatementsScreen />, { [TL]: { status: 200, json: { months: [] } } });
+    view = await mountScreen(<StatementsScreen />, { [TL]: { status: 200, json: { months: [] } }, ...CARDS([]) });
     expect(view.visible()).toContain("Aún no tienes tarjetas");
+  });
+
+  it("con tarjetas pero sin movimientos NO dice que no tienes tarjetas: explica que no hay extractos", async () => {
+    view = await mountScreen(<StatementsScreen />, { [TL]: { status: 200, json: { months: [] } }, ...CARDS([{ id: "visa", name: "Visa" }]) });
+    expect(view.visible()).not.toContain("Aún no tienes tarjetas");
+    expect(view.visible()).toContain("Sin extractos que mostrar");
   });
 });
 

@@ -10,7 +10,7 @@ import { formatCop, formatCopCompact, isZeroAmount, negateAmount } from "@/lib/m
 import { bars, defaultMonth, lastClosedByCard, monthName, monthShort, monthTitle, monthViews, parseMonthParam, payTargets, reducesDebt, sortedLines, timelineCards, type AmountMode, type MonthView, type PayTarget } from "@/lib/statements";
 import { useI18n } from "@/i18n/provider";
 import { fill } from "../helpers";
-import { useHref, useResource } from "../hooks";
+import { useAll, useHref, useResource } from "../hooks";
 import { Badge, Banner, DefinitionList, Empty, ErrorState, Loading, Money, ScreenHeader, Section, Segmented, Tabs } from "../kit";
 import { setPayPrefill } from "./pay-prefill";
 
@@ -19,6 +19,8 @@ export function StatementsScreen() {
   const { dict } = useI18n();
   const href = useHref();
   const timeline = useResource<Timeline>(paths.cardsTimeline());
+  // «Aún no tienes tarjetas» se decide con la LISTA de tarjetas, no con la línea de tiempo: una tarjeta sin movimientos no sale en ella.
+  const cards = useAll<Card>(paths.cards());
   const back = { href: href("cuentas-credito"), label: dict.screens["cuentas-credito"] };
   return (
     <div className="screen">
@@ -26,7 +28,7 @@ export function StatementsScreen() {
       <p className="muted">{dict.fin.stm.intro}</p>
       {timeline.loading && !timeline.data && <Loading />}
       {timeline.failure && <ErrorState message={dict.fin.stm.loadError} onRetry={timeline.reload} />}
-      {timeline.data && <StatementsView timeline={timeline.data} fixedCardId={null} />}
+      {timeline.data && (cards.data || cards.failure) && <StatementsView timeline={timeline.data} fixedCardId={null} cardCount={cards.data ? cards.data.length : undefined} />}
     </div>
   );
 }
@@ -50,7 +52,7 @@ export function CardStatementsScreen({ id }: { id: string }) {
 
 type Scope = "all" | "card";
 
-export function StatementsView({ timeline, fixedCardId }: { timeline: Timeline; fixedCardId: string | null }) {
+export function StatementsView({ timeline, fixedCardId, cardCount }: { timeline: Timeline; fixedCardId: string | null; cardCount?: number }) {
   const { dict, locale } = useI18n();
   const t = dict.fin.stm;
   const search = useSearchParams();
@@ -81,7 +83,8 @@ export function StatementsView({ timeline, fixedCardId }: { timeline: Timeline; 
   }
 
   if (views.length === 0 || !view || !month) {
-    return <Empty icon="card" title={cards.length === 0 ? t.noCards : t.emptyTitle} body={cards.length === 0 ? t.noCardsBody : t.emptyBody} />;
+    const noCards = fixedCardId === null && (cardCount ?? cards.length) === 0;
+    return <Empty icon="card" title={noCards ? t.noCards : t.emptyTitle} body={noCards ? t.noCardsBody : t.emptyBody} />;
   }
 
   const body = (

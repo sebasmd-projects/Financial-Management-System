@@ -11,6 +11,7 @@ export const finXEs = {
     title: "Extractos",
     intro: "Tus extractos mes a mes: los cerrados son reales; los siguientes se proyectan con tus cuotas y la última tasa conocida.",
     noCards: "Aún no tienes tarjetas",
+    yourCards: "Tus tarjetas",
     noCardsBody: "Agrega una tarjeta para ver sus extractos.",
     emptyTitle: "Sin extractos que mostrar",
     emptyBody: "Cuando la tarjeta tenga compras o cuotas, aquí verás cada mes.",

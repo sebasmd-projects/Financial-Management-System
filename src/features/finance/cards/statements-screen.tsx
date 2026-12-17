@@ -9,6 +9,7 @@ import { formatDate, formatDayMonth, todayBogota } from "@/lib/dates";
 import { formatCop, formatCopCompact, isZeroAmount, negateAmount } from "@/lib/money";
 import { bars, defaultMonth, lastClosedByCard, monthName, monthShort, monthTitle, monthViews, parseMonthParam, payTargets, reducesDebt, sortedLines, timelineCards, type AmountMode, type MonthView, type PayTarget } from "@/lib/statements";
 import { useI18n } from "@/i18n/provider";
+import { Icon } from "@/ui/icons";
 import { fill } from "../helpers";
 import { useAll, useHref, useResource } from "../hooks";
 import { Badge, Banner, DefinitionList, Empty, ErrorState, Loading, Money, ScreenHeader, Section, Segmented, Tabs } from "../kit";
@@ -28,7 +29,7 @@ export function StatementsScreen() {
       <p className="muted">{dict.fin.stm.intro}</p>
       {timeline.loading && !timeline.data && <Loading />}
       {timeline.failure && <ErrorState message={dict.fin.stm.loadError} onRetry={timeline.reload} />}
-      {timeline.data && (cards.data || cards.failure) && <StatementsView timeline={timeline.data} fixedCardId={null} cardCount={cards.data ? cards.data.length : undefined} />}
+      {timeline.data && (cards.data || cards.failure) && <StatementsView timeline={timeline.data} fixedCardId={null} userCards={cards.data ?? undefined} />}
     </div>
   );
 }
@@ -52,12 +53,13 @@ export function CardStatementsScreen({ id }: { id: string }) {
 
 type Scope = "all" | "card";
 
-export function StatementsView({ timeline, fixedCardId, cardCount }: { timeline: Timeline; fixedCardId: string | null; cardCount?: number }) {
+export function StatementsView({ timeline, fixedCardId, userCards }: { timeline: Timeline; fixedCardId: string | null; userCards?: readonly Card[] }) {
   const { dict, locale } = useI18n();
   const t = dict.fin.stm;
   const search = useSearchParams();
   const today = todayBogota();
   const cards = useMemo(() => timelineCards(timeline), [timeline]);
+  const href = useHref();
   const [scope, setScope] = useState<Scope>("all");
   const [pickedCard, setPickedCard] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(() => parseMonthParam(search.get("mes")));
@@ -83,8 +85,30 @@ export function StatementsView({ timeline, fixedCardId, cardCount }: { timeline:
   }
 
   if (views.length === 0 || !view || !month) {
-    const noCards = fixedCardId === null && (cardCount ?? cards.length) === 0;
-    return <Empty icon="card" title={noCards ? t.noCards : t.emptyTitle} body={noCards ? t.noCardsBody : t.emptyBody} />;
+    const noCards = fixedCardId === null && (userCards?.length ?? cards.length) === 0;
+    // Tarjetas sin compras ni cuotas: no salen en la línea de tiempo, pero siguen siendo tuyas; se listan con el enlace a su extracto.
+    const idle = fixedCardId === null && userCards ? userCards : [];
+    return (
+      <>
+        <Empty icon="card" title={noCards ? t.noCards : t.emptyTitle} body={noCards ? t.noCardsBody : t.emptyBody} />
+        {idle.length > 0 && (
+          <Section title={t.yourCards}>
+            <ul className="fin-list">
+              {idle.map((card) => (
+                <li key={card.id}>
+                  <Link className="fin-row" href={href("tarjeta-extractos", [card.id])}>
+                    <span className="fin-row__main">
+                      <span className="fin-row__title">{card.name}</span>
+                    </span>
+                    <Icon name="arrow-right" size={20} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+      </>
+    );
   }
 
   const body = (

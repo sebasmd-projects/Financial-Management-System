@@ -166,6 +166,9 @@ describe("Extractos: pestañas, líneas y Abonar", () => {
     view = await mountScreen(<StatementsScreen />, { [TL]: { status: 200, json: { months: [] } }, ...CARDS([{ id: "visa", name: "Visa" }]) });
     expect(view.visible()).not.toContain("Aún no tienes tarjetas");
     expect(view.visible()).toContain("Sin extractos que mostrar");
+    // La tarjeta sin movimientos sigue a la vista, con el enlace a su extracto.
+    expect(view.visible()).toContain("Tus tarjetas");
+    expect(view.host.querySelector('a.fin-row[href$="/tarjetas/visa/extractos"]')!.textContent).toContain("Visa");
   });
 });
 

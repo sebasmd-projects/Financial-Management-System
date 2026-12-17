@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/provider";
 import { fill, signedAmount } from "../helpers";
 import { useSubmit } from "../hooks";
 import { Badge, Banner, Money } from "../kit";
-import { canUndo, editableFields, eventMoneyType, isProposed, safeMailUrl, syncApi, type MailHosts, type SyncEvent } from "../../../../core/sync";
+import { canUndo, editableFields, eventMovementType, isProposed, needsDestination, safeMailUrl, syncApi, type MailHosts, type SyncEvent } from "../../../../core/sync";
 
 const sync = syncApi(api);
 
@@ -31,7 +31,7 @@ export function EventCard({ event, mailHosts, where, canWrite, onDecided, onModi
   const { dict, locale } = useI18n();
   const t = dict.fin.sync.review;
   const submit = useSubmit();
-  const type = eventMoneyType(event.kind);
+  const type = eventMovementType(event);
   const amount = event.amount === null ? null : signedAmount({ type: type ?? "transfer", amount: event.amount });
   const fields = editableFields(event);
   const title = event.counterparty || t.untitled;
@@ -60,11 +60,12 @@ export function EventCard({ event, mailHosts, where, canWrite, onDecided, onModi
           <Badge tone={STATUS_TONE[event.status] ?? "neutral"}>{t.status[event.status] ?? event.status}</Badge>
         </span>
         {isProposed(event) && match && <span className="fin-row__sub">{match}</span>}
+        {needsDestination(event) && <span className="fin-row__sub" data-testid="destination-required">{t.destinationRequired}</span>}
         {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
         <span className="actions">
           {isProposed(event) && canWrite && (
             <>
-              <button type="button" className="button button--primary" disabled={submit.pending} onClick={() => void decide("approved")}>
+              <button type="button" className="button button--primary" disabled={submit.pending || needsDestination(event)} onClick={() => void decide("approved")}>
                 {submit.pending ? t.working : t.approve}
                 <span className="visually-hidden"> {title}</span>
               </button>

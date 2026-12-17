@@ -18,6 +18,7 @@ export const CATALOG = {
 
 export const ACCOUNTS = page([
   { id: "acc-1", type: "asset", kind: "savings", name: "Ahorros Bancolombia", status: "active", posted_balance: "5000000.00", last4: "1234" },
+  { id: "cash-1", type: "asset", kind: "cash", name: "Efectivo", status: "active", posted_balance: "0.00", last4: null },
   { id: "card-1", type: "liability", kind: "credit_card", name: "Visa", status: "active", posted_balance: "0.00", last4: null },
 ]);
 
@@ -79,6 +80,9 @@ export const EVENT = {
   rule_id: null,
   decided_at: null,
   suggested_category_id: "cat-1",
+  movement_type: "expense" as string | null,
+  to_account_id: null as string | null,
+  destination_required: false,
   mail_link: { exact: true, provider: "gmail", search_hint: "from:bancolombia.test 2026-11-13", url: "https://mail.google.com/mail/u/0/#search/rfc822msgid%3Aabc" },
 };
 

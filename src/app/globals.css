@@ -215,6 +215,9 @@ kbd {
 }
 .screen {
   display: grid;
+  /* Una sola columna que NO crece con su contenido: con el `auto` implícito, cualquier hijo con `nowrap` o un carril desplazable (el de «Próximos pagos» y
+     los atajos del Resumen) ensanchaba la columna y la página desbordaba a 390 px (el encabezado llegaba a 482 px). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-16);
   align-content: start;
   max-width: 1320px;

@@ -43,8 +43,8 @@ if [[ -n "$BASE_URL" ]]; then
   export UIUX_BASE_URL=$BASE_URL
   : "${UIUX_EMAIL:?Define UIUX_EMAIL}" "${UIUX_PASSWORD:?Define UIUX_PASSWORD}" "${UIUX_TOTP_SECRET:?Define UIUX_TOTP_SECRET}"
   [[ "$BASE_URL" =~ ^https?:// ]] || die "--base-url debe empezar por http:// o https://"
-  # Solo lectura: se fuerzan @readonly y se excluyen los datos sembrados (que solo existen en local).
-  export UIUX_TAGS="($TAG) and @readonly and not @demo-data"
+  # Solo lectura: se fuerzan @readonly y se excluyen los datos sembrados y los escenarios de cuenta vacía (@demo-data, @local-only: solo existen en local).
+  export UIUX_TAGS="($TAG) and @readonly and not @demo-data and not @local-only"
   say "Modo REMOTO de SOLO LECTURA contra $BASE_URL (no escribe: el navegador aborta cualquier POST/PATCH/DELETE)"
 else
   export UIUX_TAGS=$TAG

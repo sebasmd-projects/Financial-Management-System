@@ -9,7 +9,7 @@ import { CategoryCombobox } from "../category-combobox";
 import { accountGroup, disambiguate } from "../helpers";
 import { useAll, useSubmit } from "../hooks";
 import { AmountField, Banner, FormActions, Segmented, SelectField, TextArea, TextField } from "../kit";
-import { buildModify, canBeTransfer, draftFromEvent, editableFields, eventMovementType, needsDestination, syncApi, type ModifyDraft, type ModifyProblem, type SyncEvent } from "../../../../core/sync";
+import { buildModify, draftFromEvent, editableFields, isInflow, needsDestination, syncApi, typeChoices, type ModifyDraft, type ModifyProblem, type SyncEvent } from "../../../../core/sync";
 
 const sync = syncApi(api);
 
@@ -27,8 +27,11 @@ export function ModifyForm({ event, onDone, onCancel }: { event: SyncEvent; onDo
   const [draft, setDraft] = useState<ModifyDraft>(() => draftFromEvent(event));
   const [problems, setProblems] = useState<ModifyProblem[]>([]);
   const options = useMemo(() => disambiguate(accounts.items.filter((a) => a.status !== "closed" && (accountGroup(a) === "bancos" || accountGroup(a) === "efectivo" || a.id === event.account_id))), [accounts.items, event.account_id]);
-  const toOptions = useMemo(() => disambiguate(accounts.items.filter((a) => a.status === "active" && a.id !== (draft.accountId || event.account_id) && (accountGroup(a) === "bancos" || accountGroup(a) === "efectivo" || a.id === draft.toAccountId))), [accounts.items, draft.accountId, draft.toAccountId, event.account_id]);
-  const allowTransfer = canBeTransfer(event);
+  // La otra cuenta de una transferencia: el destino si la propuesta sale, el ORIGEN si entra (2026-12-17). El servidor valida las dos.
+  const inflow = isInflow(event);
+  const otherId = inflow ? draft.fromAccountId : draft.toAccountId;
+  const toOptions = useMemo(() => disambiguate(accounts.items.filter((a) => a.status === "active" && a.id !== (draft.accountId || event.account_id) && (accountGroup(a) === "bancos" || accountGroup(a) === "efectivo" || a.id === otherId))), [accounts.items, draft.accountId, otherId, event.account_id]);
+  const choices = typeChoices(event);
   const set = <K extends keyof ModifyDraft>(key: K, value: ModifyDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const problem = (key: ModifyProblem) => (problems.includes(key) ? t.problems[key] : null);
 
@@ -49,21 +52,15 @@ export function ModifyForm({ event, onDone, onCancel }: { event: SyncEvent; onDo
       <p>{t.modifyIntro}</p>
       {!fields.type && <p className="hint">{t.modifyLimited}</p>}
       {needsDestination(event) && <p className="hint">{t.destinationRequired}</p>}
-      {fields.type && (allowTransfer || (event.kind !== "transfer_in" && event.kind !== "transfer_out")) && (
-        <Segmented
-          legend={t.type}
-          variant="chips"
-          value={draft.type}
-          onChange={(v) => set("type", v as ModifyDraft["type"])}
-          options={[
-            { value: "expense", label: t.types.expense },
-            ...(event.kind !== "transfer_in" && event.kind !== "transfer_out" && eventMovementType(event) !== "transfer" ? [{ value: "income", label: t.types.income }] : []),
-            ...(allowTransfer ? [{ value: "transfer", label: t.types.transfer }] : []),
-          ]}
-        />
-      )}
+      {choices.length > 0 && <Segmented legend={t.type} variant="chips" value={draft.type} onChange={(v) => set("type", v as ModifyDraft["type"])} options={choices.map((value) => ({ value, label: t.types[value] }))} />}
       {draft.type === "transfer" && (
-        <SelectField label={t.toAccount} value={draft.toAccountId} onChange={(v) => set("toAccountId", v)} options={[{ value: "", label: t.chooseAccount }, ...toOptions.map((a) => ({ value: a.id, label: a.name }))]} error={problem("destination")} />
+        <SelectField
+          label={inflow ? t.fromAccount : t.toAccount}
+          value={otherId}
+          onChange={(v) => set(inflow ? "fromAccountId" : "toAccountId", v)}
+          options={[{ value: "", label: t.chooseAccount }, ...toOptions.map((a) => ({ value: a.id, label: a.name }))]}
+          error={problem(inflow ? "source" : "destination")}
+        />
       )}
       <AmountField label={t.amount} value={draft.amount} onChange={(v) => set("amount", v)} required error={problem("amount")} apiCode={submit.errorCode} />
       <TextField label={t.date} type="date" value={draft.date} onChange={(v) => set("date", v)} required error={problem("date")} />

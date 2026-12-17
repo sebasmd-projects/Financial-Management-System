@@ -2,14 +2,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Account, ImportPreview, ImportPreviewRow } from "@/api/models";
 import { mountScreen, typeInto, type Mounted } from "@/test/render";
-import { buildUpload, canTransfer, needsDestination, storedAs, tally, transfersBody, uploadFingerprint } from "./logic";
+import { buildUpload, canTransfer, isInbound, needsDestination, storedAs, tally, transfersBody, uploadFingerprint } from "./logic";
 import { ReviewStep } from "./review-step";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined }), usePathname: () => "/es/finanzas/cuentas/importar", useSearchParams: () => new URLSearchParams() }));
 
 const row = (number: number, extra: Partial<ImportPreviewRow>): ImportPreviewRow => ({
   number, date: "2026-11-12", amount: "-200000.00", description: "RETIRO CAJERO BANCOLOMBIA", reference: "", match: "new", candidate_id: null, action: "import",
-  counterparty: null, identifier: null, identifier_hint: null, recurrence: null, category_id: null, transfer_reason: "", transfer_to_id: null, kind: null, installments: null, period_start: null, period_end: null,
+  counterparty: null, identifier: null, identifier_hint: null, recurrence: null, category_id: null, transfer_reason: "", transfer_to_id: null, transfer_from_id: null, kind: null, installments: null, period_start: null, period_end: null,
   refund_of_id: null, refund_of_row: null, counter_account: null, issue: "", validity: "valid", reasons: [], ...extra,
 });
 const preview = (rows: ImportPreviewRow[]): ImportPreview => ({
@@ -28,10 +28,14 @@ afterEach(() => {
 const COUNTERPARTIES = { "GET /api/fms/v1/counterparties?page_size=100": { status: 200, json: { count: 0, page: 1, page_size: 100, results: [] } } };
 
 describe("lógica de transferencias del extracto", () => {
-  it("solo lo que sale y es nuevo se puede importar como transferencia; el cuerpo lleva cadenas, nunca montos", () => {
+  it("lo nuevo, salga o entre, se puede importar como transferencia; el cuerpo lleva cadenas, nunca montos", () => {
     expect(canTransfer(row(1, {}))).toBe(true);
-    expect(canTransfer(row(1, { amount: "5000.00" }))).toBe(false);
+    expect(canTransfer(row(1, { amount: "5000.00" }))).toBe(true);
+    expect(isInbound(row(1, { amount: "5000.00" }))).toBe(true);
+    expect(isInbound(row(1, {}))).toBe(false);
     expect(canTransfer(row(1, { match: "matches_pending" }))).toBe(false);
+    expect(canTransfer(row(1, { match: "matches_other_leg" }))).toBe(false); // sin elección, se funde sola
+    expect(canTransfer(row(1, { match: "matches_other_leg" }), true)).toBe(true); // con lo elegido, se puede cambiar
     expect(needsDestination(row(1, { issue: "transfer_destination_required" }))).toBe(true);
     expect(transfersBody(new Map())).toBeNull();
     expect(transfersBody(new Map([[2, "cash"], [3, ""]]))).toEqual({ "2": "cash", "3": "" });
@@ -45,6 +49,8 @@ describe("lógica de transferencias del extracto", () => {
     const withdrawal = row(2, { transfer_reason: "cash_withdrawal", transfer_to_id: "cash" });
     expect(storedAs(withdrawal, new Map())).toBe("transfer");
     expect(storedAs(row(3, {}), new Map())).toBe("expense");
+    expect(storedAs(row(3, { amount: "5000.00", transfer_reason: "user", transfer_from_id: "nq" }), new Map())).toBe("transfer"); // entra: viene de otra cuenta
+    expect(storedAs(row(3, { amount: "5000.00" }), new Map())).toBe("income");
     const merged = row(4, { match: "matches_other_leg", action: "merge", amount: "75000.00" });
     expect(storedAs(merged, new Map())).toBe("merge");
     expect(tally([withdrawal, merged], new Map())).toEqual({ import: 1, confirm: 0, link: 0, merge: 1, skip: 0 });
@@ -74,12 +80,26 @@ describe("vista previa: «Importar como»", () => {
     expect(document.querySelector<HTMLInputElement>("input[type=checkbox]")!.disabled).toBe(true);
   });
 
-  it("lo que entra, una tarjeta o lo que cruzó con algo no ofrece «Importar como»; la otra pierna se explica", async () => {
-    const rows = [row(2, { amount: "5000.00", description: "ABONO" }), row(3, { match: "matches_other_leg", action: "merge", amount: "75000.00", description: "RECIBIDO" })];
+  it("lo que entra ofrece «Importar como» con el ORIGEN: «Transferencia desde…»; el servidor devuelve el origen en transfer_from_id", async () => {
+    const onTransfer = vi.fn();
+    const rows = [row(2, { amount: "75000.00", description: "RECIBIDO DE JUAN", transfer_reason: "user", transfer_from_id: "nq" })];
+    view = await mountScreen(<ReviewStep preview={preview(rows)} choices={new Map()} onToggle={() => undefined} accounts={ACCOUNTS} source="src" onTransfer={onTransfer} />, COUNTERPARTIES);
+    const select = document.querySelector<HTMLSelectElement>("[data-testid=transfer-2]")!;
+    expect(select.value).toBe("nq");
+    expect([...select.options].map((o) => o.text)).toEqual(["Movimiento normal", "Transferencia desde Efectivo", "Transferencia desde Nequi"]);
+    expect(view.visible()).toContain("Se guardará como una transferencia confirmada (no es un gasto)");
+    typeInto(select, "cash");
+    expect(onTransfer).toHaveBeenCalledWith(expect.objectContaining({ number: 2 }), "cash");
+  });
+
+  it("una tarjeta o lo que cruzó con algo no ofrece «Importar como»; la otra pierna se explica y, con lo elegido, el selector se queda", async () => {
+    const rows = [row(3, { match: "matches_other_leg", action: "merge", amount: "75000.00", description: "RECIBIDO" })];
     view = await mountScreen(<ReviewStep preview={preview(rows)} choices={new Map()} onToggle={() => undefined} accounts={ACCOUNTS} source="src" onTransfer={() => undefined} />, COUNTERPARTIES);
-    expect(document.querySelector("[data-testid=transfer-2]")).toBeNull();
     expect(document.querySelector("[data-testid=transfer-3]")).toBeNull();
     expect(view.visible()).toContain("la otra pierna de una transferencia");
     expect(view.visible()).toContain("se funden en UNA transferencia");
+    view.unmount();
+    view = await mountScreen(<ReviewStep preview={preview(rows)} choices={new Map()} transfers={new Map([[3, "nq"]])} onToggle={() => undefined} accounts={ACCOUNTS} source="src" onTransfer={() => undefined} />, COUNTERPARTIES);
+    expect(document.querySelector<HTMLSelectElement>("[data-testid=transfer-3]")!.value).toBe("nq"); // lo elegido sigue visible aunque se funda
   });
 });

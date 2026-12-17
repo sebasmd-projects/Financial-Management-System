@@ -10176,6 +10176,11 @@ export interface components {
              */
             transfer_to_id: string | null;
             /**
+             * Format: uuid
+             * @description La cuenta **origen** de la transferencia cuando la fila **entra** (lo que elegiste en `transfers`: otra cuenta propia activa de activo, distinta de la del extracto). `null` en una fila que sale (ahí va `transfer_to_id`) o que no es transferencia.
+             */
+            transfer_from_id: string | null;
+            /**
              * @description Solo tarjetas: qué es la fila (compra, pago, avance, interés, cuota de manejo, seguro, reembolso o ajuste).
              *
              *     * `purchase` - purchase
@@ -10271,7 +10276,7 @@ export interface components {
              * @default auto
              */
             sign: components["schemas"]["SignEnum"];
-            /** @description Solo cuentas: JSON `{"fila": "<id de la cuenta destino>"}` para importar una fila **nueva** que sale de la cuenta como transferencia a esa cuenta (cualquier cuenta propia activa: efectivo, Nequi...), o `{"fila": ""}` para dejarla como movimiento. El servidor valida el destino (≠ origen, mismo ámbito, activo). */
+            /** @description Solo cuentas: JSON `{"fila": "<id de la otra cuenta>"}` para importar una fila **nueva** como transferencia con esa cuenta (cualquier cuenta propia activa: efectivo, Nequi...), o `{"fila": ""}` para dejarla como movimiento. Una fila que **sale** es la transferencia a esa cuenta (el destino); una que **entra**, desde ella (el origen: de activo, no tarjeta). Si esa cuenta ya tiene la otra pierna (un gasto o ingreso automático del mismo monto, ±3 días, único en ella) la fila se funde con ella en vez de crear una segunda transferencia. El servidor valida la cuenta (≠ la del extracto, mismo ámbito, activa). */
             transfers?: string;
             /** @description Solo tarjetas: JSON `{"fila": {"kind", "installments", "counter_account"}}` con lo que cambiaste de cada fila. */
             edits?: string;
@@ -14442,7 +14447,7 @@ export interface components {
         SyncEventAuthEnum: "dkim" | "arc" | "none";
         SyncEventModify: {
             /**
-             * @description `transfer` solo para lo que sale de la cuenta (no para un ingreso) y pide `to_account_id`.
+             * @description `transfer` pide `to_account_id` si la propuesta sale de la cuenta, o `from_account_id` si entra (un ingreso: la plata viene de otra cuenta propia). Si el origen elegido ya tiene la otra pierna (un gasto automático del mismo monto, ±3 días) se funden en **una** transferencia.
              *
              *     * `income` - income
              *     * `expense` - expense
@@ -14460,6 +14465,11 @@ export interface components {
              * @description El destino de la transferencia: otra cuenta propia del mismo ámbito (cuenta o tarjeta), activa y distinta del origen. Se valida en el servidor (`transfer_needs_two_accounts`, `destination_not_active`, `invalid_target_account`; de otro ámbito: 404).
              */
             to_account_id?: string;
+            /**
+             * Format: uuid
+             * @description El origen de una transferencia que **entra** (la propuesta es un ingreso): otra cuenta propia del mismo ámbito, activa, de activo (no tarjeta) y distinta de la cuenta del ingreso. Obligatoria con `type=transfer` sobre un ingreso (`source_required`); en una salida es `from_account_requires_inflow_transfer`. Errores: `transfer_needs_two_accounts`, `source_not_active`, `invalid_source_account` (de otro ámbito: 404).
+             */
+            from_account_id?: string;
             /** Format: uuid */
             category_id?: string | null;
             counterparty?: string | null;

@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import type { components } from "@core/api/schema.gen";
 import { formatDate, formatTime } from "@core/dates";
 import { absAmount, negateAmount } from "@core/money";
-import { buildModify, canBeTransfer, canUndo, mailHostsFrom, draftFromEvent, editableFields, eventMovementType, isProposed, needsDestination, syncPaths, type ModifyDraft, type ModifyProblem, type MailHosts, type SyncCatalog, type SyncConnectionPage, type SyncEvent, type SyncEventPage } from "@core/sync";
+import { buildModify, canUndo, mailHostsFrom, draftFromEvent, editableFields, eventMovementType, isInflow, isProposed, needsDestination, syncPaths, typeChoices, type ModifyDraft, type ModifyProblem, type MailHosts, type SyncCatalog, type SyncConnectionPage, type SyncEvent, type SyncEventPage } from "@core/sync";
 import { createIntents } from "@/api/ids";
 import { bumpData } from "@/features/common/invalidate";
 import { onMemoryWipe } from "@/features/common/memory";
@@ -200,7 +200,9 @@ function ModifyForm({ event, onDone }: { event: SyncEvent; onDone: (saved: SyncE
   const options = useMemo(() => movementAccounts(accounts.data?.results ?? []).filter((a) => a.kind !== "credit_card" || a.id === event.account_id), [accounts.data, event.account_id]);
   const kinds = (categories.data?.results ?? []).filter((cat) => cat.kind === draft.type && !cat.archived);
   const transfer = event.kind === "transfer_in" || event.kind === "transfer_out";
-  const allowTransfer = canBeTransfer(event);
+  // La otra cuenta de una transferencia: el destino si la propuesta sale, el ORIGEN si entra (2026-12-17). El servidor valida las dos.
+  const inflow = isInflow(event);
+  const choices = typeChoices(event);
   const toOptions = useMemo(() => movementAccounts(accounts.data?.results ?? []).filter((a) => a.kind !== "credit_card" && a.id !== (draft.accountId || event.account_id)), [accounts.data, draft.accountId, event.account_id]);
   const set = <K extends keyof ModifyDraft>(key: K, value: ModifyDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const problem = (key: ModifyProblem) => (problems.includes(key) ? t.problems[key] : null);
@@ -227,24 +229,25 @@ function ModifyForm({ event, onDone }: { event: SyncEvent; onDone: (saved: SyncE
       <AppText>{t.modifyIntro}</AppText>
       {!fields.type ? <AppText kind="caption" tone="secondary">{t.modifyLimited}</AppText> : null}
       {needsDestination(event) ? <AppText kind="caption" tone="secondary">{t.destinationRequired}</AppText> : null}
-      {fields.type && (!transfer || allowTransfer) ? (
+      {choices.length > 0 ? (
         <View style={styles.chips}>
-          <Chip label={es.sync.kinds.expense} selected={draft.type === "expense"} onPress={() => set("type", "expense")} />
-          {!transfer && eventMovementType(event) !== "transfer" ? <Chip label={es.sync.kinds.income} selected={draft.type === "income"} onPress={() => set("type", "income")} /> : null}
-          {allowTransfer ? <Chip label={t.types.transfer} selected={draft.type === "transfer"} onPress={() => set("type", "transfer")} /> : null}
+          {choices.map((value) => (
+            <Chip key={value} label={value === "transfer" ? t.types.transfer : es.sync.kinds[value]} selected={draft.type === value} onPress={() => set("type", value)} />
+          ))}
         </View>
       ) : null}
       {draft.type === "transfer" ? (
         <View style={styles.group}>
           <AppText kind="label" tone="secondary">
-            {t.toAccount}
+            {inflow ? t.fromAccount : t.toAccount}
           </AppText>
           <View style={styles.chips}>
-            {toOptions.map((a) => (
-              <Chip key={a.id} label={a.name} selected={draft.toAccountId === a.id} onPress={() => set("toAccountId", a.id)} />
-            ))}
+            {toOptions.map((a) => {
+              const id = inflow ? draft.fromAccountId : draft.toAccountId;
+              return <Chip key={a.id} label={a.name} selected={id === a.id} onPress={() => set(inflow ? "fromAccountId" : "toAccountId", a.id)} />;
+            })}
           </View>
-          {problem("destination") ? <Notice>{problem("destination")}</Notice> : null}
+          {problem(inflow ? "source" : "destination") ? <Notice>{problem(inflow ? "source" : "destination")}</Notice> : null}
         </View>
       ) : null}
       <Field label={t.amount} value={draft.amount} onChangeText={(v) => set("amount", v)} keyboardType="decimal-pad" placeholder={t.amountHint} error={problem("amount")} />

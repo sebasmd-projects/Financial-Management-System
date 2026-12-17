@@ -394,6 +394,7 @@ export const finDEs = {
         none: "Movimiento normal",
         choose: "Elige la cuenta destino…",
         to: "Transferencia a {name}",
+        from: "Transferencia desde {name}",
         required: "Un retiro de efectivo no es un gasto: elige a qué cuenta pasó la plata.",
       },
       ofxBalance: "Saldo del extracto: {balance}",

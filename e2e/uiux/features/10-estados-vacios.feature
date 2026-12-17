@@ -1,5 +1,5 @@
 # language: es
-@regression @empty @as-vacio @readonly
+@regression @empty @as-vacio @readonly @local-only
 Característica: Estados vacíos de cada pantalla (cuenta nueva con 2FA y sin datos)
   Para que una persona que acaba de entrar no vea errores ni pantallas rotas
   como usuario nuevo con la verificación en dos pasos activada

@@ -47,7 +47,7 @@ corre las etiquetas → escribe el informe → para los servidores.
 | `@empty`, `@empty-forms` | Cuenta vacía: cada pantalla, y cada formulario con todo vacío / solo espacios / obligatorio vacío con opcionales llenos |
 | `@create`, `@edit-delete`, `@derived`, `@activation`, `@keyboard`, `@ux`, `@dark` | Áreas |
 | `@as-vacio`, `@as-crea`, `@as-demo`, `@as-nuevo` | Con qué cuenta de prueba corre el escenario |
-| `@demo-data` | Necesita los datos sembrados (solo local) |
+| `@demo-data`, `@local-only` | Necesitan los datos sembrados o una cuenta vacía (solo local; se excluyen en modo remoto) |
 | `@known-bug` | Reservada para un fallo ya documentado que se deja en rojo (hoy no hay) |
 
 ## Cuentas y datos sembrados (sintéticos, deterministas, idempotentes)

@@ -7,7 +7,7 @@ Característica: Lo creado se refleja en saldos, resumen, informes y exportació
 
   Escenario: El saldo de la cuenta corriente se deriva de sus movimientos
     Dado que abro la pantalla "Cuentas"
-    Entonces el importe de la fila "Cuenta Corriente 1" está entre 4400000 y 4420000 pesos
+    Entonces el importe de la fila "Cuenta Corriente 1" está entre 4255000 y 4266000 pesos
 
   Escenario: El resumen ya no está vacío
     Dado que abro la pantalla "Resumen"

@@ -5,10 +5,10 @@ Característica: Importar un extracto y exportar mis datos
   como persona con cuentas creadas
   quiero que importar sin archivo se explique y que exportar funcione
 
-  Escenario: Analizar sin elegir un archivo no rompe nada
+  Escenario: Sin elegir un archivo, «Analizar archivo» queda deshabilitado
     Dado que abro la pantalla "Importar"
-    Cuando pulso el botón "Analizar archivo"
-    Entonces no aparece el aviso genérico de error
+    Entonces el botón "Analizar archivo" está deshabilitado
+    Y no aparece el aviso genérico de error
     Y no hay errores del servidor ni de la página
     Y axe no encuentra violaciones graves ni críticas
 

@@ -6,9 +6,10 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
   quiero crear tres movimientos (ingreso, egreso, transferencia), tres recurrencias, tres metas y tres contrapartes
 
   Esquema del escenario: Movimiento de tipo «<tipo>»: <descripcion>
-    Dado que abro la pantalla "Movimientos"
-    Cuando abro la pantalla "Nuevo movimiento"
-    Y completo los campos "<datos>"
+    Dado que abro la pantalla "Nuevo movimiento"
+    Cuando completo los campos "<datos>"
+    Y pulso "Más detalles" en el formulario
+    Y completo los campos "Descripción=<descripcion>"
     Y guardo con "Guardar"
     Entonces la API confirma la creación
     Cuando abro la pantalla "Movimientos"
@@ -16,23 +17,43 @@ Característica: Altas por la interfaz: movimientos, recurrencias, metas, contra
     Y no hay errores del servidor ni de la página
 
     Ejemplos:
-      | tipo          | descripcion          | datos                                                                                  |
-      | ingreso       | Pago de nómina       | Ingreso=sí; Monto=3200000; Cuenta Corriente 1=sí; ¿En qué?=Pago de nómina             |
-      | egreso        | Mercado semanal      | Egreso=sí; Monto=185000; Cuenta Corriente 1=sí; ¿En qué?=Mercado semanal               |
-      | transferencia | Recarga de billetera | Transferencia=sí; Monto=100000; Cuenta Corriente 1=sí; ¿En qué?=Recarga de billetera   |
+      | tipo    | descripcion     | datos                                                          |
+      | ingreso | Pago de nómina  | Ingreso=sí; Monto=3200000; Cuenta Corriente 1=sí               |
+      | egreso  | Mercado semanal | Egreso=sí; Monto=185000; Cuenta Corriente 1=sí                 |
+
+  Escenario: Movimiento de tipo «transferencia»: Recarga de billetera
+    Dado que abro la pantalla "Nuevo movimiento"
+    Cuando completo los campos "Transferencia=sí; Monto=100000; Desde:Cuenta Corriente 1=sí; Hacia:Billetera Digital=sí; Descripción=Recarga de billetera"
+    Y guardo con "Guardar"
+    Entonces la API confirma la creación
+    Cuando abro la pantalla "Transferencias"
+    Entonces veo "Recarga de billetera" en la lista
+    Y no hay errores del servidor ni de la página
+
+  Escenario: Un retiro de efectivo es una transferencia al efectivo, no un gasto
+    Dado que abro la pantalla "Nuevo movimiento"
+    Cuando completo los campos "Transferencia=sí; Monto=150000; Desde:Cuenta Corriente 1=sí; Hacia:Caja Efectivo=sí; Descripción=Retiro de cajero"
+    Y guardo con "Guardar"
+    Entonces la API confirma la creación
+    Cuando abro la pantalla "Transferencias"
+    Entonces veo "Retiro de cajero" en la lista
+    Cuando abro la pantalla "Egresos"
+    Entonces ya no veo "Retiro de cajero" en la lista
+    Cuando abro la pantalla "Cuentas"
+    Entonces el importe de la fila "Caja Efectivo" está entre 349000 y 351000 pesos
 
   Esquema del escenario: Recurrencia «<nombre>» (<tipo>)
     Dado que abro la pantalla "Nueva recurrencia"
-    Cuando completo los campos "Tipo=<tipo>; Nombre=<nombre>; Monto esperado=<monto>; <cuenta>=Cuenta Corriente 1; Frecuencia=<frecuencia>; Empieza=<inicio>; Día del mes=<dia>"
+    Cuando completo los campos "Tipo=<tipo>; Nombre=<nombre>; Monto esperado=<monto>; <cuenta>=Cuenta Corriente 1; Frecuencia=<frecuencia>; Empieza=<inicio>"
     Y guardo con "Crear recurrencia"
     Entonces la API confirma la creación
     Y no hay errores del servidor ni de la página
 
     Ejemplos:
-      | nombre           | tipo         | cuenta         | monto   | frecuencia | inicio     | dia |
-      | Arriendo Prueba  | Gasto fijo   | Se paga desde  | 900000  | Mensual    | 2026-12-05 | 5   |
-      | Netflix Prueba   | Suscripción  | Se paga desde  | 24900   | Mensual    | 2026-12-10 | 10  |
-      | Salario Prueba   | Ingreso      | Entra a        | 3200000 | Quincenal  | 2026-12-15 | 15  |
+      | nombre           | tipo         | cuenta         | monto   | frecuencia | inicio     |
+      | Arriendo Prueba  | Gasto fijo   | Se paga desde  | 900000  | Mensual    | 2026-12-05 |
+      | Netflix Prueba   | Suscripción  | Se paga desde  | 24900   | Mensual    | 2026-12-10 |
+      | Salario Prueba   | Ingreso      | Entra a        | 3200000 | Quincenal  | 2026-12-15 |
 
   Esquema del escenario: Meta «<nombre>»
     Dado que abro la pantalla "Objetivos"

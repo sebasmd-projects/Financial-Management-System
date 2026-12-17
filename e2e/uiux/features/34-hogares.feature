@@ -22,7 +22,7 @@ Característica: Hogares: crear tres, invitar con datos vacíos y con datos vál
 
   Esquema del escenario: Invitación inválida: <caso>
     Dado que abro la pantalla "Hogar"
-    Cuando pulso "Abrir Hogar Casa" en la fila "Hogar Casa"
+    Cuando sigo el enlace "Abrir Hogar Casa"
     Y completo los campos "Correo=<correo>"
     Y intento guardar con "Enviar invitación"
     Entonces el envío queda bloqueado o veo errores en los campos

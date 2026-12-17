@@ -22,3 +22,9 @@ cd e2e && npm ci && npx playwright install chromium && npm test
 | FMS-1 | axe-core en cada pantalla (AA), teclado (Tab, `N`, `Ctrl+K`, `G` luego `R/M/P`) y foco tras navegar |
 | FMS-1 | Comprobar las cabeceras (`Cache-Control: no-store`, CSP con nonce) contra el borde real (nginx) |
 | Despliegue | Humo de producción en `https://<dominio>/_fms/healthz` (solo lectura; nada de datos reales) |
+
+## Suite UI/UX en Gherkin (humo y regresión contra Django real)
+
+`e2e/uiux/` es otra suite, con su propio `package.json`: escenarios `.feature` en español (`playwright-bdd`), Django y `fms-web` reales,
+datos sembrados, capturas de cada paso y un informe. Un solo comando: `cd e2e/uiux && ./run-uiux.sh --tag @smoke`. Ver
+[`uiux/README.md`](uiux/README.md).

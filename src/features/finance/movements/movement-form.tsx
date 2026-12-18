@@ -116,7 +116,7 @@ export function MovementForm() {
   const account = usable.find((a) => a.id === accountId) ?? null;
   const toAccount = usable.find((a) => a.id === state.toAccountId) ?? null;
 
-  const fx = useForeign(foreign, state.date);
+  const fx = useForeign(foreign, state.date, accountId);
   // Con «otra moneda» los pesos salen de la vista previa de la conversión; el servidor fija el valor al guardar.
   const foreignOn = foreign.enabled && state.type !== "transfer";
   const amount = foreignOn ? fx.result.pesos : parsePositiveAmount(state.amount);

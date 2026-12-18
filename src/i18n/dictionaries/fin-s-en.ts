@@ -438,7 +438,7 @@ export const finSEn: typeof finSEs = {
     },
     doc: {
       title: "ID number for PDF statements",
-      intro: "If your bank protects the statement PDF with your ID number, you can save it encrypted so it opens on its own.",
+      help: "If your bank protects the statement PDF with your ID number, you can save it encrypted so it opens on its own.",
       toggle: "Save my ID number to open PDF statements",
       toggleHint: "Viewing or changing it asks for your password or a code. It never goes to a log or a web address.",
       loadError: "We could not load this setting.",

@@ -12,7 +12,7 @@ export const finUEn: typeof finUEs = {
   export: {
     title: "Export my Finances data",
     householdTitle: "Export the household data",
-    unencrypted: "The ZIP is NOT encrypted: keep it somewhere safe and delete it when you no longer need it. It does not include attached receipts, the banks' original emails, or connection keys and addresses.",
+    unencrypted: "The ZIP is NOT encrypted: keep it somewhere safe.",
     loading: "Looking for your latest export…",
     start: "Export my data",
     again: "Ask for another export",

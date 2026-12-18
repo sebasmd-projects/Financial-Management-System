@@ -438,7 +438,7 @@ export const finSEs = {
     },
     doc: {
       title: "Cédula para los extractos en PDF",
-      intro: "Si tu banco protege el extracto en PDF con tu cédula, puedes guardarla cifrada para que se abra solo.",
+      help: "Si tu banco protege el extracto en PDF con tu cédula, puedes guardarla cifrada para que se abra solo.",
       toggle: "Guardar mi cédula para abrir extractos PDF",
       toggleHint: "Verla o cambiarla te pide tu contraseña o un código. Nunca va a un registro ni a una dirección web.",
       loadError: "No pudimos cargar esta configuración.",

@@ -97,12 +97,11 @@ function DocumentSetting() {
 
   return (
     <Section title={t.title}>
-      <p className="muted">{t.intro}</p>
       {settings.loading && !data && <Loading />}
       {settings.failure && <ErrorState message={t.loadError} onRetry={settings.reload} />}
       {data && (
         <>
-          <Checkbox label={t.toggle} hint={t.toggleHint} checked={saved || editing} disabled={save.pending || remove.pending} onChange={toggle} />
+          <Checkbox label={t.toggle} help={t.help} hint={t.toggleHint} checked={saved || editing} disabled={save.pending || remove.pending} onChange={toggle} />
           <p role="status" aria-live="polite">
             {note ?? ""}
           </p>

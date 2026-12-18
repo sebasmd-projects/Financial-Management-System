@@ -12,7 +12,7 @@ export const finUEs = {
   export: {
     title: "Exportar mis datos de Finanzas",
     householdTitle: "Exportar los datos del hogar",
-    unencrypted: "El ZIP NO va cifrado: guárdalo en un lugar seguro y bórralo cuando ya no lo necesites. No incluye los comprobantes adjuntos, los correos originales de los bancos ni claves o direcciones de conexión.",
+    unencrypted: "El ZIP NO va cifrado: guárdalo en un lugar seguro.",
     loading: "Buscando tu última exportación…",
     start: "Exportar mis datos",
     again: "Pedir otra exportación",

@@ -21,7 +21,7 @@ describe("diccionarios", () => {
   });
   it("ninguna cadena vacía, y el inglés no copia el español en lo que se ve", () => {
     for (const text of [...strings(es), ...strings(en)]) expect(text.trim().length).toBeGreaterThan(0);
-    for (const key of ["activation.title", "landing.heroTitle", "landing.metaTitle", "nav.sections.pagos", "gate.checking", "placeholder.emptyTitle"]) {
+    for (const key of ["activation.title", "landing.heroTitle", "landing.metaTitle", "nav.sections.pagos", "gate.checking", "screens.resumen"]) {
       const get = (dict: unknown) => key.split(".").reduce((acc: unknown, k) => (acc as Record<string, unknown>)[k], dict);
       expect(get(en), key).not.toBe(get(es));
     }

@@ -25,7 +25,6 @@ export const CONFIG_SCREENS = [
   { slug: "categorias", en: "categories" },
   { slug: "etiquetas", en: "tags" },
   { slug: "contrapartes", en: "counterparties" },
-  { slug: "instituciones", en: "institutions" },
   { slug: "monedas", en: "currencies" },
   { slug: "reglas", en: "rules" },
   { slug: "parametros", en: "parameters" },
@@ -102,7 +101,6 @@ const STATIC_ROUTES = [
   { id: "informe", section: "informes", es: "/informes/[informe]", en: "/reports/[informe]" },
   { id: "notificaciones", section: null, es: "/notificaciones", en: "/notifications" },
   { id: "perfil", section: null, es: "/perfil", en: "/profile" },
-  { id: "bienvenida", section: null, es: "/bienvenida/[1|2|3|4|5]", en: "/welcome/[1|2|3|4|5]" },
 ] as const satisfies readonly Def[];
 
 type SimulatorId = `simulador-${(typeof SIMULATORS)[number]["slug"]}`;

@@ -14,7 +14,7 @@ export const NOMBRES: Record<string, string> = {
   Independencia: "informes-independencia", Patrimonio: "informes-patrimonio", Notificaciones: "notificaciones", Perfil: "perfil",
   "Simulador de amortización": "simulador-amortizacion", "Simulador de tasas": "simulador-tasas", "Simulador de abono extra": "simulador-abono-extra",
   "Comparador de créditos": "simulador-comparar", "Simulador de compra con tarjeta": "simulador-compra-tarjeta", "Simulador de pagos": "simulador-pagos",
-  Categorías: "config-categorias", Etiquetas: "config-etiquetas", Contrapartes: "config-contrapartes", Instituciones: "config-instituciones",
+  Categorías: "config-categorias", Etiquetas: "config-etiquetas", Contrapartes: "config-contrapartes",
   Monedas: "config-monedas", Reglas: "config-reglas", Parámetros: "config-parametros", Auditoría: "config-auditoria", Papelera: "config-papelera",
   Conexiones: "config-conexiones", Autoconfirmación: "config-autoconfirmacion",
 };

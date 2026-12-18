@@ -49,7 +49,6 @@ export const SCREENS: Record<string, { es: string; en: string }> = {
   "config-categorias": { es: "/configuracion/categorias", en: "/settings/categories" },
   "config-etiquetas": { es: "/configuracion/etiquetas", en: "/settings/tags" },
   "config-contrapartes": { es: "/configuracion/contrapartes", en: "/settings/counterparties" },
-  "config-instituciones": { es: "/configuracion/instituciones", en: "/settings/institutions" },
   "config-monedas": { es: "/configuracion/monedas", en: "/settings/currencies" },
   "config-reglas": { es: "/configuracion/reglas", en: "/settings/rules" },
   "config-parametros": { es: "/configuracion/parametros", en: "/settings/parameters" },

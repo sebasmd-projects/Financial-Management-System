@@ -25,8 +25,12 @@ When("escribo la frase de confirmación {string}", async ({ page }, phrase: stri
   await page.getByRole("textbox", { name: /Escribe/ }).fill(phrase);
 });
 
-When("confirmo mi identidad con la contraseña de prueba", async ({ page }) => {
-  await page.getByLabel(/Contraseña/).fill(TEST_PASSWORD);
-  await page.getByRole("button", { name: "Confirmar" }).click();
+/** La reautenticación se pide solo si la sesión no confirmó la contraseña o el código hace poco (`FMS_REAUTH_MINUTES`): si sale, se confirma; si no, el borrado ya siguió. */
+When("confirmo mi identidad con la contraseña de prueba si me lo piden", async ({ page }) => {
+  const field = page.getByLabel(/Contraseña/);
+  if (await field.isVisible({ timeout: 5000 }).catch(() => false)) {
+    await field.fill(TEST_PASSWORD);
+    await page.getByRole("button", { name: "Confirmar" }).click();
+  }
   await page.waitForLoadState("networkidle");
 });

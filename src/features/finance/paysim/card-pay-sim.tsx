@@ -34,7 +34,7 @@ export function CardPaymentSimulator({ id }: { id: string }) {
       <ScreenHeader title={dict.screens["tarjeta-simulador-pagos"]} eyebrow={card.data?.name ?? t.eyebrow} back={back} />
       <p className="muted">{dict.fin.sim.neverWrites}</p>
       <p className="muted">{t.intro}</p>
-      {card.failure && <ErrorState message={dict.fin.errors.generic} onRetry={card.reload} />}
+      {card.failure && <ErrorState failure={card.failure} onRetry={card.reload} />}
       <form className="fin-form" onSubmit={(event) => event.preventDefault()} noValidate>
         <AmountField label={t.form.payAmount} hint={t.form.payAmountHint} value={input.payAmount} onChange={set("payAmount")} error={problem("pay_amount")} />
         <SelectField

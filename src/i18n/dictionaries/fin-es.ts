@@ -31,6 +31,8 @@ export const finEs = {
     ...errorsPEs,
     ...errorsKEs,
     generic: "No pudimos completar la acción. Inténtalo de nuevo en un momento.",
+    reference: "Referencia",
+    invalid_page: "Esa página de resultados no existe. Vuelve a la primera e inténtalo de nuevo.",
     network: "No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo: no se duplicará nada.",
     csrf: "No pudimos validar la solicitud. Recarga la página e inténtalo de nuevo.",
     forbidden: "Tu sesión no tiene permiso para esto. Vuelve a iniciar sesión o verifica tu segundo factor.",

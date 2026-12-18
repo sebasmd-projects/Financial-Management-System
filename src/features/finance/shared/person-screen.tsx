@@ -29,7 +29,7 @@ export function PersonScreen({ id }: { id: string }) {
     <div className="screen screen--form">
       <ScreenHeader title={p?.name ?? dict.screens["compartidos-persona"]} eyebrow={dict.screens["compartidos-persona"]} back={back} />
       {person.loading && !p && <Loading />}
-      {person.failure && <ErrorState message={person.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={person.reload} />}
+      {person.failure && <ErrorState failure={person.failure} onRetry={person.reload} />}
       {done && <Banner tone="positive">{done}</Banner>}
       {p && (
         <>

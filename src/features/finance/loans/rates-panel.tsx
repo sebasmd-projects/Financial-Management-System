@@ -32,7 +32,7 @@ export function RatesPanel({ loanId, canRecalculate, onChanged }: { loanId: stri
     >
       <p className="muted">{canRecalculate ? t.intro : t.customNotice}</p>
       {rates.loading && !rates.data && <Loading />}
-      {rates.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rates.reload} />}
+      {rates.failure && <ErrorState failure={rates.failure} onRetry={rates.reload} />}
       {rates.data && rates.data.rates.length === 0 && <p className="muted">{t.none}</p>}
       {rates.data && rates.data.rates.length > 0 && (
         <ul className="fin-list">

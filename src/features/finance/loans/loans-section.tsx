@@ -38,7 +38,7 @@ export function LoansSection({ onChanged }: { onChanged?: () => void }) {
       }
     >
       {loans.loading && !loans.data && <Loading />}
-      {loans.failure && <ErrorState message={dict.fin.errors.generic} onRetry={loans.reload} />}
+      {loans.failure && <ErrorState failure={loans.failure} onRetry={loans.reload} />}
       {loans.data && shown.length === 0 && <p className="muted">{o.empty}</p>}
       {shown.length > 0 && (
         <ul className="fin-list" aria-label={o.title}>

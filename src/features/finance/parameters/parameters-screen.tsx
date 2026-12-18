@@ -125,7 +125,7 @@ export function ParameterDetail({ entry, onChanged }: { entry: ParameterCatalog;
 
       <h3 className="title-s">{t.mine}</h3>
       {mine.loading && !mine.data && <Loading />}
-      {mine.failure && <ErrorState message={dict.fin.errors.generic} onRetry={mine.reload} />}
+      {mine.failure && <ErrorState failure={mine.failure} onRetry={mine.reload} />}
       {mine.data && mine.data.length === 0 && <p className="muted">{t.mineNone}</p>}
       {mine.data && mine.data.length > 0 && (
         <ul className="fin-list">

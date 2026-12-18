@@ -31,7 +31,7 @@ export function CardStatement({ id, period }: { id: string; period: string }) {
         </Link>
       </nav>
       {statements.loading && !statements.data && <Loading />}
-      {statements.failure && <ErrorState message={statements.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={statements.reload} />}
+      {statements.failure && <ErrorState failure={statements.failure} onRetry={statements.reload} />}
       {statements.data && !s && <Empty icon="list" title={t.noStatement} body={t.noStatementBody} />}
       {s && (
         <>

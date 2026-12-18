@@ -48,7 +48,7 @@ export function CategoriesScreen() {
       <ReadOnlyBanner />
       <Checkbox label={t.showArchived} checked={archived} onChange={setArchived} />
       {categories.loading && !categories.data && <Loading />}
-      {categories.failure && <ErrorState message={dict.fin.errors.generic} onRetry={categories.reload} />}
+      {categories.failure && <ErrorState failure={categories.failure} onRetry={categories.reload} />}
       {categories.data && items.length === 0 && <Empty title={archived ? t.noArchived : t.emptyTitle} body={archived ? undefined : t.emptyBody} icon="list" />}
       {(["expense", "income"] as const).map((kind) => {
         const group = items.filter((c) => c.kind === kind);
@@ -194,7 +194,7 @@ function TagsPanel() {
         </div>
       )}
       {tags.loading && !tags.data && <Loading />}
-      {tags.failure && <ErrorState message={dict.fin.errors.generic} onRetry={tags.reload} />}
+      {tags.failure && <ErrorState failure={tags.failure} onRetry={tags.reload} />}
       {tags.data && tags.items.length === 0 && <Empty title={t.emptyTitle} body={t.emptyBody} icon="list" />}
       {tags.items.length > 0 && (
         <ul className="fin-list">

@@ -39,7 +39,7 @@ function Overview() {
   const groups = dict.fin.assets.groups;
   const worth = useResource<NetWorth>(paths.netWorth({ months: 12 }));
   if (worth.loading && !worth.data) return <Loading />;
-  if (worth.failure && !worth.data) return <ErrorState message={dict.fin.errors.generic} onRetry={worth.reload} />;
+  if (worth.failure && !worth.data) return <ErrorState failure={worth.failure} onRetry={worth.reload} />;
   const w = worth.data;
   if (!w) return null;
   if (!hasWealth(w)) return <Empty icon="wallet" title={t.empty} body={t.emptyBody} />;

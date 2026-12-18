@@ -105,7 +105,7 @@ export function AssetDetail({ id }: { id: string }) {
 
       <Section title={dict.fin.assets.valuation.history}>
         {valuations.loading && !valuations.data && <Loading />}
-        {valuations.failure && <ErrorState message={dict.fin.errors.generic} onRetry={valuations.reload} />}
+        {valuations.failure && <ErrorState failure={valuations.failure} onRetry={valuations.reload} />}
         {valuations.data && valuations.data.results.length === 0 && <p className="muted">{dict.fin.assets.valuation.empty}</p>}
         {valuations.data && valuations.data.results.length > 0 && <ValuationTable items={valuations.data.results} />}
         {valuations.data && <Pager page={page} count={valuations.data.count} pageSize={valuations.data.page_size} onPage={setPage} />}

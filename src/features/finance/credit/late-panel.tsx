@@ -34,7 +34,7 @@ export function LatePanel({ loanId }: { loanId: string }) {
         </>
       )}
       {quote.loading && !data && <Loading />}
-      {quote.failure && <ErrorState message={dict.fin.errors.generic} onRetry={quote.reload} />}
+      {quote.failure && <ErrorState failure={quote.failure} onRetry={quote.reload} />}
       {data?.rate_missing && <LateRateMissing loanId={loanId} onSaved={quote.reload} />}
       {data && !data.rate_missing && (
         <>

@@ -117,7 +117,7 @@ export function PurchasePanel({ card, simulator = false, onDone }: { card: Card;
 
       <div aria-live="polite" className="fin-sim">
         {previewLoading && <Loading />}
-        {preview && !preview.ok && <ErrorState message={dict.fin.errors.generic} />}
+        {preview && !preview.ok && <ErrorState failure={preview} />}
         {data && (
           <>
             <p className="fin-phrase">
@@ -199,7 +199,7 @@ export function CardSimulateScreen({ id }: { id: string }) {
     <div className="screen screen--form">
       <ScreenHeader title={dict.screens["tarjeta-simular"]} back={back} />
       {card.loading && !card.data && <Loading />}
-      {card.failure && <ErrorState message={card.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={card.reload} />}
+      {card.failure && <ErrorState failure={card.failure} onRetry={card.reload} />}
       {card.data && <PurchasePanel card={card.data} simulator onDone={() => undefined} />}
     </div>
   );

@@ -24,7 +24,7 @@ export function PaymentSimulatorPicker() {
       <p className="muted">{dict.fin.sim.neverWrites}</p>
       <p className="muted">{t.intro}</p>
       {loading && <Loading />}
-      {(cards.failure || loans.failure) && <ErrorState message={dict.fin.errors.generic} onRetry={() => { cards.reload(); loans.reload(); }} />}
+      {(cards.failure || loans.failure) && <ErrorState failure={cards.failure ?? loans.failure} onRetry={() => { cards.reload(); loans.reload(); }} />}
       {!loading && cardRows.length === 0 && loanRows.length === 0 && <Empty icon="card" title={t.pickerTitle} body={t.pickerEmpty} />}
       {cardRows.length > 0 && (
         <section aria-label={t.cards}>

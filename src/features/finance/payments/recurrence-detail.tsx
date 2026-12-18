@@ -40,7 +40,7 @@ export function RecurrenceDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens["pagos-recurrencia"]} back={back} />
-        <ErrorState message={recurrence.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={recurrence.reload} />
+        <ErrorState failure={recurrence.failure} onRetry={recurrence.reload} />
       </div>
     );
   }
@@ -118,7 +118,7 @@ export function RecurrenceDetail({ id }: { id: string }) {
 
       <Section title={t.thisMonth}>
         {occurrences.loading && !occurrences.data && <Loading />}
-        {occurrences.failure && <ErrorState message={dict.fin.errors.generic} onRetry={occurrences.reload} />}
+        {occurrences.failure && <ErrorState failure={occurrences.failure} onRetry={occurrences.reload} />}
         {occurrences.data && occurrences.data.results.length === 0 && <p className="muted">{t.noOccurrences}</p>}
         {occurrences.data && occurrences.data.results.length > 0 && <OccurrenceList items={occurrences.data.results} onChanged={occurrences.reload} />}
       </Section>

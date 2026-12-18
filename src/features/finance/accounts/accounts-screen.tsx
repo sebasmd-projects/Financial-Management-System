@@ -93,7 +93,7 @@ export function AccountsScreen({ tab }: { tab: AccountsTab }) {
       {(tab === "todas" || tab === "bancos" || tab === "efectivo") && (
         <>
           {accounts.loading && !accounts.data && <Loading />}
-          {accounts.failure && <ErrorState message={dict.fin.errors.generic} onRetry={accounts.reload} />}
+          {accounts.failure && <ErrorState failure={accounts.failure} onRetry={accounts.reload} />}
           {accounts.data && visible.length === 0 && (
             <Empty
               title={t.emptyTitle}
@@ -237,7 +237,7 @@ function DebitMethods() {
   const methods = useResource<PaymentMethod[]>(paths.paymentMethods());
   const accounts = useAll<Account>(paths.accounts());
   if (methods.loading && !methods.data) return <Loading />;
-  if (methods.failure) return <ErrorState message={dict.fin.errors.generic} onRetry={methods.reload} />;
+  if (methods.failure) return <ErrorState failure={methods.failure} onRetry={methods.reload} />;
   const debit = (methods.data ?? []).filter((m) => m.kind === "debit");
   if (debit.length === 0) return <Empty title={t.debitEmptyTitle} body={t.debitEmptyBody} />;
   return (

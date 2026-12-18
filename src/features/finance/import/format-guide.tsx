@@ -198,7 +198,7 @@ export function FormatGuide({ initial }: { initial: "account" | "card" }) {
 function Loaded({ initial }: { initial: "account" | "card" }) {
   const { dict } = useI18n();
   const resource = useResource<ImportFormats>(paths.importFormats());
-  if (resource.failure) return <ErrorState message={dict.fin.errors.generic} onRetry={resource.reload} />;
+  if (resource.failure) return <ErrorState failure={resource.failure} onRetry={resource.reload} />;
   if (!resource.data) return <Loading />;
   if (resource.data.formats.length === 0) return <Banner tone="warning">{dict.fin.errors.generic}</Banner>;
   return <Body formats={resource.data} initial={initial} />;

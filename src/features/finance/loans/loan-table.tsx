@@ -32,7 +32,7 @@ export function LoanTable({ id }: { id: string }) {
     <div className="screen">
       <ScreenHeader title={dict.screens["credito-tabla"]} eyebrow={loan.data?.name} back={{ href: href("credito", [id]), label: loan.data?.name ?? dict.screens.credito }} />
       {schedule.loading && !schedule.data && <Loading />}
-      {schedule.failure && <ErrorState message={schedule.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={schedule.reload} />}
+      {schedule.failure && <ErrorState failure={schedule.failure} onRetry={schedule.reload} />}
       {uvr && (
         <section className="fin-card" aria-label={dict.fin.uvr.tableTitle}>
           <p className="muted">{dict.fin.uvr.tableIntro}</p>

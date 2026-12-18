@@ -40,7 +40,7 @@ export function BudgetDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens["plan-presupuesto"]} back={back} />
-        <ErrorState message={budget.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={budget.reload} />
+        <ErrorState failure={budget.failure} onRetry={budget.reload} />
       </div>
     );
   }
@@ -99,7 +99,7 @@ export function BudgetDetail({ id }: { id: string }) {
       </section>
       <Section title={t.history}>
         {history.loading && !history.data && <Loading />}
-        {history.failure && <ErrorState message={dict.fin.errors.generic} onRetry={history.reload} />}
+        {history.failure && <ErrorState failure={history.failure} onRetry={history.reload} />}
         {history.data && rows.length === 0 && <p className="muted">{t.noHistory}</p>}
         {rows.length > 0 && (
           <>

@@ -81,7 +81,7 @@ export function BudgetsScreen() {
       </div>
       <Checkbox label={t.showArchived} checked={archived} onChange={setArchived} />
       {budgets.loading && !budgets.data && <Loading />}
-      {budgets.failure && <ErrorState message={dict.fin.errors.generic} onRetry={budgets.reload} />}
+      {budgets.failure && <ErrorState failure={budgets.failure} onRetry={budgets.reload} />}
       {budgets.data && items.length > 0 && !archived && (
         <section className="fin-card" aria-label={t.total}>
           <p>

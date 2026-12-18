@@ -1434,7 +1434,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Las monedas que el FMS conoce (además del peso, que es la base) y tu tasa más reciente de cada una
+         * Las monedas que el gestor financiero conoce (además del peso, que es la base): el dólar primero, con la TRM oficial de hoy
          * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
          *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
          */
@@ -2032,6 +2032,58 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/fx-overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Las reglas de tus tarjetas, cuentas y bancos para compras en otra moneda (TRM + %, o tasa fija)
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        get: operations["fmsFxOverrides"];
+        put?: never;
+        /**
+         * Escribir una regla para una tarjeta/cuenta o un banco, vigente desde una fecha, con su fuente
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        post: operations["fmsFxOverrideCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fms/v1/fx-overrides/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Borrar una regla (lo ya asentado no cambia)
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        delete: operations["fmsFxOverrideDelete"];
+        options?: never;
+        head?: never;
+        /**
+         * Corregir una regla. Los movimientos ya asentados conservan la tasa que usaron
+         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         */
+        patch: operations["fmsFxOverridePatch"];
         trace?: never;
     };
     "/api/fms/v1/fx/quote": {
@@ -7475,6 +7527,12 @@ export interface components {
             file: string;
         };
         /**
+         * @description * `missing` - missing
+         *     * `ending` - ending
+         * @enum {string}
+         */
+        AttentionEnum: "missing" | "ending";
+        /**
          * @description * `add` - add
          *     * `change` - change
          *     * `delete` - delete
@@ -8580,7 +8638,11 @@ export interface components {
         Currency: {
             code: string;
             decimals: number;
+            /** @description `true` para el dólar: viene habilitado con la TRM oficial, sin escribir nada. */
+            default: boolean;
             latest_rate: components["schemas"]["FxLatestRate"] | null;
+            /** @description La TRM de hoy (solo el dólar); `null` si todavía no se ha descargado. */
+            official_rate: components["schemas"]["OfficialRate"] | null;
         };
         CurvePoint: {
             months: number;
@@ -9633,6 +9695,62 @@ export interface components {
             /** Format: date */
             on: string;
             source: string;
+            /**
+             * @description `official`: la TRM de la Superintendencia Financiera; `user`: la que escribiste.
+             *
+             *     * `user` - user
+             *     * `official` - official
+             */
+            origin: components["schemas"]["FxLatestRateOriginEnum"];
+        };
+        /**
+         * @description * `user` - user
+         *     * `official` - official
+         * @enum {string}
+         */
+        FxLatestRateOriginEnum: "user" | "official";
+        FxOverride: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description La tarjeta o cuenta a la que aplica.
+             */
+            account: string | null;
+            /** @description El banco al que aplica (todas tus cuentas en él). */
+            institution: number | null;
+            currency: string;
+            mode: components["schemas"]["ModeAdcEnum"];
+            /**
+             * @description `trm_plus_percent`: el recargo como fracción (`0.03` = 3 %). `fixed`: pesos por una unidad.
+             * @example 0.24
+             */
+            value: string;
+            /** Format: date */
+            valid_from: string;
+            source: string;
+        };
+        FxOverrideCreate: {
+            /** Format: uuid */
+            account?: string | null;
+            institution?: number | null;
+            currency: string;
+            mode: components["schemas"]["ModeAdcEnum"];
+            /** @example 0.24 */
+            value: string;
+            /** Format: date */
+            valid_from: string;
+            /**
+             * @description De dónde sale la regla; por defecto «Entidad» (lo que dice el banco o la tarjeta).
+             * @default Entidad
+             */
+            source: string;
+        };
+        FxOverridePage: {
+            count: number;
+            page: number;
+            page_size: number;
+            results: components["schemas"]["FxOverride"][];
         };
         FxQuote: {
             currency: string;
@@ -9648,7 +9766,27 @@ export interface components {
             /** Format: date */
             rate_date: string;
             source: string;
+            /**
+             * @description `override`: la regla de la tarjeta o su banco; `official`: la TRM; `user`: una tasa tuya.
+             *
+             *     * `user` - user
+             *     * `official` - official
+             *     * `override` - override
+             */
+            origin: components["schemas"]["FxQuoteOriginEnum"];
+            /**
+             * @description La tasa sin regla de la entidad (la TRM o la tuya); `null` si la regla es fija y no la usa.
+             * @example 0.24
+             */
+            base_rate: string | null;
         };
+        /**
+         * @description * `user` - user
+         *     * `official` - official
+         *     * `override` - override
+         * @enum {string}
+         */
+        FxQuoteOriginEnum: "user" | "official" | "override";
         Generate: {
             /** @description Pendientes nuevos (0 si ya estaban: idempotente). */
             created: number;
@@ -11339,6 +11477,12 @@ export interface components {
             into: string;
         };
         /**
+         * @description * `trm_plus_percent` - trm_plus_percent
+         *     * `fixed` - fixed
+         * @enum {string}
+         */
+        ModeAdcEnum: "trm_plus_percent" | "fixed";
+        /**
          * @description * `forward` - Forwarding
          *     * `graph` - Microsoft Graph
          *     * `imap` - IMAP
@@ -11939,6 +12083,28 @@ export interface components {
              */
             upfront_fees: string;
         };
+        /** @description La TRM oficial que rige hoy (datos abiertos de la Superintendencia Financiera, descargada a diario). */
+        OfficialRate: {
+            /**
+             * @description Pesos por una unidad de la moneda.
+             * @example 0.24
+             */
+            rate: string;
+            /** Format: date */
+            valid_from: string;
+            /**
+             * Format: date
+             * @description Un viernes rige hasta el lunes.
+             */
+            valid_to: string;
+            /** @description `true`: la vigencia cubre hoy. `false`: la última descargada ya venció (la fuente no ha publicado la de hoy). */
+            is_current: boolean;
+            source: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            fetched_at: string;
+        };
         /**
          * @description * `rename` - rename
          *     * `move` - move
@@ -12177,7 +12343,33 @@ export interface components {
              * @description «Sin valor vigente desde …»: la primera fecha sin valor; `null` si no hay hueco.
              */
             gap_from: string | null;
+            /**
+             * @description De dónde sale el valor vigente: `official` (datos abiertos descargados), `seed` (el que trae el proyecto con su cita) o `user` (el tuyo). `null`: sin valor.
+             *
+             *     * `official` - official
+             *     * `seed` - seed
+             *     * `user` - user
+             */
+            origin: components["schemas"]["ParameterCatalogOriginEnum"] | components["schemas"]["NullEnum"];
+            /** @description `true`: hay un valor global vigente y el tuyo lo sustituye. */
+            overrides_official: boolean;
+            /**
+             * @description `missing`: hoy no hay valor; `ending`: termina pronto sin continuación (hay que cargar el siguiente).
+             *
+             *     * `missing` - missing
+             *     * `ending` - ending
+             */
+            attention: components["schemas"]["AttentionEnum"] | components["schemas"]["NullEnum"];
+            /** @description La fuente oficial de este parámetro y si se descarga sola. */
+            official: components["schemas"]["ParameterOfficialSource"] | null;
         };
+        /**
+         * @description * `official` - official
+         *     * `seed` - seed
+         *     * `user` - user
+         * @enum {string}
+         */
+        ParameterCatalogOriginEnum: "official" | "seed" | "user";
         /**
          * @description * `global` - global
          *     * `user` - user
@@ -12191,6 +12383,14 @@ export interface components {
          * @enum {string}
          */
         ParameterCatalogUnitEnum: "fraction" | "amount" | "count";
+        ParameterOfficialSource: {
+            authority: string;
+            /** Format: uri */
+            url: string;
+            /** @description `true`: se descarga sola a diario. */
+            automatic: boolean;
+            note: string;
+        };
         PatchedAccountPatch: {
             info?: components["schemas"]["InfoInput"] | null;
             name?: string;
@@ -12302,6 +12502,12 @@ export interface components {
         PatchedExchangeRatePatch: {
             /** @example 0.24 */
             rate?: string;
+            source?: string;
+        };
+        PatchedFxOverridePatch: {
+            mode?: components["schemas"]["ModeAdcEnum"];
+            /** @example 0.24 */
+            value?: string;
             source?: string;
         };
         PatchedGoalPatch: {
@@ -22535,10 +22741,268 @@ export interface operations {
             };
         };
     };
+    fmsFxOverrides: {
+        parameters: {
+            query?: {
+                account?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxOverridePage"];
+                };
+            };
+            /** @description Cuerpo inválido o falta `Idempotency-Key`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsFxOverrideCreate: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 8 a 128 caracteres (`A-Za-z0-9._:-`). Repetir la petición devuelve el original (200) sin crear otro. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FxOverrideCreate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxOverride"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxOverride"];
+                };
+            };
+            /** @description Cuerpo inválido o falta `Idempotency-Key`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description El estado actual no lo permite. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsFxOverrideDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    fmsFxOverridePatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedFxOverridePatch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxOverride"];
+                };
+            };
+            /** @description Cuerpo inválido o falta `Idempotency-Key`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Sin sesión. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `mfa_required`, `finance_not_active`, `account_blocked` o `reauthentication_required`. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description No existe (o es de otro usuario). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Valida pero no se puede aplicar (`code` dice por qué). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     fmsFxQuote: {
         parameters: {
             query: {
-                amount: string;
+                /** @description Una tarjeta o cuenta tuya: si tiene regla (o su banco la tiene), se estima con ella. */
+                account?: string;
+                /** @description Decimal en texto. Opcional: sin él se cotiza **una unidad** (para conocer solo la tasa sin poner un monto en la URL). */
+                amount?: string;
                 currency: string;
                 /** @description `AAAA-MM-DD`; por defecto hoy. */
                 on?: string;

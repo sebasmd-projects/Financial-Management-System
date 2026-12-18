@@ -5122,8 +5122,8 @@ paths:
       description: |-
         Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
         crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
-      summary: Las monedas que el FMS conoce (además del peso, que es la base) y tu
-        tasa más reciente de cada una
+      summary: 'Las monedas que el gestor financiero conoce (además del peso, que
+        es la base): el dólar primero, con la TRM oficial de hoy'
       tags:
       - currencies
       security:
@@ -7014,6 +7014,237 @@ paths:
                 $ref: '#/components/schemas/Error'
           description: '`mfa_required`, `finance_not_active`, `account_blocked` o
             `reauthentication_required`.'
+  /api/fms/v1/fx-overrides:
+    get:
+      operationId: fmsFxOverrides
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Las reglas de tus tarjetas, cuentas y bancos para compras en otra moneda
+        (TRM + %, o tasa fija)
+      parameters:
+      - in: query
+        name: account
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      tags:
+      - fx-overrides
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOverridePage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cuerpo inválido o falta `Idempotency-Key`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+    post:
+      operationId: fmsFxOverrideCreate
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Escribir una regla para una tarjeta/cuenta o un banco, vigente desde
+        una fecha, con su fuente
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: 8 a 128 caracteres (`A-Za-z0-9._:-`). Repetir la petición devuelve
+          el original (200) sin crear otro.
+        required: true
+      tags:
+      - fx-overrides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxOverrideCreate'
+        required: true
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOverride'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOverride'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cuerpo inválido o falta `Idempotency-Key`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: El estado actual no lo permite.
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
+  /api/fms/v1/fx-overrides/{id}:
+    patch:
+      operationId: fmsFxOverridePatch
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Corregir una regla. Los movimientos ya asentados conservan la tasa
+        que usaron
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - fx-overrides
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFxOverridePatch'
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOverride'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Cuerpo inválido o falta `Idempotency-Key`.
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Valida pero no se puede aplicar (`code` dice por qué).
+    delete:
+      operationId: fmsFxOverrideDelete
+      description: |-
+        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
+        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      summary: Borrar una regla (lo ya asentado no cambia)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - fx-overrides
+      security:
+      - appSessionToken: []
+      - cvSession: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Sin sesión.
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: '`mfa_required`, `finance_not_active`, `account_blocked` o
+            `reauthentication_required`.'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: No existe (o es de otro usuario).
   /api/fms/v1/fx/quote:
     get:
       operationId: fmsFxQuote
@@ -7024,10 +7255,17 @@ paths:
         con la tasa que se usaría. No escribe nada'
       parameters:
       - in: query
+        name: account
+        schema:
+          type: string
+        description: 'Una tarjeta o cuenta tuya: si tiene regla (o su banco la tiene),
+          se estima con ella.'
+      - in: query
         name: amount
         schema:
           type: string
-        required: true
+        description: 'Decimal en texto. Opcional: sin él se cotiza **una unidad**
+          (para conocer solo la tasa sin poner un monto en la URL).'
       - in: query
         name: currency
         schema:
@@ -24345,6 +24583,14 @@ components:
           description: JPG, PNG o PDF; hasta 10 MB; 5 por movimiento.
       required:
       - file
+    AttentionEnum:
+      enum:
+      - missing
+      - ending
+      type: string
+      description: |-
+        * `missing` - missing
+        * `ending` - ending
     AuditActionEnum:
       enum:
       - add
@@ -26528,14 +26774,25 @@ components:
           type: string
         decimals:
           type: integer
+        default:
+          type: boolean
+          description: '`true` para el dólar: viene habilitado con la TRM oficial,
+            sin escribir nada.'
         latest_rate:
           oneOf:
           - $ref: '#/components/schemas/FxLatestRate'
           - type: 'null'
+        official_rate:
+          oneOf:
+          - $ref: '#/components/schemas/OfficialRate'
+          - type: 'null'
+          description: La TRM de hoy (solo el dólar); `null` si todavía no se ha descargado.
       required:
       - code
       - decimals
+      - default
       - latest_rate
+      - official_rate
     CurvePoint:
       type: object
       properties:
@@ -28891,10 +29148,121 @@ components:
           format: date
         source:
           type: string
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/FxLatestRateOriginEnum'
+          description: |-
+            `official`: la TRM de la Superintendencia Financiera; `user`: la que escribiste.
+
+            * `user` - user
+            * `official` - official
       required:
       - 'on'
+      - origin
       - rate
       - source
+    FxLatestRateOriginEnum:
+      enum:
+      - user
+      - official
+      type: string
+      description: |-
+        * `user` - user
+        * `official` - official
+    FxOverride:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        account:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: La tarjeta o cuenta a la que aplica.
+        institution:
+          type:
+          - integer
+          - 'null'
+          description: El banco al que aplica (todas tus cuentas en él).
+        currency:
+          type: string
+        mode:
+          $ref: '#/components/schemas/ModeAdcEnum'
+        value:
+          type: string
+          pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
+          example: '0.24'
+          description: '`trm_plus_percent`: el recargo como fracción (`0.03` = 3 %).
+            `fixed`: pesos por una unidad.'
+        valid_from:
+          type: string
+          format: date
+        source:
+          type: string
+      required:
+      - account
+      - currency
+      - id
+      - institution
+      - mode
+      - source
+      - valid_from
+      - value
+    FxOverrideCreate:
+      type: object
+      properties:
+        account:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        institution:
+          type:
+          - integer
+          - 'null'
+        currency:
+          type: string
+          maxLength: 3
+        mode:
+          $ref: '#/components/schemas/ModeAdcEnum'
+        value:
+          type: string
+          pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
+          example: '0.24'
+        valid_from:
+          type: string
+          format: date
+        source:
+          type: string
+          default: Entidad
+          description: De dónde sale la regla; por defecto «Entidad» (lo que dice
+            el banco o la tarjeta).
+          maxLength: 300
+      required:
+      - currency
+      - mode
+      - valid_from
+      - value
+    FxOverridePage:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxOverride'
+      required:
+      - count
+      - page
+      - page_size
+      - results
     FxQuote:
       type: object
       properties:
@@ -28918,13 +29286,42 @@ components:
           format: date
         source:
           type: string
+        origin:
+          allOf:
+          - $ref: '#/components/schemas/FxQuoteOriginEnum'
+          description: |-
+            `override`: la regla de la tarjeta o su banco; `official`: la TRM; `user`: una tasa tuya.
+
+            * `user` - user
+            * `official` - official
+            * `override` - override
+        base_rate:
+          type:
+          - string
+          - 'null'
+          pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
+          example: '0.24'
+          description: La tasa sin regla de la entidad (la TRM o la tuya); `null`
+            si la regla es fija y no la usa.
       required:
       - amount
+      - base_rate
       - currency
+      - origin
       - original_amount
       - rate
       - rate_date
       - source
+    FxQuoteOriginEnum:
+      enum:
+      - user
+      - official
+      - override
+      type: string
+      description: |-
+        * `user` - user
+        * `official` - official
+        * `override` - override
     Generate:
       type: object
       properties:
@@ -32246,6 +32643,14 @@ components:
           description: La contraparte que se queda con todo.
       required:
       - into
+    ModeAdcEnum:
+      enum:
+      - trm_plus_percent
+      - fixed
+      type: string
+      description: |-
+        * `trm_plus_percent` - trm_plus_percent
+        * `fixed` - fixed
     ModeD85Enum:
       enum:
       - forward
@@ -33482,6 +33887,43 @@ components:
       - rate
       - rate_convention
       - term
+    OfficialRate:
+      type: object
+      description: La TRM oficial que rige hoy (datos abiertos de la Superintendencia
+        Financiera, descargada a diario).
+      properties:
+        rate:
+          type: string
+          pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
+          example: '0.24'
+          description: Pesos por una unidad de la moneda.
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+          description: Un viernes rige hasta el lunes.
+        is_current:
+          type: boolean
+          description: '`true`: la vigencia cubre hoy. `false`: la última descargada
+            ya venció (la fuente no ha publicado la de hoy).'
+        source:
+          type: string
+        source_url:
+          type: string
+          format: uri
+        fetched_at:
+          type: string
+          format: date-time
+      required:
+      - fetched_at
+      - is_current
+      - rate
+      - source
+      - source_url
+      - valid_from
+      - valid_to
     OnConflictEnum:
       enum:
       - rename
@@ -33961,11 +34403,42 @@ components:
           format: date
           description: '«Sin valor vigente desde …»: la primera fecha sin valor; `null`
             si no hay hueco.'
+        origin:
+          description: |-
+            De dónde sale el valor vigente: `official` (datos abiertos descargados), `seed` (el que trae el proyecto con su cita) o `user` (el tuyo). `null`: sin valor.
+
+            * `official` - official
+            * `seed` - seed
+            * `user` - user
+          oneOf:
+          - $ref: '#/components/schemas/ParameterCatalogOriginEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        overrides_official:
+          type: boolean
+          description: '`true`: hay un valor global vigente y el tuyo lo sustituye.'
+        attention:
+          description: |-
+            `missing`: hoy no hay valor; `ending`: termina pronto sin continuación (hay que cargar el siguiente).
+
+            * `missing` - missing
+            * `ending` - ending
+          oneOf:
+          - $ref: '#/components/schemas/AttentionEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        official:
+          oneOf:
+          - $ref: '#/components/schemas/ParameterOfficialSource'
+          - type: 'null'
+          description: La fuente oficial de este parámetro y si se descarga sola.
       required:
+      - attention
       - description
       - gap_from
       - key
       - label
+      - official
+      - origin
+      - overrides_official
       - scope
       - seeded
       - source
@@ -33973,6 +34446,16 @@ components:
       - valid_from
       - valid_to
       - value
+    ParameterCatalogOriginEnum:
+      enum:
+      - official
+      - seed
+      - user
+      type: string
+      description: |-
+        * `official` - official
+        * `seed` - seed
+        * `user` - user
     ParameterCatalogScopeEnum:
       enum:
       - global
@@ -33991,6 +34474,24 @@ components:
         * `fraction` - fraction
         * `amount` - amount
         * `count` - count
+    ParameterOfficialSource:
+      type: object
+      properties:
+        authority:
+          type: string
+        url:
+          type: string
+          format: uri
+        automatic:
+          type: boolean
+          description: '`true`: se descarga sola a diario.'
+        note:
+          type: string
+      required:
+      - authority
+      - automatic
+      - note
+      - url
     PatchedAccountPatch:
       type: object
       properties:
@@ -34264,6 +34765,18 @@ components:
       type: object
       properties:
         rate:
+          type: string
+          pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
+          example: '0.24'
+        source:
+          type: string
+          maxLength: 300
+    PatchedFxOverridePatch:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/ModeAdcEnum'
+        value:
           type: string
           pattern: ^-?(0|[1-9][0-9]{0,24})(\.[0-9]{1,12})?$
           example: '0.24'

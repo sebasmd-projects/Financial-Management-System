@@ -208,3 +208,13 @@ Decisiones del propietario (detalle en [el plan de bancos, §0](bank-integration
 (también corporativo; la interfaz recomienda la cuenta personal) por reenvío, Microsoft Graph (`Mail.Read` delegado, OAuth con PKCE) o IMAP sobre TLS con contraseña de aplicación, con la credencial cifrada y de
 escritura única; el usuario elige remitentes, dónde se lee y si se guardan y leen los extractos; **nunca** se lee ni se guarda lo que no encaja y nunca se toca el buzón; aviso instantáneo más revisión periódica
 con el intervalo que cada usuario elija. Web y app: pantalla de conexiones con los tres conectores (el aviso de «abre todo tu buzón» es obligatorio en IMAP).
+
+## Monedas y parámetros oficiales (propietario, 2026-12-18)
+
+«Por defecto debería venir USD y tomar las tasas oficiales por defecto, no se debería tener que ingresar inicialmente» y «debería de buscar los parámetros por defecto de una fuente oficial».
+
+* **El dólar viene con la TRM oficial** (Superintendencia Financiera, datos abiertos de datos.gov.co, descargada dos veces al día por el servidor): Monedas muestra «TRM de hoy» con su valor, vigencia y enlace a la fuente, y un cobro en dólares funciona sin escribir ninguna tasa. Nunca se inventa un valor: sin TRM descargada y sin tasa propia, el cobro se rechaza; si la descarga falla queda la última y el administrador recibe un aviso.
+* **Tasa propia y reglas de la entidad (opcionales).** Una tasa que el usuario escribe con su fuente sigue valiendo (gana a la TRM del mismo día; una TRM más reciente gana a una tasa vieja). Por tarjeta, cuenta o banco puede fijar «TRM + x %» o una tasa fija desde una fecha (fuente «Entidad»): la cuenta gana al banco y el banco a la TRM; sirve para estimar los pesos que cobrará la entidad. Cambiar una regla o la tasa de hoy nunca reescribe lo asentado (cada movimiento guarda la suya).
+* **La cotización del formulario no lleva montos en la URL**: `GET fx/quote` sin `amount` cotiza una unidad; los pesos de la vista previa se calculan aquí con cadenas decimales y el servidor decide al guardar.
+* **Parámetros**: cada uno dice su fuente oficial (autoridad, enlace) y de dónde sale su valor vigente: *Oficial · descargado* (la usura, de la certificación mensual del IBC), *Oficial · con su cita* (GMF, tope de 350 UVT y UVT, sembrados con su artículo o resolución) o *Tuyo* (marcado «Sustituye al oficial»). Lo que no tiene fuente abierta verificada (UVR, DTF, IBR, IPC, mora) no trae valor: se escribe con su fuente, sin inventar ninguno.
+* Contrato: `core/api/openapi-fms.yaml` sincronizado con el backend.

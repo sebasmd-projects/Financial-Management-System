@@ -1,15 +1,5 @@
-import type { Currency, ExchangeRate } from "@/api/models";
+import type { Currency, ExchangeRate, FxQuote } from "@/api/models";
 import { convertToPesos, parseForeignAmount, parseRateInput } from "@/lib/decimal";
-
-/** La tasa vigente para una fecha: la más reciente que no sea posterior (igual que el servidor). Sin ninguna: `null` (no se inventa). */
-export function pickRate(rates: readonly ExchangeRate[], currency: string, date: string): ExchangeRate | null {
-  let best: ExchangeRate | null = null;
-  for (const rate of rates) {
-    if (rate.currency !== currency || rate.on > date) continue;
-    if (best === null || rate.on > best.on) best = rate;
-  }
-  return best;
-}
 
 /** Las tasas de una moneda, de la más reciente a la más antigua. */
 export function sortRates(rates: readonly ExchangeRate[]): ExchangeRate[] {
@@ -34,8 +24,8 @@ export interface ForeignResult {
   /** La moneda elegida (con sus decimales), si hay. */
   currency: Currency | null;
   originalAmount: string | null;
-  /** Tasa que se usará y de qué fecha/fuente; `null` si falta. */
-  rate: { value: string; on: string; source: string; own: boolean } | null;
+  /** Tasa que se usará y de qué fecha/fuente/origen (`official`: la TRM; `user`: la tuya; `override`: la regla de la tarjeta o el banco; `own`: la que se escribe aquí); `null` si falta. */
+  rate: { value: string; on: string; source: string; own: boolean; origin: FxQuote["origin"] | "own" } | null;
   /** Vista previa en pesos (el servidor es quien decide el valor que se asienta). */
   pesos: string | null;
   problems: ForeignProblem[];
@@ -44,7 +34,8 @@ export interface ForeignResult {
 }
 
 /** Resuelve el bloque «cobro en otra moneda»: validación, tasa elegida, vista previa en pesos y los campos que se envían. */
-export function resolveForeign(state: ForeignState, currencies: readonly Currency[], rates: readonly ExchangeRate[], date: string): ForeignResult {
+/** `quote` es lo que el servidor dice que regiría hoy para esa moneda, fecha y cuenta (TRM, tasa tuya o regla de la tarjeta); `null` si no hay. */
+export function resolveForeign(state: ForeignState, currencies: readonly Currency[], quote: FxQuote | null, date: string): ForeignResult {
   const currency = currencies.find((c) => c.code === state.currency) ?? null;
   const problems: ForeignProblem[] = [];
   if (!currency) problems.push("currency");
@@ -57,10 +48,9 @@ export function resolveForeign(state: ForeignState, currencies: readonly Currenc
       const value = parseRateInput(state.rate);
       if (value === null) problems.push("rate_invalid");
       else if (state.rateSource.trim() === "") problems.push("source_required");
-      else rate = { value, on: date, source: state.rateSource.trim(), own: true };
+      else rate = { value, on: date, source: state.rateSource.trim(), own: true, origin: "own" };
     } else {
-      const found = pickRate(rates, currency.code, date);
-      if (found) rate = { value: found.rate, on: found.on, source: found.source, own: false };
+      if (quote && quote.currency === currency.code) rate = { value: quote.rate, on: quote.rate_date, source: quote.source, own: false, origin: quote.origin };
       else problems.push("rate_missing");
     }
   }

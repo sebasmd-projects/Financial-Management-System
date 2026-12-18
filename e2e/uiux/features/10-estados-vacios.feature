@@ -73,7 +73,7 @@ Característica: Estados vacíos de cada pantalla (cuenta nueva con 2FA y sin da
       | Notificaciones  | Notificaciones               | Sin notificaciones                |
       | Perfil          | Perfil y seguridad           | Zona de peligro                   |
       | Contrapartes    | Contrapartes                 | Todavía no tienes contrapartes    |
-      | Monedas         | Monedas                      | No has escrito tasas de ARS          |
+      | Monedas         | Monedas                      | No has escrito tasas de USD       |
       | Reglas          | Reglas                       | Aún no tienes reglas propias      |
       | Parámetros      | Parámetros Colombia          | GMF                               |
       | Auditoría       | Auditoría                    | Aún no hay cambios registrados    |

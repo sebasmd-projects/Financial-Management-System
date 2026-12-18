@@ -1,26 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import type { Currency, ExchangeRate } from "@/api/models";
+import type { Currency, FxQuote } from "@/api/models";
 import { paths } from "@/api/paths";
 import { formatDate } from "@/lib/dates";
 import { formatForeign, formatRate } from "@/lib/decimal";
 import { formatCop } from "@/lib/money";
 import { useI18n } from "@/i18n/provider";
 import { fill } from "../helpers";
-import { useAll, useHref, useResource } from "../hooks";
+import { useHref, useResource } from "../hooks";
 import { Checkbox, Segmented, TextField } from "../kit";
 import { resolveForeign, type ForeignResult, type ForeignState } from "./logic";
 
 /** Monedas y tasas del cobro en otra moneda: solo se piden mientras la casilla está marcada. */
-export function useForeign(state: ForeignState, date: string): { currencies: Currency[]; loading: boolean; result: ForeignResult } {
+export function useForeign(state: ForeignState, date: string, accountId = ""): { currencies: Currency[]; loading: boolean; result: ForeignResult } {
   const currencies = useResource<Currency[]>(state.enabled ? paths.currencies() : null);
   const list = currencies.data ?? [];
   // La moneda por defecto es la primera de la lista; la persona puede cambiarla.
   const effective = state.currency || list[0]?.code || "";
-  const rates = useAll<ExchangeRate>(state.enabled && effective ? paths.exchangeRates({ currency: effective }) : null);
-  const result = resolveForeign({ ...state, currency: effective }, list, rates.items, date);
-  return { currencies: list, loading: state.enabled && ((currencies.loading && !currencies.data) || (rates.loading && !rates.data)), result };
+  // La tasa la decide el servidor (la TRM oficial, la tuya o la regla de la tarjeta o su banco): se pide la de una unidad, nunca un monto.
+  const quote = useResource<FxQuote>(state.enabled && !state.ownRate && effective && date ? paths.fxRate({ currency: effective, on: date, ...(accountId ? { account: accountId } : {}) }) : null);
+  const settled = quote.loading || quote.failure ? null : quote.data;
+  const result = resolveForeign({ ...state, currency: effective }, list, settled, date);
+  return { currencies: list, loading: state.enabled && ((currencies.loading && !currencies.data) || quote.loading), result };
 }
 
 /**
@@ -54,7 +56,7 @@ export function ForeignFields({ state, onChange, fx, touched }: { state: Foreign
               />
               {!state.ownRate && result.rate && (
                 <p className="hint" data-testid="fx-rate">
-                  {fill(t.rateFound, { currency: code, rate: formatRate(result.rate.value), date: formatDate(result.rate.on) })}. {fill(t.rateSource, { source: result.rate.source })}
+                  {fill(result.rate.origin === "official" ? t.rateFoundOfficial : result.rate.origin === "override" ? t.rateFoundOverride : t.rateFound, { currency: code, rate: formatRate(result.rate.value), date: formatDate(result.rate.on) })}. {fill(t.rateSource, { source: result.rate.source })}
                 </p>
               )}
               {!state.ownRate && !fx.loading && result.problems.includes("rate_missing") && (

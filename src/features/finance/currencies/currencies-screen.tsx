@@ -2,18 +2,23 @@
 
 import { useState } from "react";
 import { api } from "@/api";
-import type { Consolidation, Currency, ExchangeRate } from "@/api/models";
+import type { Account, Consolidation, Currency, ExchangeRate, FxOverride } from "@/api/models";
 import { paths, roots } from "@/api/paths";
+import { fractionToPercent, percentToFraction } from "@/lib/amount-input";
 import { formatDate, todayBogota } from "@/lib/dates";
+import { toInt } from "@/lib/ints";
 import { formatForeign, formatRate, parseRateInput } from "@/lib/decimal";
 import { useI18n } from "@/i18n/provider";
 import { Icon } from "@/ui/icons";
 import { fill } from "../helpers";
 import { useAll, useResource, useSubmit } from "../hooks";
-import { Badge, Banner, Empty, ErrorState, FormActions, Loading, Modal, Money, ScreenHeader, Section, Segmented, TextField, Tabs } from "../kit";
+import { Badge, Banner, Empty, ErrorState, FormActions, Loading, Modal, Money, ScreenHeader, Section, Segmented, SelectField, TextField, Tabs } from "../kit";
 import { sortRates } from "./logic";
 
-/** `/configuracion/monedas`: tasas de cambio fechadas (con su fuente) y el consolidado en pesos (diseño §3.15, corte 2.5). */
+/**
+ * `/configuracion/monedas`: la TRM oficial de hoy (se descarga sola), tus tasas fechadas con su fuente (opcionales), las reglas de tus tarjetas y
+ * bancos para compras en otra moneda, y el consolidado en pesos (diseño §3.15, corte 2.5).
+ */
 export function CurrenciesScreen() {
   const { dict } = useI18n();
   const t = dict.fin.fx;
@@ -22,7 +27,7 @@ export function CurrenciesScreen() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["config-monedas"]} eyebrow={dict.nav.sections.config} />
-      <p className="muted">{t.intro}</p>
+      <p className="hint">{t.hint}</p>
       {currencies.loading && !currencies.data && <Loading />}
       {currencies.failure && <ErrorState message={dict.fin.errors.generic} onRetry={currencies.reload} />}
       {currencies.data && (
@@ -54,11 +59,13 @@ function RatesTab({ currencies, onChanged }: { currencies: readonly Currency[]; 
   return (
     <div className="fin-stack">
       <Segmented legend={t.currency} variant="chips" value={code} onChange={(v) => { setPicked(v); setNotice(null); }} options={currencies.map((c) => ({ value: c.code, label: c.code }))} />
-      {current && (
+      {current && <OfficialToday currency={current} />}
+      {current && current.latest_rate && (
         <p className="muted">
-          {current.latest_rate ? `${t.latest}: ${fill(t.perUnit, { currency: code })} ${formatRate(current.latest_rate.rate)} · ${formatDate(current.latest_rate.on)}` : t.noRate}
+          {`${t.latest}: ${fill(t.perUnit, { currency: code })} ${formatRate(current.latest_rate.rate)} · ${formatDate(current.latest_rate.on)} · ${t.origin[current.latest_rate.origin]}`}
         </p>
       )}
+      {current && !current.latest_rate && <p className="muted">{t.noRate}</p>}
       <Section
         title={fill(t.ratesTitle, { currency: code })}
         aside={
@@ -101,6 +108,7 @@ function RatesTab({ currencies, onChanged }: { currencies: readonly Currency[]; 
         )}
         <p className="hint">{t.historyNote}</p>
       </Section>
+      <RulesSection currency={code} />
       <Modal open={editing !== null} title={editing === "new" || editing === null ? fill(t.form.title, { currency: code }) : fill(t.form.editTitle, { date: formatDate(editing.on) })} onClose={() => setEditing(null)}>
         {editing !== null && (
           <RateForm
@@ -128,6 +136,218 @@ function RatesTab({ currencies, onChanged }: { currencies: readonly Currency[]; 
           />
         )}
       </Modal>
+    </div>
+  );
+}
+
+/** «TRM de hoy»: el valor oficial que rige, su vigencia y un enlace a la fuente. Solo el dólar la tiene; nada se escribe a mano. */
+function OfficialToday({ currency }: { currency: Currency }) {
+  const { dict } = useI18n();
+  const t = dict.fin.fx.trm;
+  const official = currency.official_rate;
+  if (currency.code !== "USD" && !official) return null;
+  return (
+    <Section title={t.title}>
+      {official ? (
+        <div data-testid="trm-today">
+          <p className="title-l tabular">
+            {fill(dict.fin.fx.perUnit, { currency: currency.code })} {formatRate(official.rate)}
+          </p>
+          <p className="muted">{official.valid_from === official.valid_to ? fill(t.validOne, { date: formatDate(official.valid_from) }) : fill(t.validRange, { from: formatDate(official.valid_from), to: formatDate(official.valid_to) })}</p>
+          <p className="hint">
+            {t.source}:{" "}
+            <a href={official.source_url} target="_blank" rel="noopener noreferrer">
+              {t.sourceName}
+              <span className="visually-hidden"> ({t.opensNewTab})</span>
+            </a>
+          </p>
+          {!official.is_current && <Banner tone="warning">{t.notCurrent}</Banner>}
+        </div>
+      ) : (
+        <p className="muted" data-testid="trm-none">
+          {t.none}
+        </p>
+      )}
+    </Section>
+  );
+}
+
+type Target = { kind: "account" | "institution"; id: string };
+const targetValue = (target: Target) => `${target.kind === "account" ? "a" : "i"}:${target.id}`;
+
+/** Las reglas de una tarjeta, cuenta o banco para compras en otra moneda: «TRM + x %» o una tasa fija, con su fuente («Entidad»). */
+function RulesSection({ currency }: { currency: string }) {
+  const { dict, locale } = useI18n();
+  const t = dict.fin.fx.rules;
+  const rules = useAll<FxOverride>(paths.fxOverrides());
+  const accounts = useAll<Account>(paths.accounts());
+  const [editing, setEditing] = useState<FxOverride | "new" | null>(null);
+  const [removing, setRemoving] = useState<FxOverride | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const names = new Map<string, string>();
+  for (const a of accounts.items) {
+    names.set(`a:${a.id}`, a.name);
+    if (a.institution) names.set(`i:${a.institution.id}`, fill(t.institutionOption, { name: a.institution.name }));
+  }
+  const list = rules.items.filter((r) => r.currency === currency);
+  const nameOf = (rule: FxOverride) => names.get(rule.account ? `a:${rule.account}` : `i:${rule.institution}`) ?? t.unknownTarget;
+  return (
+    <Section
+      title={fill(t.title, { currency })}
+      aside={
+        <button type="button" className="button button--ghost" onClick={() => setEditing("new")}>
+          <Icon name="plus" size={20} />
+          {t.add}
+        </button>
+      }
+    >
+      <p className="hint">{t.hint}</p>
+      {notice && <Banner tone="positive">{notice}</Banner>}
+      {rules.loading && !rules.data && <Loading />}
+      {rules.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rules.reload} />}
+      {rules.data && list.length === 0 && <p className="muted">{fill(t.none, { currency })}</p>}
+      {list.length > 0 && (
+        <ul className="fin-list">
+          {list.map((rule) => (
+            <li key={rule.id} className="fin-row fin-row--static">
+              <span className="fin-row__main">
+                <span className="fin-row__title">{nameOf(rule)}</span>
+                <span className="fin-row__sub tabular">
+                  {rule.mode === "trm_plus_percent" ? fill(t.summaryPercent, { percent: fractionToPercent(rule.value).replace(".", locale === "es" ? "," : ".") }) : fill(t.summaryFixed, { currency: rule.currency, rate: formatRate(rule.value) })} · {fill(t.from, { date: formatDate(rule.valid_from) })}
+                </span>
+                <span className="fin-row__sub muted">
+                  {t.sourceShort}: {rule.source}
+                </span>
+              </span>
+              <span className="actions">
+                <button type="button" className="button button--ghost" onClick={() => setEditing(rule)}>
+                  {dict.fin.fx.edit}
+                  <span className="visually-hidden"> {nameOf(rule)}</span>
+                </button>
+                <button type="button" className="button button--ghost" onClick={() => setRemoving(rule)}>
+                  {dict.fin.fx.remove}
+                  <span className="visually-hidden"> {nameOf(rule)}</span>
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">{t.historyNote}</p>
+      <Modal open={editing !== null} title={editing === "new" || editing === null ? fill(t.formTitle, { currency }) : t.editTitle} onClose={() => setEditing(null)}>
+        {editing !== null && (
+          <RuleForm
+            currency={currency}
+            existing={editing === "new" ? null : editing}
+            accounts={accounts.items}
+            onCancel={() => setEditing(null)}
+            onDone={() => {
+              setEditing(null);
+              setNotice(t.saved);
+              rules.reload();
+            }}
+          />
+        )}
+      </Modal>
+      <Modal open={removing !== null} title={t.removeTitle} onClose={() => setRemoving(null)}>
+        {removing !== null && (
+          <RemoveRule
+            rule={removing}
+            onCancel={() => setRemoving(null)}
+            onDone={() => {
+              setRemoving(null);
+              setNotice(t.removed);
+              rules.reload();
+            }}
+          />
+        )}
+      </Modal>
+    </Section>
+  );
+}
+
+function RuleForm({ currency, existing, accounts, onDone, onCancel }: { currency: string; existing: FxOverride | null; accounts: readonly Account[]; onDone: () => void; onCancel: () => void }) {
+  const { dict, locale } = useI18n();
+  const t = dict.fin.fx.rules;
+  const submit = useSubmit();
+  const options: { value: string; label: string }[] = [];
+  const seen = new Set<number>();
+  for (const a of accounts) {
+    if (a.status !== "active") continue;
+    options.push({ value: targetValue({ kind: "account", id: a.id }), label: a.name });
+    if (a.institution && !seen.has(a.institution.id)) {
+      seen.add(a.institution.id);
+      options.push({ value: targetValue({ kind: "institution", id: String(a.institution.id) }), label: fill(t.institutionOption, { name: a.institution.name }) });
+    }
+  }
+  const [target, setTarget] = useState(existing ? (existing.account ? `a:${existing.account}` : `i:${existing.institution}`) : "");
+  const [mode, setMode] = useState<FxOverride["mode"]>(existing?.mode ?? "trm_plus_percent");
+  const [valueText, setValueText] = useState(existing ? (existing.mode === "trm_plus_percent" ? fractionToPercent(existing.value) : existing.value) : "");
+  const [validFrom, setValidFrom] = useState(existing?.valid_from ?? todayBogota());
+  const [source, setSource] = useState(existing?.source ?? t.defaultSource);
+  const [touched, setTouched] = useState(false);
+  const value = mode === "trm_plus_percent" ? percentToFraction(valueText) : parseRateInput(valueText);
+  const valid = (existing !== null || target !== "") && value !== null && source.trim() !== "" && validFrom !== "";
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setTouched(true);
+    if (!valid || value === null) return;
+    const result = existing
+      ? await submit.run({ id: existing.id, mode, value, source: source.trim() }, (key) => api.patch(paths.fxOverride(existing.id), { mode, value, source: source.trim() }, { idempotencyKey: key, locale }))
+      : await submit.run({ target, currency, mode, value, validFrom, source: source.trim() }, (key) =>
+          api.post(roots.fxOverrides, { ...(target.startsWith("a:") ? { account: target.slice(2) } : { institution: toInt(target.slice(2), 1, 1_000_000) ?? 0 }), currency, mode, value, valid_from: validFrom, source: source.trim() }, { idempotencyKey: key, locale }),
+        );
+    if (result.ok) onDone();
+  }
+  return (
+    <form onSubmit={onSubmit} className="fin-form" noValidate>
+      {existing === null && <SelectField label={t.target} value={target} onChange={setTarget} options={options} placeholder={t.pickTarget} required error={touched && target === "" ? t.targetRequired : null} />}
+      <Segmented legend={t.mode} value={mode} onChange={(v) => { setMode(v as FxOverride["mode"]); setValueText(""); }} options={[{ value: "trm_plus_percent", label: t.modes.trm_plus_percent }, { value: "fixed", label: t.modes.fixed }]} />
+      <TextField
+        label={mode === "trm_plus_percent" ? t.percent : fill(t.fixed, { currency })}
+        hint={mode === "trm_plus_percent" ? t.percentHint : t.fixedHint}
+        value={valueText}
+        onChange={setValueText}
+        inputMode="decimal"
+        required
+        error={touched && value === null ? (mode === "trm_plus_percent" ? t.percentInvalid : dict.fin.fx.form.rateInvalid) : null}
+      />
+      {existing === null && <TextField label={t.validFrom} type="date" value={validFrom} onChange={setValidFrom} required />}
+      <TextField label={dict.fin.fx.form.source} hint={t.sourceHint} value={source} onChange={setSource} maxLength={300} required error={touched && source.trim() === "" ? dict.fin.errors.source_required : null} />
+      {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
+      <FormActions>
+        <button type="submit" className="button button--primary" disabled={submit.pending}>
+          {submit.pending ? dict.fin.common.saving : t.save}
+        </button>
+        <button type="button" className="button button--ghost" onClick={onCancel}>
+          {dict.common.cancel}
+        </button>
+      </FormActions>
+    </form>
+  );
+}
+
+function RemoveRule({ rule, onDone, onCancel }: { rule: FxOverride; onDone: () => void; onCancel: () => void }) {
+  const { dict } = useI18n();
+  const t = dict.fin.fx.rules;
+  const submit = useSubmit();
+  async function confirm() {
+    const result = await submit.run({ remove: rule.id }, () => api.delete(paths.fxOverride(rule.id)));
+    if (result.ok) onDone();
+  }
+  return (
+    <div className="fin-form">
+      <p>{fill(t.removeBody, { date: formatDate(rule.valid_from) })}</p>
+      {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
+      <FormActions>
+        <button type="button" className="button button--primary" onClick={confirm} disabled={submit.pending}>
+          {submit.pending ? dict.fin.common.saving : t.removeConfirm}
+        </button>
+        <button type="button" className="button button--ghost" onClick={onCancel}>
+          {dict.common.cancel}
+        </button>
+      </FormActions>
     </div>
   );
 }

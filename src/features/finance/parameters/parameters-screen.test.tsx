@@ -12,9 +12,9 @@ let query = "";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(query), useRouter: () => ({ push: () => undefined, replace: () => undefined }), usePathname: () => "/es/finanzas/configuracion/parametros" }));
 
 const CATALOG = [
-  { key: "USURY_RATE_EA", label: "Tasa de usura (consumo y ordinario, E.A.)", unit: "fraction", description: "Aviso si una tasa registrada la supera en su fecha.", seeded: false, scope: "global", value: "0.2345", valid_from: "2026-11-01", valid_to: "2026-11-30", source: "Resolución SFC 1234", gap_from: "2026-12-01" },
-  { key: "LATE_INTEREST_EA", label: "Tasa de mora (E.A.)", unit: "fraction", description: "Interés de mora de una obligación con pago extemporáneo.", seeded: false, scope: "global", value: null, valid_from: null, valid_to: null, source: null, gap_from: null },
-  { key: "UVT_VALUE", label: "UVT (valor en pesos)", unit: "amount", description: "Unidad de Valor Tributario del año.", seeded: true, scope: "user", value: "49799.00", valid_from: "2026-01-01", valid_to: null, source: "Resolución DIAN", gap_from: null },
+  { key: "USURY_RATE_EA", label: "Tasa de usura (consumo y ordinario, E.A.)", unit: "fraction", description: "Aviso si una tasa registrada la supera en su fecha.", seeded: false, scope: "global", value: "0.2345", valid_from: "2026-11-01", valid_to: "2026-11-30", source: "Resolución SFC 1234", gap_from: "2026-12-01", origin: "official", overrides_official: false, attention: null, official: { authority: "Superintendencia Financiera de Colombia (certificación mensual del IBC)", url: "https://www.datos.gov.co/d/pare-7x5i", automatic: true, note: "Conjunto abierto TIBC." } },
+  { key: "LATE_INTEREST_EA", label: "Tasa de mora (E.A.)", unit: "fraction", description: "Interés de mora de una obligación con pago extemporáneo.", seeded: false, scope: "global", value: null, valid_from: null, valid_to: null, source: null, gap_from: null, origin: null, overrides_official: false, attention: null, official: { authority: "Depende de la obligación", url: "https://www.superfinanciera.gov.co/", automatic: false, note: "La escribe el usuario con su fuente." } },
+  { key: "UVT_VALUE", label: "UVT (valor en pesos)", unit: "amount", description: "Unidad de Valor Tributario del año.", seeded: true, scope: "user", value: "49799.00", valid_from: "2026-01-01", valid_to: null, source: "Resolución DIAN", gap_from: null, origin: "user", overrides_official: true, attention: null, official: { authority: "DIAN (resolución anual, ET art. 868)", url: "https://www.dian.gov.co/", automatic: false, note: "La DIAN la fija cada año." } },
 ];
 
 let host: HTMLDivElement;
@@ -64,6 +64,44 @@ describe("parámetros Colombia", () => {
     expect(text).toContain("$49.799");
     expect(text).toContain("sin fecha final");
     expect(text).toContain("Tuyo");
+    expect(text).toContain("Oficial · descargado");
+    expect(text).toContain("Sustituye al oficial");
+    expect(text).toContain("Sin valor");
+  });
+
+  it("el detalle dice la fuente oficial, su enlace y si se descarga sola o se carga con su cita", async () => {
+    mount({
+      "GET /api/fms/v1/parameters?key=USURY_RATE_EA": { status: 200, json: [] },
+      "GET /api/fms/v1/user-parameters?key=USURY_RATE_EA": { status: 200, json: [] },
+      "GET /api/fms/v1/parameters?key=LATE_INTEREST_EA": { status: 200, json: [] },
+      "GET /api/fms/v1/user-parameters?key=LATE_INTEREST_EA": { status: 200, json: [] },
+    });
+    await wait();
+    const open = async (label: string) => {
+      const row = [...host.querySelectorAll<HTMLButtonElement>("button.params__row")].find((b) => b.textContent?.includes(label))!;
+      await act(async () => row.click());
+      await wait();
+    };
+    await open("Tasa de usura");
+    const source = host.querySelector("[data-testid=official-source]")!;
+    expect(source.textContent).toContain("Superintendencia Financiera de Colombia");
+    expect(source.textContent).toContain("Se descarga sola cada día");
+    expect(source.querySelector("a")!.getAttribute("href")).toBe("https://www.datos.gov.co/d/pare-7x5i");
+    expect(host.textContent).not.toContain("Todavía no hay un valor oficial descargado"); // ya tiene valor
+    await act(async () => host.querySelector<HTMLButtonElement>("dialog button[aria-label], dialog .modal__close, dialog button")!.click());
+  });
+
+  it("sin valor oficial no se inventa uno: el detalle manda a escribir el tuyo con su fuente", async () => {
+    mount({
+      "GET /api/fms/v1/parameters?key=LATE_INTEREST_EA": { status: 200, json: [] },
+      "GET /api/fms/v1/user-parameters?key=LATE_INTEREST_EA": { status: 200, json: [] },
+    });
+    await wait();
+    const row = [...host.querySelectorAll<HTMLButtonElement>("button.params__row")].find((b) => b.textContent?.includes("Tasa de mora"))!;
+    await act(async () => row.click());
+    await wait();
+    expect(host.textContent).toContain("Aún no hay un valor oficial cargado: escribe el tuyo con su fuente. No se inventa ninguno.");
+    expect(host.textContent).toContain("No hay una fuente descargable");
   });
 
   it("agregar un valor propio exige la fuente, manda la fracción y Idempotency-Key, y recarga", async () => {

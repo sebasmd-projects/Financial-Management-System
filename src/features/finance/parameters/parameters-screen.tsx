@@ -27,7 +27,7 @@ export function ParametersScreen() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["config-parametros"]} eyebrow={dict.nav.sections.config} back={{ href: href("pagos"), label: dict.nav.sections.pagos }} />
-      <p className="muted">{t.intro}</p>
+      <p className="hint">{t.intro}</p>
       {lateRate && (
         <Banner tone="warning">
           <p>
@@ -62,13 +62,14 @@ export function ParametersScreen() {
                       {t.source}: {p.source}
                     </span>
                   )}
-                  {p.gap_from && (
+                  {(p.gap_from || p.overrides_official) && (
                     <span className="fin-row__badges">
-                      <Badge tone="warning">{fill(t.gap, { date: formatDate(p.gap_from) })}</Badge>
+                      {p.gap_from && <Badge tone="warning">{p.attention === "ending" ? fill(t.ending, { date: formatDate(p.gap_from) }) : fill(t.gap, { date: formatDate(p.gap_from) })}</Badge>}
+                      {p.overrides_official && <Badge tone="info">{t.overrides}</Badge>}
                     </span>
                   )}
                 </span>
-                <Badge tone={p.scope === "user" ? "info" : "neutral"}>{t.scope[p.scope]}</Badge>
+                <Badge tone={p.origin === "user" ? "info" : p.origin === null ? "warning" : "neutral"}>{p.origin === null ? t.noValueBadge : t.origin[p.origin]}</Badge>
               </button>
             </li>
           ))}
@@ -109,6 +110,22 @@ export function ParameterDetail({ entry, onChanged }: { entry: ParameterCatalog;
   return (
     <div className="fin-form">
       <p className="muted">{entry.description}</p>
+      {entry.official && (
+        <div className="fin-phrase" data-testid="official-source">
+          <p>
+            <strong>{t.officialSource}:</strong> {entry.official.authority}
+          </p>
+          <p className="hint">{entry.official.automatic ? t.automatic : t.manual}</p>
+          <p className="hint">{entry.official.note}</p>
+          <p className="hint">
+            <a href={entry.official.url} target="_blank" rel="noopener noreferrer">
+              {t.openSource}
+              <span className="visually-hidden"> ({t.opensNewTab})</span>
+            </a>
+          </p>
+        </div>
+      )}
+      {entry.value === null && <Banner tone="warning">{entry.official?.automatic ? t.pendingAutomatic : t.pendingManual}</Banner>}
       <p>
         <Badge>{t.units[entry.unit]}</Badge> {entry.seeded && <Badge tone="info">{t.seeded}</Badge>}
       </p>

@@ -67,36 +67,35 @@ describe("HelpTip «(?)»", () => {
     expect(button.type).toBe("button");
     expect(button.getAttribute("aria-label")).toBe("Ayuda sobre: Día de pago");
     expect(button.getAttribute("aria-expanded")).toBe("false");
-    // El texto está siempre en el árbol (oculto) y el botón lo describe: el lector de pantalla lo anuncia sin abrirlo.
-    const tip = mounted.host.querySelector<HTMLElement>('[role="tooltip"]')!;
-    expect(tip.hidden).toBe(true);
-    expect(tip.textContent).toBe(TEXT);
-    expect(button.getAttribute("aria-describedby")).toBe(tip.id);
+    const tip = () => mounted!.host.querySelector<HTMLElement>('[role="tooltip"]');
+    expect(tip()).toBeNull();
     // Un botón nativo se activa con Enter, espacio y toque: todos terminan en `click`.
     click(button);
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(tip.hidden).toBe(false);
+    // Abierto, el botón lo describe: el lector de pantalla lo anuncia.
+    expect(tip()!.textContent).toBe(TEXT);
+    expect(button.getAttribute("aria-describedby")).toBe(tip()!.id);
     act(() => button.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     expect(button.getAttribute("aria-expanded")).toBe("false");
-    expect(tip.hidden).toBe(true);
+    expect(tip()).toBeNull();
     click(button);
     click(button);
-    expect(tip.hidden).toBe(true);
+    expect(tip()).toBeNull();
   });
 
   it("se abre con el cursor encima y con el foco del teclado, y se cierra al salir; el cursor puede pasar al texto", async () => {
     mounted = await mountScreen(<HelpTip label="Cupo" text="Máximo que puedes deber." />, {});
     const button = mounted.host.querySelector<HTMLButtonElement>("button")!;
-    const tip = mounted.host.querySelector<HTMLElement>('[role="tooltip"]')!;
+    const tip = () => mounted!.host.querySelector<HTMLElement>('[role="tooltip"]');
     const wrapper = mounted.host.querySelector<HTMLElement>(".help-tip")!;
     act(() => wrapper.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })));
-    expect(tip.hidden).toBe(false);
+    expect(tip()).not.toBeNull();
     act(() => wrapper.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body })));
-    expect(tip.hidden).toBe(true);
+    expect(tip()).toBeNull();
     act(() => button.focus());
-    expect(tip.hidden).toBe(false);
+    expect(tip()).not.toBeNull();
     act(() => button.blur());
-    expect(tip.hidden).toBe(true);
+    expect(tip()).toBeNull();
   });
 
   it("no depende del cursor: sin :hover ni title, y el campo sigue asociado a su etiqueta", async () => {
@@ -115,7 +114,7 @@ describe("HelpTip «(?)»", () => {
   it("HelpTip suelto", async () => {
     mounted = await mountScreen(<HelpTip label="Cupo" text="Máximo que puedes deber." />, {});
     click(mounted.host.querySelector("button"));
-    expect(mounted.host.querySelector<HTMLElement>('[role="tooltip"]')!.hidden).toBe(false);
+    expect(mounted.host.querySelector('[role="tooltip"]')).not.toBeNull();
   });
 });
 

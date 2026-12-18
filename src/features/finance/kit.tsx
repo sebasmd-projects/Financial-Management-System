@@ -169,8 +169,8 @@ interface BaseField {
 /**
  * «(?)» de ayuda: un botón con una explicación corta que NO ocupa lugar en la pantalla hasta que se pide. Se abre con el cursor encima,
  * con el foco del teclado y con el toque (el clic lo fija; otro clic o Esc lo cierra); el cursor puede pasar al texto sin que se cierre
- * (WCAG 1.4.13). El texto está siempre en el árbol (`role="tooltip"`, oculto) y el botón lo describe con `aria-describedby`: un lector de
- * pantalla lo anuncia al enfocar el botón aunque no se abra. Se acomoda para no salirse de la pantalla (390 px incluidos).
+ * (WCAG 1.4.13). Al abrirse, el texto es un `role="tooltip"` y el botón lo describe con `aria-describedby`; el foco lo abre, así que un lector de
+ * pantalla lo anuncia al enfocar el botón. Se acomoda para no salirse de la pantalla (390 px incluidos).
  */
 export function HelpTip({ label, text }: { label: string; text: string }) {
   const { dict } = useI18n();
@@ -182,8 +182,6 @@ export function HelpTip({ label, text }: { label: string; text: string }) {
   useLayoutEffect(() => {
     const tip = tipRef.current;
     if (!tip) return;
-    tip.style.setProperty("--tip-shift", "0px");
-    if (!open) return;
     const rect = tip.getBoundingClientRect();
     const margin = 8;
     const viewport = document.documentElement.clientWidth;
@@ -210,7 +208,7 @@ export function HelpTip({ label, text }: { label: string; text: string }) {
         type="button"
         className="help-tip__button"
         aria-expanded={open}
-        aria-describedby={id}
+        aria-describedby={open ? id : undefined}
         aria-label={dict.fin.help.helpFor.replace("{label}", label)}
         onFocus={() => setTransient(true)}
         onBlur={() => setTransient(false)}
@@ -218,9 +216,11 @@ export function HelpTip({ label, text }: { label: string; text: string }) {
       >
         <span aria-hidden="true">?</span>
       </button>
-      <span ref={tipRef} id={id} role="tooltip" className="help-tip__text" hidden={!open}>
-        {text}
-      </span>
+      {open && (
+        <span ref={tipRef} id={id} role="tooltip" className="help-tip__text">
+          {text}
+        </span>
+      )}
     </span>
   );
 }

@@ -41,7 +41,7 @@ export function AccountDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens.cuenta} back={back} />
-        <ErrorState message={account.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={account.reload} />
+        <ErrorState failure={account.failure} onRetry={account.reload} />
       </div>
     );
   }
@@ -187,7 +187,7 @@ function AccountEntries({ accountId }: { accountId: string }) {
   return (
     <Section title={dict.fin.accounts.viewEntries}>
       {entries.loading && !entries.data && <Loading />}
-      {entries.failure && <ErrorState message={dict.fin.errors.generic} onRetry={entries.reload} />}
+      {entries.failure && <ErrorState failure={entries.failure} onRetry={entries.reload} />}
       {entries.data && entries.data.results.length === 0 && <p className="muted">{dict.fin.entries.none}</p>}
       {entries.data?.results.map((entry) => (
         <EntryTable key={entry.id} entry={entry} highlightAccount={accountId} />

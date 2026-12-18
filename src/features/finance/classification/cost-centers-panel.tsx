@@ -45,7 +45,7 @@ export function CostCentersPanel() {
       {notice && <Banner tone="positive">{notice}</Banner>}
       {defaults.error && <Banner tone="negative" live="assertive">{defaults.error}</Banner>}
       {centers.loading && !centers.data && <Loading />}
-      {centers.failure && <ErrorState message={dict.fin.errors.generic} onRetry={centers.reload} />}
+      {centers.failure && <ErrorState failure={centers.failure} onRetry={centers.reload} />}
       {centers.data && centers.items.length === 0 && <Empty icon="list" title={t.emptyTitle} body={t.emptyBody} />}
       {centers.items.length > 0 && (
         <ul className="fin-list">
@@ -126,7 +126,7 @@ function Usage() {
         <TextField label={t.to} type="date" value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} />
       </div>
       {usage.loading && !usage.data && <Loading />}
-      {usage.failure && <ErrorState message={dict.fin.errors.generic} onRetry={usage.reload} />}
+      {usage.failure && <ErrorState failure={usage.failure} onRetry={usage.reload} />}
       {usage.data && usage.data.rows.length === 0 && <p className="muted">{t.usageEmpty}</p>}
       {usage.data && usage.data.rows.length > 0 && (
         <div className="table-wrap">

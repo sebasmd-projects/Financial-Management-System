@@ -33,7 +33,7 @@ export function IndicatorsScreen() {
         </button>
       </div>
       {data.loading && !data.data && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {data.data && data.data.indicators.length === 0 && <Empty icon="chart" title={t.emptyTitle} body={t.emptyBody} />}
       <ul className="fin-list" aria-busy={data.loading}>
         {data.data?.indicators.map((indicator) => {

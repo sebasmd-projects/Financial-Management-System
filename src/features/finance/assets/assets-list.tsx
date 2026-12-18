@@ -32,7 +32,7 @@ export function AssetsList() {
         <Checkbox label={t.showArchived} checked={archived} onChange={setArchived} />
       </div>
       {assets.loading && !assets.data && <Loading />}
-      {assets.failure && <ErrorState message={dict.fin.errors.generic} onRetry={assets.reload} />}
+      {assets.failure && <ErrorState failure={assets.failure} onRetry={assets.reload} />}
       {assets.data && assets.items.length === 0 && <Empty icon="wallet" title={t.emptyTitle} body={t.emptyBody} />}
       {groups.map((group) => (
         <section key={group.kind} aria-labelledby={`assets-${group.kind}`} className="fin-section">

@@ -56,7 +56,7 @@ export function CompareScreen() {
         }
       >
         {scenarios.loading && !scenarios.data && <Loading />}
-        {scenarios.failure && <ErrorState message={dict.fin.errors.generic} onRetry={scenarios.reload} />}
+        {scenarios.failure && <ErrorState failure={scenarios.failure} onRetry={scenarios.reload} />}
         {scenarios.data && list.length === 0 && (
           <Empty
             icon="chart"
@@ -113,7 +113,7 @@ export function CompareScreen() {
         ) : (
           <>
             {compare.loading && !compare.data && <Loading />}
-            {compare.failure && <ErrorState message={dict.fin.errors.generic} onRetry={compare.reload} />}
+            {compare.failure && <ErrorState failure={compare.failure} onRetry={compare.reload} />}
             {compare.data && <CompareTable data={compare.data} />}
           </>
         )}

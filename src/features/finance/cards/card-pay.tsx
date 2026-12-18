@@ -53,7 +53,7 @@ export function CardPay({ id }: { id: string }) {
     <div className="screen screen--form">
       <ScreenHeader title={dict.screens["tarjeta-pagar"]} back={back} />
       {(card.loading || statements.loading) && !card.data && <Loading />}
-      {card.failure && <ErrorState message={card.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={card.reload} />}
+      {card.failure && <ErrorState failure={card.failure} onRetry={card.reload} />}
       {saved ? (
         <>
           <Banner tone="positive">

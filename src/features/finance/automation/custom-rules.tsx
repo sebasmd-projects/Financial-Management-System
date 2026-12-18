@@ -47,8 +47,8 @@ export function CustomRules() {
       <p className="muted">{t.intro}</p>
       {notice && <Banner tone="positive">{notice}</Banner>}
       {(catalog.loading && !cat) || (rules.loading && !rules.data) ? <Loading /> : null}
-      {catalog.failure && <ErrorState message={dict.fin.errors.generic} onRetry={catalog.reload} />}
-      {rules.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rules.reload} />}
+      {catalog.failure && <ErrorState failure={catalog.failure} onRetry={catalog.reload} />}
+      {rules.failure && <ErrorState failure={rules.failure} onRetry={rules.reload} />}
       {rules.data && list.length === 0 && <Empty icon="gear" title={t.emptyTitle} body={t.emptyBody} />}
       {cat && list.length > 0 && (
         <ul className="fin-list">

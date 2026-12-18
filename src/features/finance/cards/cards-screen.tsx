@@ -40,7 +40,7 @@ export function CardList({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
       {cards.loading && !cards.data && <Loading />}
-      {cards.failure && <ErrorState message={dict.fin.errors.generic} onRetry={cards.reload} />}
+      {cards.failure && <ErrorState failure={cards.failure} onRetry={cards.reload} />}
       {cards.data && shown.length === 0 && (
         <Empty
           icon="card"

@@ -249,7 +249,7 @@ export function MovementForm() {
       )}
 
       {loading && <Loading />}
-      {accounts.failure && <ErrorState message={dict.fin.errors.generic} onRetry={accounts.reload} />}
+      {accounts.failure && <ErrorState failure={accounts.failure} onRetry={accounts.reload} />}
       <ReadOnlyBanner />
       {accounts.data && usable.length === 0 && canWrite && (
         <Empty

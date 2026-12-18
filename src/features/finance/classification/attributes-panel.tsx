@@ -30,7 +30,7 @@ export function AttributesPanel() {
         </button>
       </div>
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {list.data && items.length === 0 && <Empty icon="list" title={t.emptyTitle} body={t.emptyBody} />}
       {items.length > 0 && (
         <ul className="fin-list">

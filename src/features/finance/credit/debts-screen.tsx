@@ -59,7 +59,7 @@ export function DebtsScreen() {
       <Segmented legend={t.direction} value={direction} onChange={(v) => setDirection(v as Direction)} options={[{ value: "owed", label: t.owed }, { value: "owe", label: t.owe }]} />
       <Segmented legend={t.status} value={settled ? "settled" : "open"} onChange={(v) => setSettled(v === "settled")} options={[{ value: "open", label: t.open }, { value: "settled", label: t.settled }]} variant="chips" />
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {list.data && list.data.results.length === 0 && (
         <Empty
           icon="wallet"
@@ -170,7 +170,7 @@ function PaymentsList({ debtId }: { debtId: string }) {
   return (
     <div>
       {payments.loading && !payments.data && <Loading />}
-      {payments.failure && <ErrorState message={dict.fin.errors.generic} onRetry={payments.reload} />}
+      {payments.failure && <ErrorState failure={payments.failure} onRetry={payments.reload} />}
       {payments.data && payments.data.payments.length === 0 && <p className="muted">{t.noPayments}</p>}
       <ul className="fin-list">
         {payments.data?.payments.map((p) => (

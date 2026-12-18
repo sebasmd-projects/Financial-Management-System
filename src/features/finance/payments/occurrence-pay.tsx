@@ -68,7 +68,7 @@ export function OccurrencePay({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens["pagos-fijo-pagar"]} back={back} />
-        <ErrorState message={occurrence.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={occurrence.reload} />
+        <ErrorState failure={occurrence.failure} onRetry={occurrence.reload} />
       </div>
     );
   }

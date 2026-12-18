@@ -24,7 +24,7 @@ export function CurrenciesScreen() {
       <ScreenHeader title={dict.screens["config-monedas"]} eyebrow={dict.nav.sections.config} />
       <p className="muted">{t.intro}</p>
       {currencies.loading && !currencies.data && <Loading />}
-      {currencies.failure && <ErrorState message={dict.fin.errors.generic} onRetry={currencies.reload} />}
+      {currencies.failure && <ErrorState failure={currencies.failure} onRetry={currencies.reload} />}
       {currencies.data && (
         <Tabs label={t.tabs.label} value={tab} onChange={setTab} tabs={[{ value: "rates", label: t.tabs.rates }, { value: "consolidation", label: t.tabs.consolidation }]}>
           {tab === "rates" ? <RatesTab currencies={currencies.data} onChanged={currencies.reload} /> : <ConsolidationTab />}
@@ -70,7 +70,7 @@ function RatesTab({ currencies, onChanged }: { currencies: readonly Currency[]; 
       >
         {notice && <Banner tone="positive">{notice}</Banner>}
         {rates.loading && !rates.data && <Loading />}
-        {rates.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rates.reload} />}
+        {rates.failure && <ErrorState failure={rates.failure} onRetry={rates.reload} />}
         {rates.data && list.length === 0 && <Empty icon="wallet" title={fill(t.ratesEmptyTitle, { currency: code })} body={fill(t.ratesEmptyBody, { currency: code })} />}
         {list.length > 0 && (
           <ul className="fin-list">
@@ -216,7 +216,7 @@ function ConsolidationTab() {
         <TextField label={t.to} type="date" value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} />
       </div>
       {data.loading && !data.data && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {data.data && data.data.rows.length === 0 && <Empty icon="wallet" title={t.emptyTitle} body={t.emptyBody} />}
       {data.data && data.data.rows.length > 0 && (
         <>

@@ -32,7 +32,7 @@ export function GoalDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens["plan-meta"]} back={back} />
-        <ErrorState message={goal.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={goal.reload} />
+        <ErrorState failure={goal.failure} onRetry={goal.reload} />
       </div>
     );
   }

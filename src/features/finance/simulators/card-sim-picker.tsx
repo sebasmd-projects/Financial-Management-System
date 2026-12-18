@@ -20,7 +20,7 @@ export function CardSimulatorPicker() {
       <p className="muted">{dict.fin.sim.neverWrites}</p>
       <p className="muted">{t.intro}</p>
       {cards.loading && !cards.data && <Loading />}
-      {cards.failure && <ErrorState message={dict.fin.errors.generic} onRetry={cards.reload} />}
+      {cards.failure && <ErrorState failure={cards.failure} onRetry={cards.reload} />}
       {cards.data && cards.items.length === 0 && <Empty icon="card" title={t.emptyTitle} body={t.emptyBody} />}
       <ul className="fin-list">
         {cards.items.map((card) => (

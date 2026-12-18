@@ -50,7 +50,7 @@ export function LoanDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens.credito} back={back} />
-        <ErrorState message={loan.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={loan.reload} />
+        <ErrorState failure={loan.failure} onRetry={loan.reload} />
       </div>
     );
   }

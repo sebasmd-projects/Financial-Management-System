@@ -52,7 +52,7 @@ export function MovementDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens.movimiento} back={back} />
-        <ErrorState message={movement.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={movement.reload} />
+        <ErrorState failure={movement.failure} onRetry={movement.reload} />
       </div>
     );
   }
@@ -416,7 +416,7 @@ export function MovementEntriesScreen({ id }: { id: string }) {
       <ScreenHeader title={dict.screens["movimiento-asientos"]} back={{ href: href("movimiento", [id]), label: dict.screens.movimiento }} />
       <p className="muted">{dict.fin.entries.intro}</p>
       {entries.loading && !entries.data && <Loading />}
-      {entries.failure && <ErrorState message={entries.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={entries.reload} />}
+      {entries.failure && <ErrorState failure={entries.failure} onRetry={entries.reload} />}
       {entries.data && entries.data.entries.length === 0 && <Empty title={dict.fin.entries.none} icon="list" />}
       {entries.data?.entries.map((entry) => (
         <EntryTable key={entry.id} entry={entry} />

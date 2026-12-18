@@ -186,7 +186,7 @@ export function ImportScreen() {
       {stage === "file" && (
         <>
           {accounts.loading && !accounts.data && <Loading />}
-          {accounts.failure && <ErrorState message={dict.fin.errors.generic} onRetry={accounts.reload} />}
+          {accounts.failure && <ErrorState failure={accounts.failure} onRetry={accounts.reload} />}
           {accounts.data && usable.length === 0 && (
             <Empty
               title={t.file.noAccountsTitle}
@@ -327,7 +327,7 @@ function BatchHistory({ history, page, onPage, onUndo }: { history: ReturnType<t
   return (
     <Section title={t.title}>
       {history.loading && !history.data && <Loading />}
-      {history.failure && <ErrorState message={dict.fin.errors.generic} onRetry={history.reload} />}
+      {history.failure && <ErrorState failure={history.failure} onRetry={history.reload} />}
       {history.data && batches.length === 0 && <p className="muted">{t.empty}</p>}
       {batches.length > 0 && (
         <ul className="fin-list">
@@ -393,7 +393,7 @@ function SavedMappings() {
     <Section title={t.title}>
       <p className="muted">{t.intro}</p>
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}
       <ul className="fin-list">
         {items.map((item) => (

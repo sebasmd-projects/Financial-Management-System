@@ -80,7 +80,7 @@ function AuditList({ fixed }: { fixed?: { object: string; object_id: string } })
       </form>
 
       {data.loading && !data.data && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {data.data && entries.length === 0 && <Empty icon="list" title={filtersActive(applied) ? t.emptyFiltered : t.empty} />}
       {data.data && entries.length > 0 && (
         <>

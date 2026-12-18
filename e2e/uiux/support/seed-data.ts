@@ -25,7 +25,9 @@ export async function seedDemoData(): Promise<void> {
     await api.must("/movements", { type: "expense", amount: "185000.00", date: isoDay(-3), account_id: bank.id, category_id: food.id, description: "Mercado semanal demo" });
     await api.must("/movements", { type: "transfer", amount: "100000.00", date: isoDay(-1), account_id: bank.id, to_account_id: wallet.id, description: "Recarga de billetera demo" });
 
-    await api.must("/cards", { name: "Tarjeta Demo Uno", limit: "4000000.00", cut_day: 10, pay_day: 25, rate_type: "fixed", rate: "0.285" });
+    const card = await api.must("/cards", { name: "Tarjeta Demo Uno", limit: "4000000.00", cut_day: 10, pay_day: 25, rate_type: "fixed", rate: "0.285" });
+    // Una compra a cuotas con tarjeta: su plan sale en Créditos › Cuotas (la fila de plan de tarjeta llegó una vez como 400 y la pantalla decía «No pudimos completar la acción»).
+    await api.must(`/cards/${card.id}/purchases`, { amount: "1200000.00", date: isoDay(-3), installments: 6, category_id: food.id, description: "Compra a cuotas demo" });
     await api.must("/cards", { name: "Tarjeta Demo Dos", limit: "2500000.00", cut_day: 5, pay_day: 20, rate_type: "fixed", rate: "0.30" });
     await api.must("/cards", { name: "Tarjeta Demo Tres", limit: "1500000.00", cut_day: 28, pay_day: 12, rate_type: "variable", rate: "0.26" });
 

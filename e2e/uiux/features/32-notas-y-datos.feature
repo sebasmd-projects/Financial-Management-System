@@ -58,4 +58,5 @@ Característica: Notas y datos adicionales de un ítem (con campos sensibles)
     Cuando pulso "^Notas y datos" en la fila "Marta Prueba"
     Entonces el valor de "Marta Prueba" se ve oculto
     Cuando pulso "Mostrar PIN del portal" en la fila "Marta Prueba"
+    Y confirmo mi identidad con la contraseña de prueba si me lo piden
     Entonces veo "1234-prueba" en la lista

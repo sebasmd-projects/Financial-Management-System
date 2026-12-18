@@ -229,7 +229,7 @@ export const finCEn: typeof finCEs = {
       available: "Available",
     },
   },
-  charts: { legend: "Chart legend", viewAsTable: "View as table" },
+  charts: { legend: "Chart legend", viewAsTable: "View as table", item: "Item", filter: "Filter", noMatch: "Nothing matches the filter.", sortBy: "Sort by {name}" },
   plan: {
     tabs: "Planning sections",
     dimensions: { category: "Category", subcategory: "Subcategory", account: "Account", cost_center: "Cost center", tag: "Tag" },

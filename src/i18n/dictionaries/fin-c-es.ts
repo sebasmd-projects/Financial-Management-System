@@ -227,7 +227,7 @@ export const finCEs = {
       available: "Disponible",
     },
   },
-  charts: { legend: "Leyenda de la gráfica", viewAsTable: "Ver como tabla" },
+  charts: { legend: "Leyenda de la gráfica", viewAsTable: "Ver como tabla", item: "Concepto", filter: "Filtrar", noMatch: "Nada coincide con el filtro.", sortBy: "Ordenar por {name}" },
   plan: {
     tabs: "Secciones de planeación",
     dimensions: { category: "Categoría", subcategory: "Subcategoría", account: "Cuenta", cost_center: "Centro de costo", tag: "Etiqueta" },

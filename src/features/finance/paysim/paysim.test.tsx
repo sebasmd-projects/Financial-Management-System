@@ -42,6 +42,13 @@ const routes = {
 };
 
 describe("simulador de pagos de la tarjeta", () => {
+  it("una tarjeta sin nada por pagar (422 nothing_due) es un vacío explicado, no una alerta roja", async () => {
+    mounted = await mountScreen(<CardPaymentSimulator id={ID} />, { ...routes, [`POST /api/fms/v1/cards/${ID}/simulators/payment-strategy`]: { status: 422, json: { code: "nothing_due" } } });
+    await settle();
+    expect(mounted.visible()).toContain("No hay un extracto con algo por pagar para simular.");
+    expect(mounted.host.querySelector("[role=alert]")).toBeNull();
+    expect(mounted.host.querySelector(".empty")).not.toBeNull();
+  });
   it("compara las estrategias lado a lado, marca la más barata con texto y trae mes a mes, gráfica y supuestos", async () => {
     mounted = await mountScreen(<CardPaymentSimulator id={ID} />, routes);
     await settle();

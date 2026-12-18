@@ -15,7 +15,6 @@ export const errorsTEs = {
 export const finTEs = {
   trash: {
     title: "Papelera",
-    intro: "Lo que eliminas se queda aquí 30 días. Puedes restaurarlo con todo lo que cayó con él; pasado ese plazo se borra de verdad.",
     emptyTitle: "La papelera está vacía",
     emptyBody: "Cuando elimines algo, lo encontrarás aquí durante 30 días.",
     restore: "Restaurar",

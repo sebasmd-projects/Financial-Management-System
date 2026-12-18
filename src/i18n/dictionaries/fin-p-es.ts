@@ -30,7 +30,7 @@ export const finPEs = {
   paysim: {
     title: "Simulador de pagos",
     eyebrow: "Simulador",
-    intro: "Compara qué pasa si pagas el total, el mínimo, un valor tuyo o difieres el saldo a cuotas. Usa tu extracto real, las cuotas vigentes y las tasas con vigencia. No guarda nada.",
+    incomplete: "Elige cuánto pagar para ver la simulación.",
     pickerTitle: "¿Qué quieres simular?",
     pickerEmpty: "Registra una tarjeta o un crédito para simular sus pagos.",
     cards: "Tarjetas",
@@ -181,7 +181,6 @@ export const finPEs = {
   opening: {
     title: "Compras a cuotas vigentes",
     eyebrow: "Tarjeta",
-    intro: "Registra las compras a cuotas que hiciste antes de empezar a usar Finanzas y aún estás pagando. Así los pagos mínimos y la proyección incluyen esas cuotas. No se crea ningún gasto nuevo: la compra ocurrió antes.",
     howTitle: "Cómo cuadra con el saldo de tu tarjeta",
     how: "El saldo inicial de la tarjeta es lo que el banco decía que debías, y ya incluye el capital que falta de estas compras. Por eso el saldo inicial = saldo revolvente + capital de las compras a cuotas, y nada se cuenta dos veces.",
     reconcile: {
@@ -225,7 +224,6 @@ export const finPEs = {
     },
     import: {
       heading: "Importar varias",
-      intro: "Carga un archivo CSV o Excel con una fila por compra (columnas: fecha compra, descripción, valor original, cuotas totales, cuotas facturadas, saldo capital opcional, tasa opcional). Primero ves la vista previa; no se crea nada hasta que confirmes.",
       file: "Archivo",
       template: "Descargar plantilla",
       preview: "Ver vista previa",

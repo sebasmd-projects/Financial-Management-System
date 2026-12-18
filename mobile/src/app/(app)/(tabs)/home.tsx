@@ -126,7 +126,6 @@ export default function Home() {
 function Consolidated({ data }: { data: Summary }) {
   return (
     <Card>
-      <AppText tone="secondary">{t.consolidatedIntro}</AppText>
       <View style={styles.kpiRow}>
         <AppText tone="secondary">{t.availableToday}</AppText>
         <Money value={data.available_today} kind="titleM" />

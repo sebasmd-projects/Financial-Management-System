@@ -74,7 +74,6 @@ export const finFEs = {
     },
     prepaid: {
       title: "Intereses del periodo inicial",
-      intro: "Los intereses que el banco cobra aparte antes de la primera cuota. Son gasto «Intereses»; no bajan el capital.",
       add: "Registrar pago de intereses",
       none: "Sin pagos de intereses aparte.",
       total: "Intereses pagados aparte",

@@ -31,10 +31,11 @@ async function open(routes: Parameters<typeof mountScreen>[1], scope: Parameters
 }
 
 describe("exportar mis datos de Finanzas", () => {
-  it("explica qué trae el ZIP, avisa de que no va cifrado y no pide nada hasta que se pulsa", async () => {
+  it("avisa de que no va cifrado, sin párrafos de introducción, y no pide nada hasta que se pulsa", async () => {
     await open({ [`GET ${API}/me/export`]: NONE });
     expect(text()).toContain("Exportar mis datos de Finanzas");
-    expect(text()).toContain("finanzas.json");
+    expect(text()).not.toContain("finanzas.json:");
+    expect(text()).not.toContain("Así como puedes borrar todo");
     expect(text()).toContain("NO va cifrado");
     expect(text()).toContain("Hasta 3 exportaciones por día");
     expect(mounted?.mock.calls.map((c) => `${c.method} ${c.url}`)).toEqual([`GET ${API}/me/export`]);
@@ -108,7 +109,7 @@ describe("exportar mis datos de Finanzas", () => {
       { scope: { kind: "household", id: "h1" } },
     );
     expect(text()).toContain("Exportar los datos del hogar");
-    expect(text()).toContain("también quien solo lee");
+    expect(text()).not.toContain("también quien solo lee");
     click(button("Exportar mis datos"));
     await wait();
     expect(mounted?.mock.calls.map((c) => `${c.method} ${c.url}`)).toEqual([`GET ${API}/households/h1/export`, `POST ${API}/households/h1/export`]);

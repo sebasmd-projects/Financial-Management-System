@@ -15,7 +15,6 @@ export const errorsTEn: typeof errorsTEs = {
 export const finTEn: typeof finTEs = {
   trash: {
     title: "Trash",
-    intro: "What you delete stays here for 30 days. You can restore it with everything that went with it; after that it is deleted for good.",
     emptyTitle: "The trash is empty",
     emptyBody: "When you delete something you will find it here for 30 days.",
     restore: "Restore",

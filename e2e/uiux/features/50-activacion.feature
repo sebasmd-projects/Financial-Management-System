@@ -1,6 +1,6 @@
 # language: es
 @regression @activation @as-nuevo
-Característica: Activación de Finanzas (cuenta con 2FA que aún no activó el FMS)
+Característica: Activación de Finanzas (cuenta con 2FA que aún no activó el gestor financiero)
   Para empezar a usar Finanzas con mis datos cifrados
   como persona recién registrada con la verificación en dos pasos
   quiero aceptar los términos y activar la app

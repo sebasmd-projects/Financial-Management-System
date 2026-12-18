@@ -22,7 +22,6 @@ export function AttributesPanel() {
   const items = list.data?.results ?? [];
   return (
     <div className="fin-stack">
-      <p className="muted">{t.intro}</p>
       <div className="actions">
         <button type="button" className="button button--primary" onClick={() => setEditing("new")}>
           <Icon name="plus" size={20} />

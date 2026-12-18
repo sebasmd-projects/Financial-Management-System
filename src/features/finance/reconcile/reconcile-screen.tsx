@@ -46,7 +46,6 @@ export function ReconcileScreen({ id }: { id: string }) {
         </Banner>
       ) : (
         <>
-          <p className="muted">{t.intro}</p>
           <LastReconciliation list={history.data?.results ?? []} last={last} loading={history.loading && !history.data} onChanged={history.reload} />
           <ReconcileFlow account={a} onReconciled={history.reload} />
         </>

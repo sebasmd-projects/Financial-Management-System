@@ -150,7 +150,6 @@ export const finEn: FinDictionary = {
   },
   spent: { realCost: "Real cost", purchaseValue: "Purchase value" },
   entries: {
-    intro: "This is how it is recorded in the books. Read only.",
     none: "There are no entries yet.",
     entryNumber: "Entry no.",
     account: "Account",

@@ -52,7 +52,6 @@ export const finKEn: typeof finKEs = {
     autofilled: "This account belongs to “{name}”.",
     differentName: "This account is already “{old}”; with another name you will be asked when saving.",
     screen: {
-      intro: "The people and shops you pay or receive from. Each can have several accounts; only the last 4 digits are shown.",
       search: "Search by name or last digits",
       add: "Add counterparty",
       emptyTitle: "You have no counterparties yet",

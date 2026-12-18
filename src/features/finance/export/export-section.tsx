@@ -18,12 +18,6 @@ export function ExportSection({ scope = PERSONAL_EXPORT, id = "export" }: { scop
   return (
     <div id={id}>
     <Section title={household ? t.householdTitle : t.title}>
-      <p className="muted">{household ? t.householdIntro : t.intro}</p>
-      <ul className="muted">
-        <li>{t.contentJson}</li>
-        <li>{t.contentCsv}</li>
-        <li>{t.contentReadme}</li>
-      </ul>
       <Banner tone="warning">{t.unencrypted}</Banner>
       {state.phase === "loading" && <Loading label={t.loading} />}
       {working && state.job && (

@@ -76,7 +76,6 @@ export const finBEn: FinBDictionary = {
   split: {
     action: "Split into installments",
     title: "Split into installments",
-    intro: "Split this obligation, with no payments yet, into installments with their own dates. The amounts add up exactly to what is left; they are split in equal parts and the last one carries the difference.",
     count: "Number of installments",
     countHint: "From 2 to 24.",
     first: "First installment",
@@ -267,7 +266,6 @@ export const finBEn: FinBDictionary = {
   },
   recon: {
     action: "Reconcile",
-    intro: "Compare your account with the bank statement: tick what appears on the statement and, if the difference is zero, reconcile.",
     notReconcilable: "Only asset accounts (banks, cash and wallets) are reconciled.",
     step1: "1. Statement details",
     cutoff: "Statement cut-off date",
@@ -277,7 +275,7 @@ export const finBEn: FinBDictionary = {
     reviewing: "Reviewing…",
     step2: "2. Tick what appears on the statement",
     summaryStatement: "Statement balance",
-    summaryMarked: "Marked in FMS",
+    summaryMarked: "Marked in the finance manager",
     summaryDifference: "Difference",
     alreadyReconciled: "Already reconciled",
     candidates: "Confirmed, unreconciled transactions up to the cut-off",

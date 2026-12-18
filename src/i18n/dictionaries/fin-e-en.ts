@@ -103,7 +103,6 @@ export const finEEn = {
   },
   auto: {
     title: "Your rules",
-    intro: "Build your own rules without code: a trigger, conditions, an action and channels. Everything comes from a closed list; nothing you type is executed.",
     add: "New rule",
     emptyTitle: "You have no custom rules yet",
     emptyBody: "For example: “if a card's utilization is 70 % or more, notify me by push”. Create one and test it before turning it on.",
@@ -298,7 +297,7 @@ export const finEEn = {
   },
   shared: {
     add: "New shared purchase",
-    intro: "Split a purchase with other people: your share is an expense and the others' shares stay as receivables. Settling is a transfer, not income.",
+    help: "Record a dinner or a trip and split the cost equally, by percentage or by amount.",
     balancesTitle: "Balances by person",
     totals: "You are owed {owed} · You owe {owe}",
     balancesEmptyTitle: "Nobody owes you and you owe nobody",
@@ -308,7 +307,6 @@ export const finEEn = {
     settle: "Settle",
     purchasesTitle: "Shared purchases",
     purchasesEmptyTitle: "You have not split any purchase yet",
-    purchasesEmptyBody: "Record a dinner or a trip and split the cost equally, by percentage or by amount.",
     create: "Record the purchase",
     newPurchase: "New shared purchase",
     created: "Shared purchase recorded with {people} person(s). Your share became an expense.",

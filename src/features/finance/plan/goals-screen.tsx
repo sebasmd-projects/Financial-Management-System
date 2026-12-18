@@ -35,7 +35,6 @@ export function GoalsScreen({ tab }: { tab: GoalTab }) {
         }
       />
       <PlanTabs current={route} />
-      <p className="muted">{tab === "ahorro" ? t.introSavings : t.introObjectives}</p>
       <Checkbox label={t.showArchived} checked={archived} onChange={setArchived} />
       {goals.loading && !goals.data && <Loading />}
       {goals.failure && <ErrorState message={dict.fin.errors.generic} onRetry={goals.reload} />}

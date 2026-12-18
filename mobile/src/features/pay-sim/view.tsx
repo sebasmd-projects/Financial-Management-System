@@ -34,7 +34,6 @@ export function PaySimScreen() {
     <Screen>
       <Title>{t.title}</Title>
       <Button label={t.back} kind="ghost" onPress={() => router.back()} />
-      <AppText tone="secondary">{t.intro}</AppText>
       {cards.failure || loans.failure ? <Notice>{t.loadFailed}</Notice> : null}
       {nothing ? <AppText tone="secondary">{t.empty}</AppText> : null}
       <View style={{ gap: space[8] }} accessibilityLabel={t.pick}>

@@ -32,7 +32,6 @@ export function ReportsHome() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens.informes} eyebrow={dict.nav.sections.informes} />
-      <p className="muted">{rep.home.intro}</p>
       {catalog.failure && <ErrorState message={dict.fin.errors.generic} onRetry={catalog.reload} />}
       <ul className="rep-home">
         {keys.map((key) => {

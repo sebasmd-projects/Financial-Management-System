@@ -109,7 +109,6 @@ function CrossTransferForm({ householdId, onClose }: { householdId: string; onCl
 
   return (
     <form onSubmit={onSubmit} className="fin-form" noValidate>
-      <p className="muted">{t.intro}</p>
       <Segmented
         legend={t.direction}
         options={[

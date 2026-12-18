@@ -43,7 +43,6 @@ export const finCEn: typeof finCEs = {
     },
     late: {
       title: "Late interest",
-      intro: "Calculated on the capital of each overdue installment. It is an estimate until you adjust it to what the bank charged.",
       on: "Calculate as of",
       rate: "Late-interest rate",
       ea: "EA",
@@ -59,7 +58,6 @@ export const finCEn: typeof finCEs = {
     rates: {
       title: "Rates with validity",
       add: "Register a rate",
-      intro: "Every rate carries its source. A new current rate closes the one in force the day before and recalculates the pending installments.",
       customNotice: "This loan has a custom schedule: it is not recalculated, so it does not accept a new current rate.",
       none: "No rates registered.",
       kinds: { current: "Current", late: "Late" },
@@ -106,7 +104,6 @@ export const finCEn: typeof finCEs = {
       tables: "Amortization tables",
       emptyBody: "Register a loan to see its table, or try a simulator.",
       simulators: "Simulators",
-      simulatorsHint: "Simulators calculate and compare; they never save anything.",
     },
     debts: {
       add: "Add debt",
@@ -161,7 +158,6 @@ export const finCEn: typeof finCEs = {
     },
   },
   sim: {
-    neverWrites: "Simulators calculate and compare; they never save or change anything in your finances.",
     termProblems: { invalid: "Enter a whole number of installments (1 to 600).", too_long: "The maximum term is 600 months." },
     export: {
       label: "Export the table",
@@ -228,7 +224,6 @@ export const finCEn: typeof finCEs = {
       rows: { principal: "Principal", term: "Term (installments)", firstPayment: "First installment", totalInterest: "Total interest", totalInsurance: "Total insurance", upfrontFees: "Opening fees", totalCost: "Total cost", financialCost: "Financial cost", costEa: "All-in rate (EA)", difference: "Difference from the cheapest" },
     },
     cardPurchase: {
-      intro: "Pick the card you want to simulate an installment purchase on: you will see the installments, the interest and how much limit is left.",
       emptyTitle: "You have no cards registered",
       emptyBody: "Register a credit card to simulate installment purchases.",
       available: "Available",
@@ -299,8 +294,6 @@ export const finCEn: typeof finCEs = {
     goals: {
       add: "New goal",
       showArchived: "Show archived",
-      introSavings: "Savings goals: an emergency fund, an amount or a vacation. Progress is the balance of its account.",
-      introObjectives: "Bigger objectives: a vehicle, a home or paying off a debt. Progress is the balance of its account (or what was paid toward capital).",
       emptyTitle: "You have no goals here yet",
       emptySavingsBody: "Set a savings goal: create or link a fund and see how much to put in each month.",
       emptyObjectivesBody: "Set an objective: see how much to put in per month to reach the date.",
@@ -381,7 +374,7 @@ export const finCEn: typeof finCEs = {
     projectedLegend: "Projected (hatched bars)",
     notFoundTitle: "We do not know that report",
     notFoundBody: "Pick one from the list of reports.",
-    home: { intro: "All reports share the same filters and export to Excel, CSV and PDF. Every figure opens the transactions it adds up.", estimate: "Estimate, not advice." },
+    home: { estimate: "Estimate, not advice." },
     export: {
       title: "Export this report",
       formats: { xlsx: "Excel (.xlsx)", csv: "CSV", pdf: "PDF" },

@@ -44,7 +44,6 @@ export function CustomRules() {
         </button>
       }
     >
-      <p className="muted">{t.intro}</p>
       {notice && <Banner tone="positive">{notice}</Banner>}
       {(catalog.loading && !cat) || (rules.loading && !rules.data) ? <Loading /> : null}
       {catalog.failure && <ErrorState message={dict.fin.errors.generic} onRetry={catalog.reload} />}

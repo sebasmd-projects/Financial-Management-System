@@ -134,3 +134,12 @@ describe("dependencias y configuración", () => {
     expect(JSON.stringify(expo.plugins)).toContain('"defaultChannel":"due"');
   });
 });
+
+describe("la sigla FMS no se le muestra a nadie", () => {
+  it("ninguna cadena ni texto JSX de la app (el diccionario es.ts incluido) la lleva: se dice «gestor financiero»", () => {
+    const sigla = /\bFMS\b/;
+    const visible = (source: string) => [...source.matchAll(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0]).concat([...source.matchAll(/>([^<>{}\n]*)</g)].map((m) => m[1]));
+    expect(offenders((source) => visible(source).some((text) => sigla.test(text)))).toEqual([]);
+    expect(JSON.stringify(config)).not.toMatch(sigla);
+  });
+});

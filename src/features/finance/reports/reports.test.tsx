@@ -172,7 +172,7 @@ describe("proyección: real y proyectado sin depender del color", () => {
     const rows = [...mounted.host.querySelectorAll("tbody tr.rep-row")];
     expect(rows.map((r) => r.className)).toEqual(["rep-row rep-row--real", "rep-row rep-row--current", "rep-row rep-row--projected"]);
     expect(rows.map((r) => r.querySelector("td .badge")?.textContent)).toEqual(["Real", "En curso", "Proyectado"]);
-    const fills = [...mounted.host.querySelectorAll(".chart__rows .chart__fill")];
+    const fills = [...mounted.host.querySelectorAll(".chart__plot .chart__fill")];
     const hatched = fills.map((f) => f.classList.contains("chart__fill--hatched"));
     expect(hatched).toEqual([false, false, false, false, true, true]);
     expect(mounted.host.querySelector(".chart__legend")?.textContent).toContain("Proyectado (barras con trama)");

@@ -32,7 +32,6 @@ export function PrepaidInterestPanel({ loan, canWrite, onChanged }: { loan: Loan
         ) : undefined
       }
     >
-      <p className="muted">{t.intro}</p>
       {list.loading && !list.data && <Loading />}
       {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
       {list.data && list.data.payments.length === 0 && <p className="muted">{t.none}</p>}

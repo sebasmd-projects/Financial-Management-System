@@ -26,7 +26,6 @@ export function StatementsScreen() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.fin.stm.title} back={back} />
-      <p className="muted">{dict.fin.stm.intro}</p>
       {timeline.loading && !timeline.data && <Loading />}
       {timeline.failure && <ErrorState message={dict.fin.stm.loadError} onRetry={timeline.reload} />}
       {timeline.data && (cards.data || cards.failure) && <StatementsView timeline={timeline.data} fixedCardId={null} userCards={cards.data ?? undefined} />}

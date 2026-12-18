@@ -74,7 +74,6 @@ export const finBEs = {
   split: {
     action: "Dividir en cuotas",
     title: "Dividir en cuotas",
-    intro: "Divide esta obligación, sin pagos todavía, en cuotas con fecha propia. Los montos suman exactamente lo que falta; se reparten en partes iguales y la última lleva la diferencia.",
     count: "Número de cuotas",
     countHint: "De 2 a 24.",
     first: "Primera cuota",
@@ -265,7 +264,6 @@ export const finBEs = {
   },
   recon: {
     action: "Conciliar",
-    intro: "Compara tu cuenta con el extracto del banco: marca lo que aparece en el extracto y, si la diferencia es cero, concilia.",
     notReconcilable: "Solo se concilian cuentas de activo (bancos, efectivo y billeteras).",
     step1: "1. Datos del extracto",
     cutoff: "Fecha de corte del extracto",
@@ -275,7 +273,7 @@ export const finBEs = {
     reviewing: "Revisando…",
     step2: "2. Marca lo que aparece en el extracto",
     summaryStatement: "Saldo del extracto",
-    summaryMarked: "Marcado en FMS",
+    summaryMarked: "Marcado en el gestor financiero",
     summaryDifference: "Diferencia",
     alreadyReconciled: "Ya conciliado",
     candidates: "Movimientos confirmados sin conciliar hasta el corte",

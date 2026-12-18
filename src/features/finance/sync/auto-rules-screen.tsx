@@ -77,7 +77,6 @@ export function AutoRulesScreen() {
         }
       />
       <ReadOnlyBanner />
-      <p className="muted">{t.intro}</p>
       {note && (
         <p role="status" aria-live="polite">
           {note}

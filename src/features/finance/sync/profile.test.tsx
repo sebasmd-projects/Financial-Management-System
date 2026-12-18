@@ -22,7 +22,7 @@ describe("«Guardar mi cédula para abrir extractos PDF»", () => {
         return { status: 200, json: { document_saved: true, document_set_at: "2026-11-14T15:00:00Z" } };
       },
     });
-    expect(view.visible()).toContain("el FMS te la pedirá cada vez");
+    expect(view.visible()).toContain("el gestor financiero te la pedirá cada vez");
     const toggle = view.host.querySelector<HTMLInputElement>("input[type=checkbox]")!;
     expect(toggle.checked).toBe(false);
     click(toggle);

@@ -43,6 +43,7 @@ export function ConnectionsScreen() {
       <ScreenHeader
         title={dict.screens["config-conexiones"]}
         eyebrow={dict.nav.sections.config}
+        help={t.intro}
         actions={
           canWrite && (
             <button type="button" className="button button--primary" disabled={!catalog.data || !configured} onClick={() => setDialog({ kind: "add" })}>
@@ -53,7 +54,6 @@ export function ConnectionsScreen() {
         }
       />
       <ReadOnlyBanner />
-      <p className="muted">{t.intro}</p>
       <p className="hint">{t.mobileOnly}</p>
       {catalog.data && !configured && <Banner tone="warning">{t.notConfigured}</Banner>}
       {note && (

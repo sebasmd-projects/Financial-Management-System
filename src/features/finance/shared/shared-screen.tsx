@@ -61,6 +61,7 @@ export function SharedScreen() {
         title={dict.screens.compartidos}
         eyebrow={dict.nav.sections.movimientos}
         back={{ href: href("movimientos"), label: dict.nav.sections.movimientos }}
+        help={t.help}
         actions={
           <button type="button" className="button button--primary" onClick={() => setCreating(true)}>
             <Icon name="plus" size={20} />
@@ -68,7 +69,6 @@ export function SharedScreen() {
           </button>
         }
       />
-      <p className="muted">{t.intro}</p>
       {notice && <Banner tone="positive">{notice}</Banner>}
 
       <Section title={t.balancesTitle}>
@@ -111,7 +111,6 @@ export function SharedScreen() {
           <Empty
             icon="list"
             title={t.purchasesEmptyTitle}
-            body={t.purchasesEmptyBody}
             action={
               <button type="button" className="button button--primary" onClick={() => setCreating(true)}>
                 {t.add}

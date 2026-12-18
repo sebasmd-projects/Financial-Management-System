@@ -122,7 +122,6 @@ function CostSummary({ asset }: { asset: Asset }) {
   const tagId = asset.vehicle?.tag_id ?? null;
   return (
     <Section title={t.title}>
-      <p className="muted">{t.intro}</p>
       {summary.loading && !summary.data && <Loading />}
       {summary.failure && <ErrorState message={dict.fin.errors.generic} onRetry={summary.reload} />}
       {summary.data && summary.data.entries === 0 && <p className="muted">{t.empty}</p>}
@@ -173,7 +172,6 @@ function AnnualCosts({ asset, notice }: { asset: Asset; notice: Notice }) {
         </button>
       }
     >
-      <p className="muted">{t.costsIntro}</p>
       {costs.loading && !costs.data && <Loading />}
       {costs.failure && <ErrorState message={dict.fin.errors.generic} onRetry={costs.reload} />}
       {costs.data && list.length === 0 && <Empty icon="calendar" title={t.costsEmpty} />}

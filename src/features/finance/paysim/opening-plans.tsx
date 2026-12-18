@@ -35,7 +35,6 @@ export function OpeningPlansScreen({ id }: { id: string }) {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["tarjeta-cuotas-vigentes"]} eyebrow={card.data?.name ?? t.eyebrow} back={{ href: href("tarjeta", [id]), label: card.data?.name ?? dict.fin.paysim.backToCard }} />
-      <p className="muted">{t.intro}</p>
       {data.loading && !data.data && <Loading />}
       {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
       {data.data && (
@@ -229,7 +228,6 @@ function ImportPanel({ id, onDone }: { id: string; onDone: () => void }) {
   const ready = preview ? preview.rows.filter((r) => r.validity !== "error" && !r.reasons.includes("already_imported")).length : 0;
   return (
     <Section title={t.heading}>
-      <p className="muted">{t.intro}</p>
       <div className="actions">
         <button type="button" className="button button--ghost" onClick={() => void template()}>{t.template}</button>
       </div>

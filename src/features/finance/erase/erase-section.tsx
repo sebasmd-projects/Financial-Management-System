@@ -83,10 +83,6 @@ function EraseDialog({ onClose }: { onClose: () => void }) {
                 </p>
               </div>
             )}
-            <div>
-              <h3 className="title-s">{t.backupTitle}</h3>
-              <p className="muted">{t.backupBody}</p>
-            </div>
             {!data.blocked && <TextField label={fill(t.phraseLabel, { phrase })} hint={t.phraseHint} value={typed} onChange={setTyped} autoComplete="off" maxLength={64} required />}
           </>
         )}

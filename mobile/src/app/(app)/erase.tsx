@@ -106,10 +106,6 @@ export default function Erase() {
               <Button label={t.exportOpen} kind="secondary" onPress={() => void Linking.openURL(`${apiOrigin()}${WEB_PAGES.export}`).catch(() => undefined)} />
             </Card>
           ) : null}
-          <Card>
-            <AppText kind="titleS">{t.backupTitle}</AppText>
-            <AppText tone="secondary">{t.backupBody}</AppText>
-          </Card>
           {!p.blocked ? <Field label={t.phraseLabel(phraseFor("es", p))} value={typed} onChangeText={setTyped} autoCapitalize="characters" maxLength={64} /> : null}
           {!p.blocked ? <AppText kind="caption" tone="secondary">{t.phraseHint}</AppText> : null}
           {state.name === "failed" ? <Notice>{state.network ? es.common.network : (t.errors[state.code] ?? es.common.generic)}</Notice> : null}

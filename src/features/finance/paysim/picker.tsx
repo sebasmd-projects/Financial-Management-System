@@ -21,8 +21,6 @@ export function PaymentSimulatorPicker() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["simulador-pagos"]} eyebrow={dict.nav.sections.creditos} back={{ href: href("creditos-amortizaciones"), label: dict.screens["creditos-amortizaciones"] }} />
-      <p className="muted">{dict.fin.sim.neverWrites}</p>
-      <p className="muted">{t.intro}</p>
       {loading && <Loading />}
       {(cards.failure || loans.failure) && <ErrorState message={dict.fin.errors.generic} onRetry={() => { cards.reload(); loans.reload(); }} />}
       {!loading && cardRows.length === 0 && loanRows.length === 0 && <Empty icon="card" title={t.pickerTitle} body={t.pickerEmpty} />}

@@ -43,7 +43,6 @@ export function AmortizationsScreen() {
         </ul>
       </Section>
       <Section title={t.simulators}>
-        <p className="muted">{t.simulatorsHint}</p>
         <ul className="fin-list">
           {SIMULATOR_LINKS.map((route) => (
             <li key={route}>

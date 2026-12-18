@@ -103,7 +103,6 @@ export const finEEs = {
   },
   auto: {
     title: "Tus reglas",
-    intro: "Arma tus propias reglas sin código: un disparador, condiciones, una acción y los canales. Todo sale de una lista cerrada; nada de lo que escribas se ejecuta.",
     add: "Nueva regla",
     emptyTitle: "Aún no tienes reglas propias",
     emptyBody: "Por ejemplo: «si la utilización de una tarjeta es mayor o igual a 70 %, avísame por push». Crea una y pruébala antes de activarla.",
@@ -298,7 +297,7 @@ export const finEEs = {
   },
   shared: {
     add: "Nueva compra compartida",
-    intro: "Divide una compra con otras personas: tu parte es gasto y lo de los demás queda como una cuenta por cobrar. Saldar es una transferencia, no un ingreso.",
+    help: "Registra una cena o un viaje y reparte el costo por partes iguales, por porcentaje o por monto.",
     balancesTitle: "Saldos por persona",
     totals: "Te deben {owed} · Debes {owe}",
     balancesEmptyTitle: "Nadie te debe ni le debes",
@@ -308,7 +307,6 @@ export const finEEs = {
     settle: "Saldar",
     purchasesTitle: "Compras compartidas",
     purchasesEmptyTitle: "Aún no has dividido ninguna compra",
-    purchasesEmptyBody: "Registra una cena o un viaje y reparte el costo por partes iguales, por porcentaje o por monto.",
     create: "Registrar la compra",
     newPurchase: "Nueva compra compartida",
     created: "Compra compartida registrada con {people} persona(s). Tu parte quedó como gasto.",

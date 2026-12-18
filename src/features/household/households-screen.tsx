@@ -35,7 +35,6 @@ export function HouseholdsScreen() {
           </button>
         }
       />
-      <p className="muted">{t.intro}</p>
       {invitations > 0 && (
         <p className="fin-phrase" role="status">
           <Link href={href("hogar-invitaciones")}>{fill(t.invitationsLink, { n: String(invitations) })}</Link>

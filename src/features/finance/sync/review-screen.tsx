@@ -59,7 +59,6 @@ export function ReviewScreen() {
     <div className="screen">
       <ScreenHeader title={dict.screens["movimientos-por-revisar"]} eyebrow={dict.nav.sections.movimientos} />
       <ReadOnlyBanner />
-      <p className="muted">{t.intro}</p>
       <p role="status" aria-live="polite" className={note ? undefined : "visually-hidden"}>
         {note ?? ""}
       </p>

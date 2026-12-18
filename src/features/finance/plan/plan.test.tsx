@@ -116,7 +116,7 @@ describe("presupuestos", () => {
     expect(mounted.visible()).toContain("~$960.000");
     expect(mounted.host.querySelector("figure.chart")).toBeTruthy();
     expect(mounted.host.querySelector("figure details table")).toBeTruthy();
-    expect(mounted.host.querySelector('[aria-hidden="true"].chart__rows')).toBeTruthy();
+    expect(mounted.host.querySelector('[aria-hidden="true"].chart__plot')).toBeTruthy();
     for (const href of links) expect(href).not.toMatch(/\?|amount|000000/);
   });
 });

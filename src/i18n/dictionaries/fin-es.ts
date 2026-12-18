@@ -149,7 +149,6 @@ export const finEs = {
   } as Record<string, string>,
   spent: { realCost: "Costo real", purchaseValue: "Valor de la compra" },
   entries: {
-    intro: "Así queda registrado en los libros. Es de solo lectura.",
     none: "Todavía no hay asientos.",
     entryNumber: "Asiento n.º",
     account: "Cuenta",

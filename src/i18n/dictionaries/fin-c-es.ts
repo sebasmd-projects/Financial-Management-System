@@ -41,7 +41,6 @@ export const finCEs = {
     },
     late: {
       title: "Interés de mora",
-      intro: "Se calcula sobre el capital de cada cuota vencida. Es un estimado hasta que lo ajustes a lo que cobró el banco.",
       on: "Calcular al",
       rate: "Tasa de mora",
       ea: "E.A.",
@@ -57,7 +56,6 @@ export const finCEs = {
     rates: {
       title: "Tasas con vigencia",
       add: "Registrar una tasa",
-      intro: "Cada tasa lleva su fuente. Una tasa corriente nueva cierra la vigente el día anterior y recalcula las cuotas pendientes.",
       customNotice: "Este préstamo tiene tabla personalizada: no se recalcula, así que no admite una tasa corriente nueva.",
       none: "Sin tasas registradas.",
       kinds: { current: "Corriente", late: "De mora" },
@@ -104,7 +102,6 @@ export const finCEs = {
       tables: "Tablas de amortización",
       emptyBody: "Registra un préstamo para ver su tabla, o prueba un simulador.",
       simulators: "Simuladores",
-      simulatorsHint: "Los simuladores calculan y comparan; nunca guardan nada.",
     },
     debts: {
       add: "Agregar deuda",
@@ -159,7 +156,6 @@ export const finCEs = {
     },
   },
   sim: {
-    neverWrites: "Los simuladores calculan y comparan; nunca guardan ni cambian nada de tus finanzas.",
     termProblems: { invalid: "Escribe un número entero de cuotas (1 a 600).", too_long: "El plazo máximo es de 600 meses." },
     export: {
       label: "Exportar la tabla",
@@ -226,13 +222,12 @@ export const finCEs = {
       rows: { principal: "Capital", term: "Plazo (cuotas)", firstPayment: "Primera cuota", totalInterest: "Interés total", totalInsurance: "Seguro total", upfrontFees: "Cargos de apertura", totalCost: "Costo total", financialCost: "Costo financiero", costEa: "Tasa todo incluido (E.A.)", difference: "Diferencia frente a la más barata" },
     },
     cardPurchase: {
-      intro: "Elige la tarjeta con la que quieres simular una compra a cuotas: verás las cuotas, los intereses y cuánto cupo te queda.",
       emptyTitle: "No tienes tarjetas registradas",
       emptyBody: "Registra una tarjeta de crédito para simular compras a cuotas.",
       available: "Disponible",
     },
   },
-  charts: { legend: "Leyenda de la gráfica", viewAsTable: "Ver como tabla" },
+  charts: { legend: "Leyenda de la gráfica", viewAsTable: "Ver como tabla", item: "Concepto", filter: "Filtrar", noMatch: "Nada coincide con el filtro.", sortBy: "Ordenar por {name}" },
   plan: {
     tabs: "Secciones de planeación",
     dimensions: { category: "Categoría", subcategory: "Subcategoría", account: "Cuenta", cost_center: "Centro de costo", tag: "Etiqueta" },
@@ -297,8 +292,6 @@ export const finCEs = {
     goals: {
       add: "Nueva meta",
       showArchived: "Mostrar archivadas",
-      introSavings: "Metas de ahorro: un fondo de emergencia, un monto o unas vacaciones. El progreso es el saldo de su cuenta.",
-      introObjectives: "Objetivos mayores: un vehículo, una vivienda o pagar una deuda. El progreso es el saldo de su cuenta (o lo abonado a capital).",
       emptyTitle: "Aún no tienes metas aquí",
       emptySavingsBody: "Define una meta de ahorro: crea o enlaza un fondo y ve cuánto aportar cada mes.",
       emptyObjectivesBody: "Define un objetivo: ve cuánto aportar al mes para llegar a la fecha.",
@@ -379,7 +372,7 @@ export const finCEs = {
     projectedLegend: "Proyectado (barras con trama)",
     notFoundTitle: "No conocemos ese informe",
     notFoundBody: "Elige uno de la lista de informes.",
-    home: { intro: "Todos los informes comparten los mismos filtros y se exportan a Excel, CSV y PDF. Cada cifra abre los movimientos que suma.", estimate: "Estimación, no asesoría." },
+    home: { estimate: "Estimación, no asesoría." },
     export: {
       title: "Exportar este informe",
       formats: { xlsx: "Excel (.xlsx)", csv: "CSV", pdf: "PDF" },

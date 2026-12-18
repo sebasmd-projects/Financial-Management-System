@@ -17,8 +17,6 @@ export function CardSimulatorPicker() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["simulador-compra-tarjeta"]} eyebrow={dict.nav.sections.creditos} back={{ href: href("creditos-amortizaciones"), label: dict.screens["creditos-amortizaciones"] }} />
-      <p className="muted">{dict.fin.sim.neverWrites}</p>
-      <p className="muted">{t.intro}</p>
       {cards.loading && !cards.data && <Loading />}
       {cards.failure && <ErrorState message={dict.fin.errors.generic} onRetry={cards.reload} />}
       {cards.data && cards.items.length === 0 && <Empty icon="card" title={t.emptyTitle} body={t.emptyBody} />}

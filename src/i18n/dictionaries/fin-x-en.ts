@@ -9,7 +9,6 @@ export const errorsXEn = {
 export const finXEn = {
   stm: {
     title: "Statements",
-    intro: "Your statements month by month: closed ones are real; later ones are projected from your installments and the latest known rate.",
     noCards: "You have no cards yet",
     yourCards: "Your cards",
     noCardsBody: "Add a card to see its statements.",
@@ -69,7 +68,6 @@ export const finXEn = {
   rates: {
     title: "Rates",
     cardTitle: "Card rates",
-    intro: "A variable card changes rate over time. Each rate applies from its date and is used for each cutoff's interest. What was already billed does not change.",
     fixedNotice: "This card has a fixed rate: a single rate. Change it to variable to keep a rate history.",
     rate: "Rate (%)",
     convention: "Convention",
@@ -90,7 +88,6 @@ export const finXEn = {
     dateExists: "A rate with that date already exists. Edit it instead.",
     lastRate: "You cannot delete the card's last rate.",
     adjustments: "Suggested adjustments",
-    adjustmentsIntro: "With this rate, what the bank already billed would have been different. This is a suggestion: nothing changes by itself.",
     adjustmentInstallment: "Installment {n}, cutoff {date}",
     adjustmentRevolving: "Balance interest, cutoff {date}",
     billed: "Billed",

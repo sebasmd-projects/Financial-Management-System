@@ -60,7 +60,6 @@ export function MappingStep({ preview, onApply, onBack, busy, error, isCard = fa
   return (
     <form onSubmit={apply} className="fin-form" noValidate>
       <h2 className="title-m">{t.title}</h2>
-      <p className="muted">{t.intro}</p>
       {preview.suggested_mapping && <p className="hint">{t.suggested}</p>}
       <Section title={t.sample}>
         <Sample preview={preview} />

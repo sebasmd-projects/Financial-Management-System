@@ -173,9 +173,15 @@ export function ReportTableView({ table }: { table: ReportTable }) {
 
 const MAX_CHART_ROWS = 24;
 
+/** La marca corta del eje para una fecha: el día («15») o el mes («dic», tres letras); el texto no la lleva (se rota). */
+function axisMark(column: ReportTable["columns"][number], value: string | null, locale: Parameters<typeof formatPeriod>[1]): string | undefined {
+  if (value === null || column.kind !== "date") return undefined;
+  return column.key === "month" ? formatPeriod(periodOf(value), locale).split(" ")[0].slice(0, 3) : value.slice(8, 10);
+}
+
 /** La gráfica de una tabla (decorativa; su tabla equivalente está justo debajo). En el pronóstico, lo proyectado va con trama y rótulo. */
 function ChartFor({ table, label }: { table: ReportTable; label: string }) {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const rep = dict.fin.rep;
   const keys = chartColumns(table);
   if (keys.length === 0) return null;
@@ -187,12 +193,15 @@ function ChartFor({ table, label }: { table: ReportTable; label: string }) {
   return (
     <BarChart
       caption={rep.chartOf.replace("{table}", label)}
-      series={keys.map((key) => columnLabel(rep, table, key, key))}
+      series={keys.map((key) => columnLabel(rep, table, key, table.columns.find((c) => c.key === key)?.label ?? key))}
       hatchedLabel={projected ? rep.projectedLegend : undefined}
       rows={rows.map((row, r) => ({
         key: String(r),
         label: <Value kind={table.columns[0].kind} value={row.cells[0]} colKey={table.columns[0].key} />,
+        text: row.cells[0] === null ? "" : localizedCell(dict, table.columns[0].key, row.cells[0]),
+        short: axisMark(table.columns[0], row.cells[0], locale),
         values: indexes.map((index, s) => ({
+          raw: row.cells[index] ?? "0",
           node: row.cells[index] === null ? "—" : <Money value={row.cells[index]!} compact />,
           width: widths[s * rows.length + r],
           hatched: projected && rowPhase(table, row.cells) === "projected",

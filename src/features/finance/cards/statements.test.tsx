@@ -188,8 +188,9 @@ describe("formulario de tarjeta y de compra", () => {
     const select = byText<HTMLElement>(view.host, "label.field__label", "Tipo de tasa").closest(".field")!.querySelector("select")!;
     typeInto(select, "variable");
     expect(view.host.textContent).toContain("Recordarme actualizar la tasa");
-    click(view.host.querySelector('button[aria-label^="Ayuda sobre: Tipo de tasa"]'));
-    expect(view.host.querySelector('[role="note"]')!.textContent).toContain("Variable: la tasa cambia");
+    const helpButton = view.host.querySelector<HTMLElement>('button[aria-label^="Ayuda sobre: Tipo de tasa"]')!;
+    click(helpButton);
+    expect(document.getElementById(helpButton.getAttribute("aria-describedby")!)!.textContent).toContain("Variable: la tasa cambia");
     const inputs = [...view.host.querySelectorAll<HTMLInputElement>("dialog input.input")];
     const byLabel = (label: string) => document.getElementById(byText<HTMLLabelElement>(view!.host, "label", label).htmlFor) as HTMLInputElement;
     typeInto(byLabel("Nombre"), "Visa");

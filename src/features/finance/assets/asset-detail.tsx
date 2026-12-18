@@ -190,7 +190,6 @@ function ValuationForm({ assetId, current, onDone, onCancel }: { assetId: string
   }
   return (
     <form onSubmit={onSubmit} className="fin-form" noValidate>
-      <p className="muted">{t.intro}</p>
       <p className="hint">
         {dict.fin.assets.detail.value}: <Money value={current} />
       </p>

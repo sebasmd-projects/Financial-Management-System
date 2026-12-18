@@ -58,7 +58,6 @@ export function CounterpartiesScreen() {
         }
       />
       <ReadOnlyBanner />
-      <p className="muted">{s.intro}</p>
       {notice && <Banner tone="positive">{notice}</Banner>}
       <TextField label={s.search} value={search} onChange={setSearch} maxLength={80} />
       {parties.loading && !parties.data && <Loading />}

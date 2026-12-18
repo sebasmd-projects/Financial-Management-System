@@ -173,7 +173,6 @@ export function ImportScreen() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["cuentas-importar"]} eyebrow={dict.nav.sections.cuentas} back={{ href: href("cuentas"), label: dict.screens.cuentas }} />
-      <p className="muted">{t.intro}</p>
       <ol className="imp-steps" aria-label={t.steps.label}>
         {steps.map((step) => (
           <li key={step.id} aria-current={step.id === stage ? "step" : undefined} className={step.id === stage ? "imp-steps__current" : ""}>
@@ -212,7 +211,6 @@ export function ImportScreen() {
                 {fileError && <p className="field__error" role="alert">{fileError}</p>}
                 {file && <p className="hint">{fill(t.file.chosen, { name: file.name, size: sizeText(file.size) })}</p>}
               </div>
-              <p className="hint">{t.file.privacy}</p>
               <p>
                 <FormatGuide initial={isCard ? "card" : "account"} />
               </p>
@@ -391,7 +389,6 @@ function SavedMappings() {
   if (list.data && items.length === 0) return null;
   return (
     <Section title={t.title}>
-      <p className="muted">{t.intro}</p>
       {list.loading && !list.data && <Loading />}
       {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
       {submit.error && <Banner tone="negative" live="assertive">{submit.error}</Banner>}

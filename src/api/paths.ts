@@ -38,6 +38,7 @@ export const roots = {
   budgets: "/budgets",
   goals: "/goals",
   exchangeRates: "/exchange-rates",
+  fxOverrides: "/fx-overrides",
   imports: "/imports",
   assets: "/assets",
   costCenters: "/cost-centers",
@@ -144,11 +145,15 @@ export const paths = {
   reportExport: (key: string) => `/reports/${id(key)}/export`,
   liquidity: (params: Record<string, QueryValue> = {}) => `/liquidity${query(params)}`,
   // FMS-2b: monedas (las tasas son «pesos por unidad»: no son montos del usuario), importación, patrimonio, clasificación y auditoría.
-  // `fx/quote` no se usa: lleva el monto en la URL; la vista previa se calcula en el cliente y el servidor decide al guardar.
+  // `fx/quote` se pide SIN monto (cotiza una unidad: nada de montos en las URLs): solo interesa la tasa y de dónde sale (TRM oficial, la
+  // tuya o la regla de la tarjeta). Los pesos de la vista previa se calculan en el cliente; el servidor decide al guardar.
   currencies: () => "/currencies",
   consolidation: (params: { from?: string; to?: string } = {}) => `/currencies/consolidation${query(params)}`,
   exchangeRates: (params: Record<string, QueryValue> = {}) => `/exchange-rates${query({ page_size: 100, ...params })}`,
   exchangeRate: (rateId: string) => `/exchange-rates/${id(rateId)}`,
+  fxRate: (params: { currency: string; on: string; account?: string }) => `/fx/quote${query({ currency: params.currency, on: params.on, ...(params.account ? { account: params.account } : {}) })}`,
+  fxOverrides: () => `/fx-overrides${query({ page_size: 100 })}`,
+  fxOverride: (overrideId: string) => `/fx-overrides/${id(overrideId)}`,
   importPreview: () => "/imports/preview",
   importFormats: () => "/imports/formats",
   imports: (params: Record<string, QueryValue> = {}) => `/imports${query({ page_size: 20, ...params })}`,

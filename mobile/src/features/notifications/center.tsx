@@ -113,7 +113,8 @@ export function NotificationCenter() {
 function NoticeRow({ n, focused, busy, onRead, onSnooze, onPay }: { n: Notification; focused: boolean; busy: boolean; onRead: () => void; onSnooze: () => void; onPay: () => void }) {
   const c = useTheme();
   const pay = payAction(n);
-  const tone = n.severity === "critical" ? c.negative : n.severity === "warning" ? c.warning : c.info;
+  // Vencido y sin pagar: en rojo (riesgo de mora o de que suspendan el servicio), aunque la gravedad sea «Atención».
+  const tone = n.severity === "critical" || n.state === "overdue" ? c.negative : n.severity === "warning" ? c.warning : c.info;
   return (
     <View style={[styles.notice, { backgroundColor: c.surface, borderColor: focused ? c.primary : c.border, borderWidth: focused ? 2 : 1 }]}>
       <View accessible accessibilityLabel={`${n.is_read ? "" : `${t.unreadDot}. `}${t.severity[n.severity]}. ${n.title}. ${n.body}`} style={styles.stack}>

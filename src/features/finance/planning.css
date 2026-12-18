@@ -83,6 +83,7 @@
 .notice { align-items: flex-start; flex-wrap: wrap; }
 .notice--unread { border-left: 3px solid var(--color-primary); }
 .notice__dot { display: inline-block; width: 8px; height: 8px; margin-right: var(--space-8); border-radius: var(--radius-full); background: var(--color-primary); }
+.notice__overdue { color: var(--color-negative); font-weight: 600; }
 .notice__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 
 /* ---------- Conciliación (diseño §3.6) ---------- */

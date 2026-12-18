@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Notification } from "@/api/models";
-import { groupNotifications, isTime, offsetsText, parseOffsets, paymentTarget, timeInput, syncTarget } from "./logic";
+import { groupNotifications, isOverdueNotice, isTime, offsetsText, parseOffsets, paymentTarget, timeInput, syncTarget } from "./logic";
 
 const n = (id: string, group: Notification["group"]) => ({ id, group }) as Notification;
 
@@ -11,10 +11,18 @@ describe("avisos", () => {
     expect(groupNotifications([])).toEqual([]);
   });
   it("«Marcar pagado» solo donde hay una obligación que pagar", () => {
-    expect(paymentTarget({ object_kind: "occurrence", object_id: "o1" })).toEqual({ route: "pagos-fijo-pagar", params: ["o1"] });
-    expect(paymentTarget({ object_kind: "card", object_id: "c1" })).toEqual({ route: "tarjeta-pagar", params: ["c1"] });
-    expect(paymentTarget({ object_kind: "", object_id: null })).toBeNull();
-    expect(paymentTarget({ object_kind: "loan_installment", object_id: "i1" })).toBeNull();
+    expect(paymentTarget({ object_kind: "occurrence", object_id: "o1", actionable: true })).toEqual({ route: "pagos-fijo-pagar", params: ["o1"] });
+    expect(paymentTarget({ object_kind: "card", object_id: "c1", actionable: true })).toEqual({ route: "tarjeta-pagar", params: ["c1"] });
+    expect(paymentTarget({ object_kind: "", object_id: null, actionable: true })).toBeNull();
+    expect(paymentTarget({ object_kind: "loan_installment", object_id: "i1", actionable: true })).toBeNull();
+  });
+  it("sin nada que pagar (ya pagado, un corte, una tasa) el aviso no lleva la acción aunque apunte a un objeto", () => {
+    expect(paymentTarget({ object_kind: "occurrence", object_id: "o1", actionable: false })).toBeNull();
+    expect(paymentTarget({ object_kind: "card", object_id: "c1", actionable: false })).toBeNull();
+  });
+  it("vencido y sin pagar se reconoce por el estado del servidor", () => {
+    expect(isOverdueNotice({ state: "overdue" })).toBe(true);
+    expect(isOverdueNotice({ state: "open" })).toBe(false);
   });
   it("horas", () => {
     expect(isTime("21:00")).toBe(true);

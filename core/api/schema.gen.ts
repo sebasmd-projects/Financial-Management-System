@@ -5404,8 +5404,7 @@ export interface paths {
         };
         /**
          * El centro de avisos (los que ya se ven; las horas de silencio retrasan los de la noche): grupos hoy, esta semana y anteriores
-         * @description Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
-         *     crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+         * @description Un aviso que pedía pagar o confirmar algo que **ya se resolvió** (pagado, confirmado o descartado por otra pantalla) no se lista ni cuenta como sin leer. Uno que venció y sigue sin pagarse sale como `state=overdue` y con gravedad `warning` como mínimo. `actionable` dice si «Marcar pagado» / «Pagar» tiene algo que hacer.
          */
         get: operations["fmsNotifications"];
         put?: never;
@@ -11749,6 +11748,16 @@ export interface components {
             visible_at: string;
             is_read: boolean;
             group: components["schemas"]["GroupEnum"];
+            /**
+             * @description Lo que señala hoy: `overdue` = venció y sigue sin pagarse (la gravedad sube a «Atención» como mínimo).
+             *
+             *     * `open` - open
+             *     * `overdue` - overdue
+             *     * `resolved` - resolved
+             */
+            state: components["schemas"]["NotificationStateEnum"];
+            /** @description Solo los avisos de pago sobre algo aún abierto llevan «Marcar pagado» / «Pagar». */
+            actionable: boolean;
         };
         NotificationList: {
             /** @description Para la campana («9+» lo pone el cliente). */
@@ -11777,6 +11786,13 @@ export interface components {
          * @enum {string}
          */
         NotificationRuleKeyEnum: "card_payment" | "card_cut" | "fixed_due" | "overdue" | "loan_due" | "subscription_confirm" | "low_balance" | "renewal" | "period_start" | "budget_warning" | "budget_exceeded" | "debt_reminder" | "vehicle_due" | "maintenance_due" | "card_rate_update" | "sync_proposed" | "sync_auto_confirmed" | "sync_health";
+        /**
+         * @description * `open` - open
+         *     * `overdue` - overdue
+         *     * `resolved` - resolved
+         * @enum {string}
+         */
+        NotificationStateEnum: "open" | "overdue" | "resolved";
         NotificationsRead: {
             /** @description Sin `ids`, todas. */
             ids?: string[];

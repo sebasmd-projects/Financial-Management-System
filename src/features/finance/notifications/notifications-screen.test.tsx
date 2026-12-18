@@ -11,7 +11,7 @@ import { RulesScreen } from "./rules-screen";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => undefined, replace: () => undefined }), usePathname: () => "/es/finanzas/notificaciones" }));
 
-const N = (id: string, extra: object = {}) => ({ id, rule_key: "fixed_due", severity: "warning", title: `Aviso ${id}`, body: "Arriendo: paga $800.000 antes del 15/11.", object_kind: "occurrence", object_id: "occ-1", due_date: "2026-11-15", visible_at: "2026-11-11T13:00:00Z", is_read: false, group: "today", ...extra });
+const N = (id: string, extra: object = {}) => ({ id, rule_key: "fixed_due", severity: "warning", title: `Aviso ${id}`, body: "Arriendo: paga $800.000 antes del 15/11.", object_kind: "occurrence", object_id: "occ-1", due_date: "2026-11-15", visible_at: "2026-11-11T13:00:00Z", is_read: false, group: "today", state: "open", actionable: true, ...extra });
 const LIST = { unread: 2, results: [N("n1"), N("n2", { group: "earlier", is_read: true, object_kind: "", object_id: null })] };
 const PREFS = { quiet_start: "21:00:00", quiet_end: "07:00:00", email_enabled: false, push_enabled: false, show_amounts_outside_app: false, push_available: false, vapid_public_key: "" };
 
@@ -55,6 +55,23 @@ describe("notificaciones", () => {
     expect(pay?.getAttribute("href")).toBe("/es/finanzas/pagos/fijos/occ-1/pagar");
     // 13:00 UTC = 08:00 en Bogotá.
     expect(text).toContain("11/11/2026 08:00");
+  });
+
+  it("un aviso vencido y sin pagar sale en rojo como «Atención» con su explicación y sus acciones; uno sin nada que pagar no lleva «Marcar pagado»", async () => {
+    const late = N("late", { rule_key: "subscription_confirm", title: "¿Te cobraron VPS?", body: "Hoy tocaba $51.230.", severity: "warning", state: "overdue", due_date: "2026-12-15", visible_at: "2026-12-15T23:10:00Z" });
+    const cut = N("cut", { rule_key: "card_cut", title: "Visa corta en 2 días", severity: "info", object_kind: "card", object_id: "card-1", actionable: false });
+    mount(<NotificationsScreen />, { "GET /api/fms/v1/notifications": { status: 200, json: { unread: 2, results: [late, cut] } }, "GET /api/fms/v1/notification-prefs": { status: 200, json: PREFS } });
+    await wait();
+    const rows = [...host.querySelectorAll(".notice")];
+    const lateRow = rows.find((r) => r.textContent?.includes("¿Te cobraron VPS?"))!;
+    const cutRow = rows.find((r) => r.textContent?.includes("Visa corta"))!;
+    expect(lateRow.querySelector(".badge--negative")?.textContent).toBe("Atención");
+    expect(lateRow.textContent).not.toContain("Informativa");
+    expect(lateRow.textContent).toContain("Venció el 15/12/2026 y sigue sin pagarse");
+    expect([...lateRow.querySelectorAll("a")].some((a) => a.textContent?.startsWith("Marcar pagado"))).toBe(true);
+    expect(cutRow.querySelector(".badge--info")?.textContent).toBe("Informativa");
+    expect([...cutRow.querySelectorAll("a")].some((a) => /Marcar pagado|Pagar/.test(a.textContent ?? ""))).toBe(false);
+    expect(cutRow.textContent).toContain("Posponer"); // lo que sí puede hacerse
   });
 
   it("marcar leído y marcar todo envían Idempotency-Key y recargan la lista", async () => {

@@ -94,8 +94,8 @@ export const movement = (over: Record<string, unknown> = {}) =>
 export const notifications: S["NotificationList"] = {
   unread: 2,
   results: [
-    { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", rule_key: "fixed_due", severity: "warning", title: "Internet vence pronto", body: "Paga antes del 15/11.", object_kind: "occurrence", object_id: "55555555-5555-4555-8555-555555555555", due_date: "2026-11-15", visible_at: "2026-11-10T13:00:00Z", is_read: false, group: "today" },
-    { id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", rule_key: "card_due", severity: "critical", title: "Visa vence en 5 días", body: "Abre la aplicación.", object_kind: "card", object_id: "11111111-1111-4111-8111-111111111111", due_date: "2026-11-16", visible_at: "2026-11-09T13:00:00Z", is_read: false, group: "this_week" },
-    { id: "ffffffff-ffff-4fff-8fff-ffffffffffff", rule_key: "period_start", severity: "info", title: "Empezó noviembre", body: "9 gastos fijos.", object_kind: "", object_id: null, due_date: null, visible_at: "2026-11-01T13:00:00Z", is_read: true, group: "earlier" },
+    { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", rule_key: "fixed_due", severity: "warning", title: "Internet vence pronto", body: "Paga antes del 15/11.", object_kind: "occurrence", object_id: "55555555-5555-4555-8555-555555555555", due_date: "2026-11-15", visible_at: "2026-11-10T13:00:00Z", is_read: false, group: "today", state: "open", actionable: true },
+    { id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", rule_key: "card_due", severity: "critical", title: "Visa vence en 5 días", body: "Abre la aplicación.", object_kind: "card", object_id: "11111111-1111-4111-8111-111111111111", due_date: "2026-11-16", visible_at: "2026-11-09T13:00:00Z", is_read: false, group: "this_week", state: "open", actionable: true },
+    { id: "ffffffff-ffff-4fff-8fff-ffffffffffff", rule_key: "period_start", severity: "info", title: "Empezó noviembre", body: "9 gastos fijos.", object_kind: "", object_id: null, due_date: null, visible_at: "2026-11-01T13:00:00Z", is_read: true, group: "earlier", state: "open", actionable: false },
   ],
 } as unknown as S["NotificationList"];

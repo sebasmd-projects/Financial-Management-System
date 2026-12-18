@@ -18,7 +18,7 @@ export function PrefsPanel() {
   return (
     <Section title={t.prefsTitle}>
       {prefs.loading && !prefs.data && <Loading />}
-      {prefs.failure && <ErrorState message={dict.fin.errors.generic} onRetry={prefs.reload} />}
+      {prefs.failure && <ErrorState failure={prefs.failure} onRetry={prefs.reload} />}
       {prefs.data && <PrefsForm prefs={prefs.data} onSaved={prefs.reload} />}
     </Section>
   );

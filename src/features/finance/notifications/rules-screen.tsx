@@ -31,7 +31,7 @@ export function RulesScreen() {
     <div className="screen screen--form">
       <ScreenHeader title={dict.screens["config-reglas"]} eyebrow={dict.nav.sections.config} back={{ href: href("notificaciones"), label: dict.screens.notificaciones }} />
       {rules.loading && !rules.data && <Loading />}
-      {rules.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rules.reload} />}
+      {rules.failure && <ErrorState failure={rules.failure} onRetry={rules.reload} />}
       {rules.data && <RulesForm rules={rules.data} onSaved={rules.reload} />}
       <p className="muted">{t.rulesIntro}</p>
       <CustomRules />

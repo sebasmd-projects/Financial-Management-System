@@ -32,7 +32,7 @@ export function LoanPaymentSimulator({ id }: { id: string }) {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["credito-simulador-pagos"]} eyebrow={loan.data?.name ?? dict.fin.paysim.eyebrow} back={{ href: href("credito", [id]), label: loan.data?.name ?? dict.fin.paysim.backToLoan }} />
-      {loan.failure && <ErrorState message={dict.fin.errors.generic} onRetry={loan.reload} />}
+      {loan.failure && <ErrorState failure={loan.failure} onRetry={loan.reload} />}
       <form className="fin-form" onSubmit={(event) => event.preventDefault()} noValidate>
         <AmountField label={t.extra} hint={t.extraHint} value={input.extra} onChange={set("extra")} error={built.problem === "extra" ? dict.fin.errors.validation : null} />
         <TextField label={t.months} hint={t.monthsHint} value={input.months} onChange={set("months")} inputMode="numeric" maxLength={3} error={built.problem === "months" ? dict.fin.errors.validation : null} />

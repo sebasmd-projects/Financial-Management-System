@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/i18n/dictionaries/en";
 import { es } from "@/i18n/dictionaries/es";
 import { I18nProvider } from "@/i18n/provider";
-import { Badge, Money, Progress, Segmented, SpentFigure, TextField } from "./kit";
+import { Badge, ErrorState, Money, Progress, Segmented, SpentFigure, TextField } from "./kit";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -62,5 +62,26 @@ describe("campos accesibles", () => {
   });
   it("Badge", () => {
     expect(wrap("es", <Badge tone="info">Exenta</Badge>)).toContain("badge--info");
+  });
+});
+
+describe("ErrorState: dice qué falló según el código de la API", () => {
+  const fail = (status: number, code: string) => ({ ok: false as const, status, code, data: undefined });
+  it("un código que la web conoce se explica y no cae en el texto genérico", () => {
+    const html = wrap("es", <ErrorState failure={fail(400, "invalid_filter")} onRetry={() => undefined} />);
+    expect(html).toContain(es.fin.errors.invalid_filter);
+    expect(html).not.toContain(es.fin.errors.generic);
+    expect(html).toContain("Reintentar");
+    expect(html).not.toContain("Referencia"); // ya está dicho en llano: no hace falta la referencia
+  });
+  it("un 404 y la red tienen su texto; lo desconocido (un 5xx) cae en el genérico con una referencia corta para soporte", () => {
+    expect(wrap("es", <ErrorState failure={fail(404, "http_404")} />)).toContain(es.fin.errors.notFound);
+    expect(wrap("es", <ErrorState failure={fail(0, "network")} />)).toContain(es.fin.errors.network);
+    const html = wrap("es", <ErrorState failure={fail(500, "http_500")} />);
+    expect(html).toContain(es.fin.errors.generic);
+    expect(html).toContain("Referencia: 500 http_500");
+  });
+  it("en inglés usa el diccionario en inglés", () => {
+    expect(wrap("en", <ErrorState failure={fail(429, "throttled")} />)).toContain(en.fin.errors.tooMany);
   });
 });

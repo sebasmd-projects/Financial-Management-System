@@ -8,6 +8,7 @@ import type { RouteId } from "@/nav/routes";
 import { Icon } from "@/ui/icons";
 import { useAll, useHref } from "../hooks";
 import { Empty, ErrorState, Loading, Money, ScreenHeader, Section } from "../kit";
+import { AddCreditAction } from "./add-credit-action";
 import { CreditTabs } from "./credit-tabs";
 
 const SIMULATOR_LINKS: readonly RouteId[] = ["simulador-amortizacion", "simulador-tasas", "simulador-abono-extra", "simulador-comparar", "simulador-compra-tarjeta"];
@@ -24,8 +25,8 @@ export function AmortizationsScreen() {
       <CreditTabs current="creditos-amortizaciones" />
       <Section title={t.tables}>
         {loans.loading && !loans.data && <Loading />}
-        {loans.failure && <ErrorState message={dict.fin.errors.generic} onRetry={loans.reload} />}
-        {loans.data && loans.items.length === 0 && <Empty icon="loan" title={dict.fin.loans.emptyTitle} body={t.emptyBody} />}
+        {loans.failure && <ErrorState failure={loans.failure} onRetry={loans.reload} />}
+        {loans.data && loans.items.length === 0 && <Empty icon="loan" title={dict.fin.loans.emptyTitle} body={t.emptyBody} action={<AddCreditAction />} />}
         <ul className="fin-list">
           {loans.items.map((loan) => (
             <li key={loan.id}>

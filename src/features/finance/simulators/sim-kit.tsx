@@ -11,7 +11,7 @@ import { todayBogota } from "@/lib/dates";
 import { useI18n } from "@/i18n/provider";
 import { ConventionSelect } from "../conventions";
 import { useHref } from "../hooks";
-import { Banner, ErrorState, Loading, ScreenHeader, TextField } from "../kit";
+import { Banner, Empty, ErrorState, Loading, ScreenHeader, TextField } from "../kit";
 import type { RouteId } from "@/nav/routes";
 
 const DEBOUNCE_MS = 350;
@@ -63,9 +63,13 @@ export function SimulatorShell({ route, children }: { route: RouteId; children: 
 }
 
 /** El estado del resultado: en blanco con la indicación, cargando, o el error del servidor dicho con palabras. */
+/** Respuestas 4xx que NO son un fallo sino «no hay nada que simular todavía»: se pintan como un vacío, no como un error en rojo. */
+const NOTHING_TO_SIMULATE = new Set(["nothing_due"]);
+
 export function SimulationStatus({ sim, incomplete }: { sim: Simulation<unknown>; incomplete: string }) {
   const { dict } = useI18n();
   if (sim.idle) return <p className="muted" role="status">{incomplete}</p>;
+  if (sim.failure && NOTHING_TO_SIMULATE.has(sim.failure.code)) return <Empty icon="card" title={errorText(sim.failure, dict.fin.errors)} />;
   if (sim.failure) {
     return sim.failure.status === 0 || sim.failure.status >= 500 ? <ErrorState message={errorText(sim.failure, dict.fin.errors)} /> : <Banner tone="negative" live="assertive">{errorText(sim.failure, dict.fin.errors)}</Banner>;
   }

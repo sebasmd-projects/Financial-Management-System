@@ -123,7 +123,7 @@ function CostSummary({ asset }: { asset: Asset }) {
   return (
     <Section title={t.title}>
       {summary.loading && !summary.data && <Loading />}
-      {summary.failure && <ErrorState message={dict.fin.errors.generic} onRetry={summary.reload} />}
+      {summary.failure && <ErrorState failure={summary.failure} onRetry={summary.reload} />}
       {summary.data && summary.data.entries === 0 && <p className="muted">{t.empty}</p>}
       {summary.data && summary.data.entries > 0 && (
         <>
@@ -173,7 +173,7 @@ function AnnualCosts({ asset, notice }: { asset: Asset; notice: Notice }) {
       }
     >
       {costs.loading && !costs.data && <Loading />}
-      {costs.failure && <ErrorState message={dict.fin.errors.generic} onRetry={costs.reload} />}
+      {costs.failure && <ErrorState failure={costs.failure} onRetry={costs.reload} />}
       {costs.data && list.length === 0 && <Empty icon="calendar" title={t.costsEmpty} />}
       {list.length > 0 && (
         <ul className="fin-list">
@@ -278,7 +278,7 @@ function MaintenanceList({ asset, vehicle, notice, onChanged, onOdometer }: { as
       }
     >
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {list.data && items.length === 0 && <Empty icon="calendar" title={t.maintenanceEmpty} />}
       {items.length > 0 && <p className="hint">{fill(t.odometerHint, { km: formatKm(vehicle.odometer_km) })} <button type="button" className="button button--ghost" onClick={onOdometer}>{t.updateOdometer}</button></p>}
       {toDo.length > 0 && (
@@ -400,7 +400,7 @@ function RecordHistory({ id }: { id: string }) {
   const t = dict.fin.assets.vehicle;
   const records = useResource<MaintenanceRecord[]>(paths.maintenanceRecords(id));
   if (records.loading && !records.data) return <Loading />;
-  if (records.failure) return <ErrorState message={dict.fin.errors.generic} onRetry={records.reload} />;
+  if (records.failure) return <ErrorState failure={records.failure} onRetry={records.reload} />;
   if ((records.data ?? []).length === 0) return <p className="muted">{t.historyEmpty}</p>;
   return (
     <ul className="fin-list">

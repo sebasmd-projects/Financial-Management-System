@@ -43,7 +43,7 @@ export function SubscriptionsScreen() {
         }
       />
       {data.loading && !s && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {s && s.items.length === 0 && s.to_confirm.length === 0 && <Empty icon="calendar-check" title={t.emptyTitle} body={t.emptyBody} action={<Link className="button button--primary" href={href("pagos-recurrencia-nueva")}>{t.add}</Link>} />}
       {s && s.items.length > 0 && (
         <dl className="fin-kpis">

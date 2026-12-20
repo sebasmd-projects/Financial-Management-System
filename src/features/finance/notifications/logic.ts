@@ -8,9 +8,12 @@ export function groupNotifications(items: readonly Notification[]): { group: (ty
   return GROUP_ORDER.map((group) => ({ group, items: items.filter((n) => n.group === group) })).filter((g) => g.items.length > 0);
 }
 
-/** «Marcar pagado» es el pago de la ocurrencia a la que apunta el aviso; una tarjeta lleva a pagar la tarjeta. Sin objeto, nada. */
-export function paymentTarget(n: Pick<Notification, "object_kind" | "object_id">): Target | null {
-  if (!n.object_id) return null;
+/**
+ * «Marcar pagado» es el pago de la ocurrencia a la que apunta el aviso; una tarjeta lleva a pagar la tarjeta. Sin objeto, nada, y nada
+ * tampoco si el servidor dice que ya no hay nada que pagar (`actionable`: un corte de tarjeta o lo ya pagado no llevan la acción).
+ */
+export function paymentTarget(n: Pick<Notification, "object_kind" | "object_id" | "actionable">): Target | null {
+  if (!n.object_id || !n.actionable) return null;
   if (n.object_kind === "occurrence") return { route: "pagos-fijo-pagar", params: [n.object_id] };
   if (n.object_kind === "card") return { route: "tarjeta-pagar", params: [n.object_id] };
   return null;
@@ -50,4 +53,9 @@ export function parseOffsets(text: string): number[] | null {
 
 export function offsetsText(offsets: readonly number[]): string {
   return offsets.join(", ");
+}
+
+/** Un aviso de pago que venció y sigue sin pagarse: se pinta en rojo (riesgo de mora o de que corten el servicio), no como informativo. */
+export function isOverdueNotice(n: Pick<Notification, "state">): boolean {
+  return n.state === "overdue";
 }

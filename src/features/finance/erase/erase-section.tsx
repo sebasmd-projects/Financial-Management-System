@@ -88,7 +88,14 @@ function EraseDialog({ onClose }: { onClose: () => void }) {
         )}
         {submit.error && (
           <Banner tone="negative" live="assertive">
-            {submit.error}
+            <p>{submit.error}</p>
+            {/* Todo se hace en una sola transacción: si el servidor falla, no se borró nada (sin red no lo sabemos: ahí no se afirma). */}
+            {submit.errorCode !== null && submit.errorCode !== "network" && submit.errorCode !== "household_owner" && <p>{t.nothingErased}</p>}
+            {submit.errorCode !== null && /^http_\d+$/.test(submit.errorCode) && (
+              <p className="muted">
+                {dict.fin.errors.reference}: {submit.errorCode}
+              </p>
+            )}
           </Banner>
         )}
         <FormActions>

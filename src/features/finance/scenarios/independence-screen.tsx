@@ -70,7 +70,7 @@ export function IndependenceScreen() {
       </form>
 
       {request && result.loading && !d && <Loading />}
-      {request && result.failure && <ErrorState message={result.failure.code === "invalid_independence_inputs" ? dict.fin.errors.invalid_independence_inputs : dict.fin.errors.generic} onRetry={result.reload} />}
+      {request && result.failure && <ErrorState failure={result.failure} onRetry={result.reload} />}
       {d && <Result d={d} locale={locale} />}
     </div>
   );

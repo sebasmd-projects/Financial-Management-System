@@ -18779,9 +18779,11 @@ paths:
   /api/fms/v1/notifications:
     get:
       operationId: fmsNotifications
-      description: |-
-        Base de los endpoints de **datos** financieros: segundo factor verificado y perfil activado (``permissions.FmsReady``). Los que
-        crean usan ``idempotent``: exigen ``Idempotency-Key``; repetirla devuelve el original (200).
+      description: Un aviso que pedía pagar o confirmar algo que **ya se resolvió**
+        (pagado, confirmado o descartado por otra pantalla) no se lista ni cuenta
+        como sin leer. Uno que venció y sigue sin pagarse sale como `state=overdue`
+        y con gravedad `warning` como mínimo. `actionable` dice si «Marcar pagado»
+        / «Pagar» tiene algo que hacer.
       summary: 'El centro de avisos (los que ya se ven; las horas de silencio retrasan
         los de la noche): grupos hoy, esta semana y anteriores'
       parameters:
@@ -33517,7 +33519,21 @@ components:
           type: boolean
         group:
           $ref: '#/components/schemas/GroupEnum'
+        state:
+          allOf:
+          - $ref: '#/components/schemas/NotificationStateEnum'
+          description: |-
+            Lo que señala hoy: `overdue` = venció y sigue sin pagarse (la gravedad sube a «Atención» como mínimo).
+
+            * `open` - open
+            * `overdue` - overdue
+            * `resolved` - resolved
+        actionable:
+          type: boolean
+          description: Solo los avisos de pago sobre algo aún abierto llevan «Marcar
+            pagado» / «Pagar».
       required:
+      - actionable
       - body
       - due_date
       - group
@@ -33527,6 +33543,7 @@ components:
       - object_kind
       - rule_key
       - severity
+      - state
       - title
       - visible_at
     NotificationList:
@@ -33582,6 +33599,16 @@ components:
         * `sync_proposed` - sync_proposed
         * `sync_auto_confirmed` - sync_auto_confirmed
         * `sync_health` - sync_health
+    NotificationStateEnum:
+      enum:
+      - open
+      - overdue
+      - resolved
+      type: string
+      description: |-
+        * `open` - open
+        * `overdue` - overdue
+        * `resolved` - resolved
     NotificationsRead:
       type: object
       properties:

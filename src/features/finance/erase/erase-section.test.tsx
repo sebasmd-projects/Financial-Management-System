@@ -109,6 +109,17 @@ describe("borrar todos mis datos de Finanzas", () => {
     expect(load).not.toHaveBeenCalledWith({ quiet: true });
   });
 
+  it("un 500 del servidor dice que no se borró nada y deja una referencia; la sesión no se toca", async () => {
+    await open({ [PREVIEW_URL]: { status: 200, json: PREVIEW }, [ERASE_URL]: { status: 500, json: {} } });
+    typeInto(field(), "BORRAR MIS FINANZAS");
+    click(submit());
+    await wait();
+    expect(dialog()).toContain("No pudimos completar la acción");
+    expect(dialog()).toContain("No se borró nada");
+    expect(dialog()).toContain("Referencia: http_500");
+    expect(load).not.toHaveBeenCalledWith({ quiet: true });
+  });
+
   it("«Exportar primero» usa el mismo export de Finanzas (ZIP): lo pide y, al estar listo, lo baja solo", async () => {
     const ready = { id: "j1", household_id: null, status: "ready", progress: 100, step: "done", error_code: "", created_at: "2026-11-16T10:00:00Z", finished_at: null, expires_at: null, size: 10, download_url: "/api/fms/v1/me/export/j1/download?t=tk", download_expires_at: null };
     await open({

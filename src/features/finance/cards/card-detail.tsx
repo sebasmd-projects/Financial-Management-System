@@ -43,7 +43,7 @@ export function CardDetail({ id }: { id: string }) {
     return (
       <div className="screen">
         <ScreenHeader title={dict.screens.tarjeta} back={back} />
-        <ErrorState message={card.failure?.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={card.reload} />
+        <ErrorState failure={card.failure} onRetry={card.reload} />
       </div>
     );
   }
@@ -156,7 +156,7 @@ export function CardDetail({ id }: { id: string }) {
 
       <Section title={t.pendingPlans}>
         {plans.loading && !plans.data && <Loading />}
-        {plans.failure && <ErrorState message={dict.fin.errors.generic} onRetry={plans.reload} />}
+        {plans.failure && <ErrorState failure={plans.failure} onRetry={plans.reload} />}
         {plans.data && plans.data.length === 0 && <Empty icon="card" title={t.noPlans} />}
         {plans.data && plans.data.length > 0 && (
           <ul className="fin-list">

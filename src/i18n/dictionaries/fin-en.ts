@@ -32,6 +32,8 @@ export const finEn: FinDictionary = {
     ...errorsPEn,
     ...errorsKEn,
     generic: "We could not complete the action. Please try again in a moment.",
+    reference: "Reference",
+    invalid_page: "That results page does not exist. Go back to the first one and try again.",
     network: "There is no connection to the server. Check your network and try again: nothing will be duplicated.",
     csrf: "We could not validate the request. Reload the page and try again.",
     forbidden: "Your session is not allowed to do this. Sign in again or verify your second factor.",

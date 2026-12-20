@@ -212,6 +212,8 @@ export const finBEs = {
     snoozed: "Pospuesto: vuelve a verse mañana.",
     markPaid: "Marcar pagado",
     pay: "Pagar",
+    overdueNote: "Venció el {date} y sigue sin pagarse: paga cuanto antes para evitar recargos por mora o que suspendan el servicio.",
+    overdueNoteNoDate: "Sigue sin pagarse: paga cuanto antes para evitar recargos por mora o que suspendan el servicio.",
     groups: { today: "Hoy", this_week: "Esta semana", earlier: "Anteriores" } as Record<string, string>,
     severity: { info: "Informativa", warning: "Atención", critical: "Urgente" } as Record<string, string>,
     unreadDot: "Sin leer",

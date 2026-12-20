@@ -69,5 +69,6 @@ export const finUEs = {
     phraseHint: "Después te pediremos confirmar tu contraseña o tu código.",
     confirm: "Borrar todo definitivamente",
     working: "Borrando…",
+    nothingErased: "No se borró nada: si algo falla, el borrado se deshace entero. Puedes reintentarlo; si sigue fallando, anota la referencia de abajo.",
   },
 };

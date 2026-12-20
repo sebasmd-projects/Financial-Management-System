@@ -51,7 +51,7 @@ export function FixedExpensesScreen() {
       </p>
 
       {data.loading && !f && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {f && total === 0 && f.not_this_month.length === 0 && (
         <Empty
           icon="calendar-check"

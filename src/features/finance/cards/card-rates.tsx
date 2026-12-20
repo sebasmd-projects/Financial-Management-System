@@ -45,9 +45,9 @@ export function CardRatesScreen({ id }: { id: string }) {
   return (
     <div className="screen">
       <ScreenHeader title={t.cardTitle} eyebrow={card.data?.name} back={back} />
-      {card.failure && <ErrorState message={card.failure.status === 404 ? dict.fin.errors.notFound : dict.fin.errors.generic} onRetry={card.reload} />}
+      {card.failure && <ErrorState failure={card.failure} onRetry={card.reload} />}
       {rates.loading && !rates.data && <Loading />}
-      {rates.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rates.reload} />}
+      {rates.failure && <ErrorState failure={rates.failure} onRetry={rates.reload} />}
       {rates.data && !variable && <Banner tone="warning">{t.fixedNotice}</Banner>}
       {rates.data?.rate_outdated && <Banner tone="warning">{t.outdated}</Banner>}
       {notice && <Banner tone="positive">{notice}</Banner>}
@@ -265,7 +265,7 @@ export function FeesPanel({ cardId }: { cardId: string }) {
       }
     >
       {fees.loading && !fees.data && <Loading />}
-      {fees.failure && <ErrorState message={dict.fin.errors.generic} onRetry={fees.reload} />}
+      {fees.failure && <ErrorState failure={fees.failure} onRetry={fees.reload} />}
       {fees.data && sorted.length === 0 && <p className="muted">{t.none}</p>}
       <ul className="fin-list">
         {sorted.map((fee) => (

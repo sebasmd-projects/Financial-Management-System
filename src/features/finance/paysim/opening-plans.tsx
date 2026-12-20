@@ -36,7 +36,7 @@ export function OpeningPlansScreen({ id }: { id: string }) {
     <div className="screen">
       <ScreenHeader title={dict.screens["tarjeta-cuotas-vigentes"]} eyebrow={card.data?.name ?? t.eyebrow} back={{ href: href("tarjeta", [id]), label: card.data?.name ?? dict.fin.paysim.backToCard }} />
       {data.loading && !data.data && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {data.data && (
         <>
           <Reconciliation recon={data.data.reconciliation} />

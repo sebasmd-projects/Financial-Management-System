@@ -11,7 +11,7 @@ import { Icon } from "@/ui/icons";
 import { fill } from "../helpers";
 import { useHref, useResource, useSubmit } from "../hooks";
 import { Badge, Banner, Empty, ErrorState, Loading, ScreenHeader, Section, Segmented, SelectField } from "../kit";
-import { groupNotifications, paymentTarget, syncTarget } from "./logic";
+import { groupNotifications, isOverdueNotice, paymentTarget, syncTarget } from "./logic";
 import { PrefsPanel } from "./prefs-panel";
 
 /** Centro de notificaciones (`/notificaciones`, diseño §3.16): grupos Hoy / Esta semana / Anteriores, leído, posponer y preferencias. */
@@ -96,6 +96,7 @@ function NoticeRow({ notification: n, onChanged }: { notification: Notification;
   const submit = useSubmit();
   const pay = paymentTarget(n);
   const review = syncTarget(n);
+  const overdue = isOverdueNotice(n);
 
   async function markRead() {
     const body = { ids: [n.id] };
@@ -121,8 +122,9 @@ function NoticeRow({ notification: n, onChanged }: { notification: Notification;
         </span>
         <span className="fin-row__sub">{n.body}</span>
         <span className="fin-row__sub muted">
-          <Badge tone={SEVERITY_TONE[n.severity]}>{t.severity[n.severity]}</Badge> {formatDate(n.visible_at)} {formatTime(n.visible_at)}
+          <Badge tone={overdue ? "negative" : SEVERITY_TONE[n.severity]}>{t.severity[n.severity]}</Badge> {formatDate(n.visible_at)} {formatTime(n.visible_at)}
         </span>
+        {overdue && <span className="fin-row__sub notice__overdue">{n.due_date ? fill(t.overdueNote, { date: formatDate(n.due_date) }) : t.overdueNoteNoDate}</span>}
         {submit.error && (
           <span className="field__error" role="alert">
             {submit.error}

@@ -61,7 +61,7 @@ export function CounterpartiesScreen() {
       {notice && <Banner tone="positive">{notice}</Banner>}
       <TextField label={s.search} value={search} onChange={setSearch} maxLength={80} />
       {parties.loading && !parties.data && <Loading />}
-      {parties.failure && <ErrorState message={dict.fin.errors.generic} onRetry={parties.reload} />}
+      {parties.failure && <ErrorState failure={parties.failure} onRetry={parties.reload} />}
       {parties.data && parties.items.length === 0 && <Empty title={s.emptyTitle} body={s.emptyBody} icon="list" />}
       {parties.items.length > 0 && items.length === 0 && <p className="muted">{s.noResults}</p>}
       <ul className="fin-list">

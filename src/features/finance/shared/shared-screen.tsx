@@ -73,7 +73,7 @@ export function SharedScreen() {
 
       <Section title={t.balancesTitle}>
         {balances.loading && !balances.data && <Loading />}
-        {balances.failure && <ErrorState message={dict.fin.errors.generic} onRetry={balances.reload} />}
+        {balances.failure && <ErrorState failure={balances.failure} onRetry={balances.reload} />}
         {balances.data && (
           <>
             {people.length > 0 && (
@@ -106,7 +106,7 @@ export function SharedScreen() {
 
       <Section title={t.purchasesTitle}>
         {purchases.loading && !purchases.data && <Loading />}
-        {purchases.failure && <ErrorState message={dict.fin.errors.generic} onRetry={purchases.reload} />}
+        {purchases.failure && <ErrorState failure={purchases.failure} onRetry={purchases.reload} />}
         {purchases.data && list.length === 0 && (
           <Empty
             icon="list"

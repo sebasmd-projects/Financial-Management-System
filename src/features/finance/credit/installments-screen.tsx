@@ -11,6 +11,7 @@ import { relativeDays } from "../helpers";
 import { useHref, useResource } from "../hooks";
 import { Badge, Empty, ErrorState, Loading, Money, Pager, ScreenHeader, Segmented } from "../kit";
 import { AmountOrPending } from "../uvr/pending";
+import { AddCreditAction } from "./add-credit-action";
 import { CreditTabs } from "./credit-tabs";
 
 type State = "open" | "overdue" | "paid" | "all";
@@ -41,8 +42,8 @@ export function InstallmentsScreen() {
         variant="chips"
       />
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
-      {list.data && list.data.results.length === 0 && <Empty icon="loan" title={t.emptyTitle} body={t.emptyBody} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
+      {list.data && list.data.results.length === 0 && <Empty icon="loan" title={t.emptyTitle} body={t.emptyBody} action={<AddCreditAction />} />}
       <ul className="fin-list" aria-busy={list.loading}>
         {list.data?.results.map((row) => {
           const target = row.kind === "loan" ? href("credito", [row.obligation_id]) : href("tarjeta", [row.obligation_id]);

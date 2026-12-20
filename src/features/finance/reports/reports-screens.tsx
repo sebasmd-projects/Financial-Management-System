@@ -32,7 +32,7 @@ export function ReportsHome() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens.informes} eyebrow={dict.nav.sections.informes} />
-      {catalog.failure && <ErrorState message={dict.fin.errors.generic} onRetry={catalog.reload} />}
+      {catalog.failure && <ErrorState failure={catalog.failure} onRetry={catalog.reload} />}
       <ul className="rep-home">
         {keys.map((key) => {
           const target = reportRoute(key);

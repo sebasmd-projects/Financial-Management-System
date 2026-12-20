@@ -25,7 +25,7 @@ export function TrashScreen() {
       <ReadOnlyBanner />
       {note && <p role="status">{note}</p>}
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {list.data && list.data.length === 0 && <Empty title={t.emptyTitle} body={t.emptyBody} icon="trash" />}
       {list.data && list.data.length > 0 && (
         <ul className="fin-list" aria-label={t.title}>

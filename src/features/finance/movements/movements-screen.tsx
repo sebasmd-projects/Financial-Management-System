@@ -155,7 +155,7 @@ export function MovementsScreen({ preset, routeId }: { preset: MovementsPreset; 
       )}
 
       {list.loading && !list.data && <Loading />}
-      {list.failure && <ErrorState message={dict.fin.errors.generic} onRetry={list.reload} />}
+      {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}
       {list.data && groups.length === 0 && (
         <Empty
           title={activeFilters > 0 || hasDrill ? t.noMatchTitle : fillPeriod(t.emptyTitle, formatPeriod(period, locale))}

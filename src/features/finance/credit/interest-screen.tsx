@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/provider";
 import { useResource } from "../hooks";
 import { useConventionLabel } from "../conventions";
 import { Badge, Empty, ErrorState, Loading, Money, ScreenHeader, Section, TextField } from "../kit";
+import { AddCreditAction } from "./add-credit-action";
 import { CreditTabs } from "./credit-tabs";
 import { AmountOrPending, IndexNoticeBanner } from "../uvr/pending";
 import { UsuryNote } from "./notes";
@@ -33,9 +34,9 @@ export function InterestScreen() {
         <TextField label={t.to} type="date" value={to} onChange={setTo} />
       </div>
       {data.loading && !d && <Loading />}
-      {data.failure && <ErrorState message={dict.fin.errors.generic} onRetry={data.reload} />}
+      {data.failure && <ErrorState failure={data.failure} onRetry={data.reload} />}
       {d && <IndexNoticeBanner notices={d.notices} />}
-      {d && d.rows.length === 0 && d.obligations.length === 0 && <Empty icon="loan" title={t.emptyTitle} body={t.emptyBody} />}
+      {d && d.rows.length === 0 && d.obligations.length === 0 && <Empty icon="loan" title={t.emptyTitle} body={t.emptyBody} action={<AddCreditAction />} />}
       {d && (d.rows.length > 0 || d.obligations.length > 0) && (
         <>
           <section className="fin-card" aria-label={t.totals}>

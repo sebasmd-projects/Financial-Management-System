@@ -44,7 +44,7 @@ export function LoansScreen() {
       <CreditTabs current="creditos" />
       {aboveUsury && <Banner tone="warning">{dict.fin.usury.created}</Banner>}
       {loans.loading && !loans.data && <Loading />}
-      {loans.failure && <ErrorState message={dict.fin.errors.generic} onRetry={loans.reload} />}
+      {loans.failure && <ErrorState failure={loans.failure} onRetry={loans.reload} />}
       {loans.data && shown.length === 0 && (
         <Empty
           icon="loan"

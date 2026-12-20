@@ -214,6 +214,8 @@ export const finBEn: FinBDictionary = {
     snoozed: "Snoozed: it comes back tomorrow.",
     markPaid: "Mark as paid",
     pay: "Pay",
+    overdueNote: "It was due on {date} and is still unpaid: pay soon to avoid late fees or a service suspension.",
+    overdueNoteNoDate: "Still unpaid: pay soon to avoid late fees or a service suspension.",
     groups: { today: "Today", this_week: "This week", earlier: "Earlier" } as Record<string, string>,
     severity: { info: "Info", warning: "Attention", critical: "Urgent" } as Record<string, string>,
     unreadDot: "Unread",

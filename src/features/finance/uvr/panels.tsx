@@ -58,7 +58,7 @@ export function ValuationPanel({ loan, on, onOn, valuation, onChanged }: { loan:
           </p>
         </Banner>
       )}
-      {valuation.failure && !missing && <ErrorState message={dict.fin.errors.generic} onRetry={valuation.reload} />}
+      {valuation.failure && !missing && <ErrorState failure={valuation.failure} onRetry={valuation.reload} />}
       {v && !missing && (
         <div data-testid="valuation">
           <DefinitionList

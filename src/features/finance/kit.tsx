@@ -6,6 +6,8 @@
  */
 import Link from "next/link";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ApiResult } from "@/api/client";
+import { errorText } from "@/api/errors";
 import { amountInputProblem, normalizeAmountInput } from "@/lib/amount-input";
 import { formatCop, formatCopCompact, HIDDEN_AMOUNT, spokenCop } from "@/lib/money";
 import { useI18n } from "@/i18n/provider";
@@ -50,13 +52,27 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+type Failure = Extract<ApiResult<unknown>, { ok: false }>;
+
+/**
+ * Un fallo real de lectura. Con `failure` dice QUÉ falló en lenguaje llano a partir del `code` de la API (`errorText`: la ruta no existe,
+ * el filtro no es válido, la sesión no alcanza…) y deja una referencia corta (estado y código, nunca valores) para soporte; el texto genérico
+ * queda solo para lo desconocido (un 5xx) y la red tiene el suyo. Un resultado vacío NO es un error: se pinta con `Empty` y su acción de agregar.
+ */
+export function ErrorState({ message, failure, onRetry }: { message?: string; failure?: Failure | null; onRetry?: () => void }) {
   const { dict } = useI18n();
+  const text = message ?? (failure ? errorText(failure, dict.fin.errors) : dict.fin.errors.generic);
+  const reference = failure && failure.status !== 0 && !(dict.fin.errors as Record<string, string | undefined>)[failure.code] ? `${failure.status} ${failure.code}` : null;
   return (
     <div className="status status--negative" role="alert">
       <Icon name="alert" size={20} />
       <div>
-        <p>{message}</p>
+        <p>{text}</p>
+        {reference && (
+          <p className="muted">
+            {dict.fin.errors.reference}: {reference}
+          </p>
+        )}
         {onRetry && (
           <button type="button" className="button button--ghost fin-retry" onClick={onRetry}>
             {dict.common.retry}

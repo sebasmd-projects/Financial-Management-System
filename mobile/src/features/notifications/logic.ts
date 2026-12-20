@@ -14,8 +14,9 @@ export function groupNotifications(items: readonly Notification[]): { group: (ty
  * Qué se puede hacer con el pago al que apunta un aviso: una ocurrencia (gasto fijo) se marca pagada aquí (lo que falta); tarjetas y
  * cuotas de préstamo se pagan en la web por ahora; sin objeto, nada.
  */
-export function payAction(n: Pick<Notification, "object_kind" | "object_id">): "mark_paid" | "web" | null {
-  if (!n.object_id) return null;
+export function payAction(n: Pick<Notification, "object_kind" | "object_id" | "actionable">): "mark_paid" | "web" | null {
+  // El servidor dice si hay algo que pagar: lo ya pagado, un corte de tarjeta o una tasa no llevan la acción aunque apunten a un objeto.
+  if (!n.object_id || !n.actionable) return null;
   if (n.object_kind === "occurrence") return "mark_paid";
   if (n.object_kind === "card" || n.object_kind === "loan_installment") return "web";
   return null;

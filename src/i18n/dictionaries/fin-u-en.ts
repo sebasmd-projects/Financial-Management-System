@@ -69,5 +69,6 @@ export const finUEn: typeof finUEs = {
     phraseHint: "Then we will ask you to confirm your password or code.",
     confirm: "Erase everything for good",
     working: "Erasing…",
+    nothingErased: "Nothing was erased: if anything fails, the whole erase is rolled back. You can try again; if it keeps failing, note the reference below.",
   },
 };

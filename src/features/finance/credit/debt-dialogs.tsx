@@ -188,7 +188,7 @@ export function DebtReminderView({ debtId, onClose }: { debtId: string; onClose:
   return (
     <div className="fin-form">
       {reminder.loading && !reminder.data && <Loading />}
-      {reminder.failure && <ErrorState message={dict.fin.errors.generic} onRetry={reminder.reload} />}
+      {reminder.failure && <ErrorState failure={reminder.failure} onRetry={reminder.reload} />}
       {reminder.data && (
         <>
           <p className="fin-card" data-testid="reminder-text">{text}</p>

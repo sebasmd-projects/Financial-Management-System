@@ -101,6 +101,7 @@ const STATIC_ROUTES = [
   { id: "informe", section: "informes", es: "/informes/[informe]", en: "/reports/[informe]" },
   { id: "notificaciones", section: null, es: "/notificaciones", en: "/notifications" },
   { id: "perfil", section: null, es: "/perfil", en: "/profile" },
+  { id: "app", section: null, es: "/app", en: "/app" },
 ] as const satisfies readonly Def[];
 
 type SimulatorId = `simulador-${(typeof SIMULATORS)[number]["slug"]}`;
@@ -222,6 +223,10 @@ export const SECTIONS: readonly NavSection[] = [
 export const NOTIFICATIONS_ROUTE: RouteId = "notificaciones";
 export const PROFILE_ROUTE: RouteId = "perfil";
 export const NEW_MOVEMENT_ROUTE: RouteId = "movimiento-nuevo";
+/** La descarga de la app Android. */
+export const APP_ROUTE: RouteId = "app";
+/** Pantallas que se ven SIN sesión (además de la página de aterrizaje): el APK se baja antes de tener cuenta. */
+export const PUBLIC_ROUTES: ReadonlySet<RouteId> = new Set<RouteId>(["app"]);
 
 const SLUG = /^[A-Za-z0-9_-]{1,64}$/;
 const PERIOD = /^(?:\d{4}-(?:0[1-9]|1[0-2])|actual|current)$/;

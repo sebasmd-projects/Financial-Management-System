@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/provider";
 import { PersonalTag } from "@/features/household/notices";
 import { NavReviewCount } from "@/features/finance/sync/review-count";
-import { fmsHref, PROFILE_ROUTE } from "@/nav/routes";
+import { AppDownloadLink } from "@/features/app-download/app-download-link";
+import { APP_ROUTE, fmsHref, PROFILE_ROUTE } from "@/nav/routes";
 import { searchScreens } from "@/nav/search";
 import { Icon } from "@/ui/icons";
 import { useScrollLock } from "@/ui/scroll-lock";
@@ -97,6 +98,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
           <span>{dict.nav.profile}</span>
           <Icon name="chevron-right" size={20} />
         </Link>
+        <AppDownloadLink href={fmsHref(locale, APP_ROUTE)} label={dict.appDownload.nav} className="sheet__row" />
       </div>
     </dialog>
   );

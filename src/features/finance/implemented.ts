@@ -85,4 +85,5 @@ export const IMPLEMENTED: ReadonlySet<RouteId> = new Set<RouteId>([
   "movimientos-por-revisar",
   "perfil",
   "notificaciones",
+  "app",
 ]);

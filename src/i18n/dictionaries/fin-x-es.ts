@@ -9,7 +9,6 @@ export const errorsXEs = {
 export const finXEs = {
   stm: {
     title: "Extractos",
-    intro: "Tus extractos mes a mes: los cerrados son reales; los siguientes se proyectan con tus cuotas y la última tasa conocida.",
     noCards: "Aún no tienes tarjetas",
     yourCards: "Tus tarjetas",
     noCardsBody: "Agrega una tarjeta para ver sus extractos.",
@@ -69,7 +68,6 @@ export const finXEs = {
   rates: {
     title: "Tasas",
     cardTitle: "Tasas de la tarjeta",
-    intro: "Una tarjeta variable cambia de tasa con el tiempo. Cada tasa rige desde su fecha y se aplica al interés de cada corte. Lo ya facturado no cambia.",
     fixedNotice: "Esta tarjeta es de tasa fija: tiene una sola tasa. Cámbiala a variable para llevar su historial.",
     rate: "Tasa (%)",
     convention: "Convención",
@@ -90,7 +88,6 @@ export const finXEs = {
     dateExists: "Ya hay una tasa con esa fecha. Edítala en vez de crear otra.",
     lastRate: "No puedes borrar la última tasa de la tarjeta.",
     adjustments: "Ajustes sugeridos",
-    adjustmentsIntro: "Con esta tasa, lo que el banco ya facturó habría sido distinto. Es una sugerencia: nada se cambia solo.",
     adjustmentInstallment: "Cuota {n}, corte {date}",
     adjustmentRevolving: "Interés del saldo, corte {date}",
     billed: "Facturado",

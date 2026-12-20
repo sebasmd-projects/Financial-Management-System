@@ -76,7 +76,6 @@ export const finHEs = {
   by: { createdBy: "Creado por {name}", editedBy: "Editado por {name}", unknown: "Autor no disponible", label: "Autoría" },
   list: {
     title: "Hogares",
-    intro: "Un hogar es un espacio compartido con llave propia, aparte de tus finanzas personales: lo personal sigue siendo solo tuyo.",
     emptyTitle: "No estás en ningún hogar",
     emptyBody: "Crea uno para llevar cuentas y gastos con tu familia o pareja, o espera una invitación.",
     create: "Crear hogar",
@@ -220,7 +219,6 @@ export const finHEs = {
   },
   cross: {
     title: "Trasladar entre Personal y Hogar",
-    intro: "Mueve plata entre una cuenta tuya y una del hogar. Se escribe un asiento en cada libro, con cuentas puente, y se anulan juntos.",
     direction: "Sentido",
     toHousehold: "De mi cuenta al hogar",
     fromHousehold: "Del hogar a mi cuenta",
@@ -242,7 +240,6 @@ export const finHEs = {
   },
   summary: {
     title: "Resumen de los dos ámbitos",
-    intro: "Suma de lo personal y lo del hogar. Las cuentas puente no cuentan, así que un traslado entre ámbitos no cambia el total.",
     spent: "Gastado",
     income: "Ingresos",
     available: "Disponible hoy",

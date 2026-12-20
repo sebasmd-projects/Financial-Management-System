@@ -16,7 +16,6 @@ export function AuditScreen() {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["config-auditoria"]} eyebrow={dict.nav.sections.config} />
-      <p className="muted">{dict.fin.audit.intro}</p>
       <AuditList />
     </div>
   );

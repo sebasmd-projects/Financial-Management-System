@@ -31,7 +31,6 @@ export function CostCentersPanel() {
   }
   return (
     <div className="fin-stack">
-      <p className="muted">{t.intro}</p>
       <div className="actions">
         <button type="button" className="button button--primary" onClick={() => setEditing("new")}>
           <Icon name="plus" size={20} />
@@ -120,7 +119,6 @@ function Usage() {
   const usage = useResource<CostCenterUsageResponse>(ok ? paths.costCenterUsage(range) : null);
   return (
     <Section title={t.usageTitle}>
-      <p className="muted">{t.usageIntro}</p>
       <div className="fin-grid-2">
         <TextField label={t.from} type="date" value={range.from} onChange={(from) => setRange((r) => ({ ...r, from }))} />
         <TextField label={t.to} type="date" value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} />

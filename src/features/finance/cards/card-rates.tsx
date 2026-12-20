@@ -45,7 +45,6 @@ export function CardRatesScreen({ id }: { id: string }) {
   return (
     <div className="screen">
       <ScreenHeader title={t.cardTitle} eyebrow={card.data?.name} back={back} />
-      <p className="muted">{t.intro}</p>
       {card.failure && <ErrorState failure={card.failure} onRetry={card.reload} />}
       {rates.loading && !rates.data && <Loading />}
       {rates.failure && <ErrorState failure={rates.failure} onRetry={rates.reload} />}
@@ -195,7 +194,6 @@ function AdjustmentsPanel({ cardId, adjustments }: { cardId: string; adjustments
 
   return (
     <Section title={t.adjustments}>
-      <p className="muted">{t.adjustmentsIntro}</p>
       <ul className="fin-list">
         {adjustments.map((adjustment, index) => {
           const missing = compareAmounts(adjustment.difference, "0") > 0;
@@ -266,7 +264,6 @@ export function FeesPanel({ cardId }: { cardId: string }) {
         </button>
       }
     >
-      <p className="muted">{t.intro}</p>
       {fees.loading && !fees.data && <Loading />}
       {fees.failure && <ErrorState failure={fees.failure} onRetry={fees.reload} />}
       {fees.data && sorted.length === 0 && <p className="muted">{t.none}</p>}

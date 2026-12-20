@@ -5,7 +5,7 @@
  * progreso, estados vacío / cargando / error. Accesibles por teclado, con etiqueta visible y objetivos de 44 dp.
  */
 import Link from "next/link";
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ApiResult } from "@/api/client";
 import { errorText } from "@/api/errors";
 import { amountInputProblem, normalizeAmountInput } from "@/lib/amount-input";
@@ -14,7 +14,8 @@ import { useI18n } from "@/i18n/provider";
 import { Icon, type IconName } from "@/ui/icons";
 import { useScrollLock } from "@/ui/scroll-lock";
 
-export function ScreenHeader({ title, eyebrow, back, actions }: { title: string; eyebrow?: string; back?: { href: string; label: string }; actions?: ReactNode }) {
+/** `help`: la explicación corta de la pantalla, detrás de un «(?)» junto al título (sin párrafo de introducción). */
+export function ScreenHeader({ title, eyebrow, back, actions, help }: { title: string; eyebrow?: string; back?: { href: string; label: string }; actions?: ReactNode; help?: string }) {
   return (
     <header className="fin-header">
       {back && (
@@ -26,7 +27,14 @@ export function ScreenHeader({ title, eyebrow, back, actions }: { title: string;
       <div className="fin-header__row">
         <div className="fin-header__titles">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="title-l">{title}</h1>
+          {help ? (
+            <div className="fin-header__title">
+              <h1 className="title-l">{title}</h1>
+              <HelpTip label={title} text={help} />
+            </div>
+          ) : (
+            <h1 className="title-l">{title}</h1>
+          )}
         </div>
         {actions && <div className="fin-header__actions">{actions}</div>}
       </div>
@@ -175,20 +183,57 @@ interface BaseField {
 }
 
 /**
- * «(?)» junto a una etiqueta: un botón (`aria-expanded` + `aria-controls`) que muestra u oculta el texto debajo. No depende del
- * cursor (sirve con teclado y en el teléfono); Esc lo cierra. El texto es una nota (`role="note"`), no un aviso en vivo.
+ * «(?)» de ayuda: un botón con una explicación corta que NO ocupa lugar en la pantalla hasta que se pide. Se abre con el cursor encima,
+ * con el foco del teclado y con el toque (el clic lo fija; otro clic o Esc lo cierra); el cursor puede pasar al texto sin que se cierre
+ * (WCAG 1.4.13). Al abrirse, el texto es un `role="tooltip"` y el botón lo describe con `aria-describedby`; el foco lo abre, así que un lector de
+ * pantalla lo anuncia al enfocar el botón. Se acomoda para no salirse de la pantalla (390 px incluidos).
  */
 export function HelpTip({ label, text }: { label: string; text: string }) {
   const { dict } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [transient, setTransient] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const open = transient || pinned;
   const id = useId();
+  const tipRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (!tip) return;
+    const rect = tip.getBoundingClientRect();
+    const margin = 8;
+    const viewport = document.documentElement.clientWidth;
+    const shift = rect.right > viewport - margin ? viewport - margin - rect.right : rect.left < margin ? margin - rect.left : 0;
+    tip.style.setProperty("--tip-shift", `${Math.round(shift)}px`);
+  }, [open]);
+  const close = () => {
+    setTransient(false);
+    setPinned(false);
+  };
   return (
-    <span className="help-tip" onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); } }}>
-      <button type="button" className="help-tip__button" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={dict.fin.help.helpFor.replace("{label}", label)} onClick={() => setOpen((v) => !v)}>
+    <span
+      className="help-tip"
+      onMouseEnter={() => setTransient(true)}
+      onMouseLeave={() => setTransient(false)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.stopPropagation();
+          close();
+        }
+      }}
+    >
+      <button
+        type="button"
+        className="help-tip__button"
+        aria-expanded={open}
+        aria-describedby={open ? id : undefined}
+        aria-label={dict.fin.help.helpFor.replace("{label}", label)}
+        onFocus={() => setTransient(true)}
+        onBlur={() => setTransient(false)}
+        onClick={() => (open ? close() : setPinned(true))}
+      >
         <span aria-hidden="true">?</span>
       </button>
       {open && (
-        <span id={id} role="note" className="help-tip__text">
+        <span ref={tipRef} id={id} role="tooltip" className="help-tip__text">
           {text}
         </span>
       )}

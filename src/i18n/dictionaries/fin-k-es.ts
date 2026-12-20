@@ -51,7 +51,6 @@ export const finKEs = {
     autofilled: "Esta cuenta es de «{name}».",
     differentName: "Esta cuenta ya es de «{old}»; con otro nombre se te preguntará al guardar.",
     screen: {
-      intro: "Las personas y comercios a quienes les pagas o de quienes recibes. Cada uno puede tener varias cuentas; solo se muestran los últimos 4 dígitos.",
       search: "Buscar por nombre o últimos dígitos",
       add: "Agregar contraparte",
       emptyTitle: "Todavía no tienes contrapartes",

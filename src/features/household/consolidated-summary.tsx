@@ -17,7 +17,6 @@ export function ConsolidatedSummary({ householdId, period }: { householdId: stri
   const s = data.data;
   return (
     <section className="fin-card" aria-label={t.title}>
-      <p className="muted">{t.intro}</p>
       {data.loading && !s && <Loading />}
       {data.failure && <ErrorState message={dict.fin.dash.loadError} onRetry={data.reload} />}
       {s && (

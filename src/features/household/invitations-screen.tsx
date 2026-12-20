@@ -22,8 +22,7 @@ export function InvitationsScreen() {
 
   return (
     <div className="screen">
-      <ScreenHeader title={dict.screens["hogar-invitaciones"]} back={{ href: href("hogares"), label: dict.screens.hogares }} />
-      <p className="muted">{t.intro}</p>
+      <ScreenHeader title={dict.screens["hogar-invitaciones"]} back={{ href: href("hogares"), label: dict.screens.hogares }} help={t.intro} />
       {notice && (
         <Banner tone="positive">
           {notice.text}{" "}

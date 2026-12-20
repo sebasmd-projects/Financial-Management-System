@@ -93,7 +93,6 @@ export function ReviewScreen() {
   return (
     <Screen>
       <Title>{t.title}</Title>
-      <AppText tone="secondary">{t.intro}</AppText>
       <View style={styles.chips}>
         <Chip label={t.tabPending} selected={tab === "pending"} onPress={() => setTab("pending")} />
         <Chip label={t.tabDecided} selected={tab === "history"} onPress={() => setTab("history")} />

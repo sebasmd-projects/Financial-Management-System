@@ -76,7 +76,6 @@ export const finHEn = {
   by: { createdBy: "Created by {name}", editedBy: "Edited by {name}", unknown: "Author not available", label: "Authorship" },
   list: {
     title: "Households",
-    intro: "A household is a shared space with its own key, apart from your personal finances: what is personal stays only yours.",
     emptyTitle: "You are not in any household",
     emptyBody: "Create one to keep accounts and spending with your family or partner, or wait for an invitation.",
     create: "Create household",
@@ -220,7 +219,6 @@ export const finHEn = {
   },
   cross: {
     title: "Transfer between Personal and Household",
-    intro: "Move money between an account of yours and one of the household. An entry is written in each ledger, with bridge accounts, and they are annulled together.",
     direction: "Direction",
     toHousehold: "From my account to the household",
     fromHousehold: "From the household to my account",
@@ -242,7 +240,6 @@ export const finHEn = {
   },
   summary: {
     title: "Summary of both scopes",
-    intro: "Sum of what is personal and what belongs to the household. Bridge accounts do not count, so a transfer between scopes does not change the total.",
     spent: "Spent",
     income: "Income",
     available: "Available today",

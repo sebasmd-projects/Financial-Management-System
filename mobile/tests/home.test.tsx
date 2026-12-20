@@ -76,7 +76,7 @@ describe("pantalla Resumen", () => {
     await render(<Home />);
     await screen.findByText("$1.840.000");
     await fireEvent.press(screen.getByRole("button", { name: "Ambos · Casa" }));
-    expect(await screen.findByText("Tus cifras personales y las del hogar, sumadas.")).toBeTruthy();
+    expect(await screen.findByText("Disponible hoy")).toBeTruthy();
     expect(mockGet.mock.calls.map((c) => c[0])).toContain("/summary?scope=both&household_id=h1");
     expect(screen.getByText("$2.000")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Casa" }));

@@ -29,7 +29,6 @@ export function LatePanel({ loanId }: { loanId: string }) {
     <Section title={t.title}>
       {!data?.rate_missing && (
         <>
-          <p className="muted">{t.intro}</p>
           <TextField label={t.on} type="date" value={on} onChange={setOn} />
         </>
       )}

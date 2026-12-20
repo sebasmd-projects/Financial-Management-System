@@ -214,7 +214,6 @@ export const finDEn = {
   },
   imp: {
     title: "Import statement",
-    intro: "Upload your bank statement (CSV, Excel or OFX) and review it row by row before saving. The file is read only to send it: it is not stored in your browser or on the server.",
     steps: { label: "Steps", file: "File", mapping: "Columns", review: "Review", done: "Summary" },
     file: {
       account: "Statement account or card",
@@ -229,11 +228,9 @@ export const finDEn = {
       extension: "We do not recognise the format; try CSV, Excel (.xlsx) or OFX.",
       empty: "The file is empty.",
       tooLarge: "The file is over 10 MB.",
-      privacy: "Files with formulas or macros are handled carefully: only already-calculated values are read and macros are rejected.",
     },
     mapping: {
       title: "Which column is which?",
-      intro: "This is how your file's titles are read. The mapping is remembered per bank: the next identical statement will not ask again.",
       sample: "First rows of the file",
       sampleCaption: "Sample of the first rows",
       date: "Date",
@@ -465,7 +462,6 @@ export const finDEn = {
     },
     saved: {
       title: "Mappings saved per bank",
-      intro: "They are reused automatically when the column titles match. Forgetting one only makes the next statement ask again.",
       lastUsed: "Last used: {date}",
       neverUsed: "Not used yet",
       forget: "Forget",
@@ -582,7 +578,6 @@ export const finDEn = {
     },
     valuation: {
       title: "Update the value",
-      intro: "The value is never overwritten: each appraisal stays in the history and the difference is posted against “Valuation” in equity.",
       value: "New value",
       on: "Appraisal date",
       source: "Source (required)",
@@ -614,7 +609,6 @@ export const finDEn = {
       odometerBack: "The mileage cannot go below the last recorded one.",
       odometerSaved: "Mileage updated.",
       costsTitle: "Yearly costs",
-      costsIntro: "Mandatory insurance, inspection, tax and insurance are yearly recurrences: they show in the Calendar and in Fixed expenses the month they fall due, and warn you 30 and 7 days ahead.",
       costsEmpty: "You have not recorded yearly costs for this vehicle yet.",
       addCost: "Add yearly cost",
       costKinds: { soat: "Mandatory insurance (SOAT)", technomechanical: "Technical inspection", vehicle_tax: "Vehicle tax", insurance: "Insurance", other: "Other yearly cost" } as Record<string, string>,
@@ -688,7 +682,6 @@ export const finDEn = {
       },
       summary: {
         title: "Vehicle cost",
-        intro: "What was spent with the vehicle's tag since you acquired it.",
         total: "Total spent",
         perMonth: "Per month",
         perKm: "Per kilometre",
@@ -708,7 +701,6 @@ export const finDEn = {
   cls: {
     tabs: { label: "Classification", tags: "Tags", centers: "Cost centers", attributes: "Attributes" },
     centers: {
-      intro: "A cost center groups expenses by area of your life (Personal, Home, Vehicle, Work). You pick it on the movement; it is never deduced.",
       add: "Add center",
       defaults: "Create the defaults",
       defaultsHint: "Personal, Home, Vehicle and Work, only the missing ones.",
@@ -722,7 +714,6 @@ export const finDEn = {
       name: "Name",
       archiveLabel: "Archived",
       usageTitle: "Spent per center",
-      usageIntro: "What the ledger attributes to each center in the range; annulling a movement lowers it.",
       from: "From",
       to: "To",
       spent: "Spent",
@@ -734,7 +725,6 @@ export const finDEn = {
       centerCol: "Center",
     },
     attributes: {
-      intro: "Your own fields for movements: text, number, date or a list. Required ones are asked for when saving the movement.",
       add: "Add attribute",
       emptyTitle: "You have no custom attributes yet",
       emptyBody: "For example “Project” (list), “Invoice no.” (text) or “Delivery date” (date).",
@@ -772,7 +762,6 @@ export const finDEn = {
   },
   audit: {
     title: "Audit",
-    intro: "Every change to your financial data, yours or an administrator's, with what was there before and what remained after, field by field. Only you see it decrypted.",
     filters: {
       title: "Filters",
       object: "Object type",

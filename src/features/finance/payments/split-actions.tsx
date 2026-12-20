@@ -40,7 +40,6 @@ function SplitForm({ occurrence: o, onCancel, onDone }: { occurrence: Occurrence
 
   return (
     <form onSubmit={onSubmit} noValidate className="fin-form">
-      <p className="muted">{t.intro}</p>
       <p>
         {o.name}: <Money value={o.pending} />
       </p>

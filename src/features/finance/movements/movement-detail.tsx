@@ -414,7 +414,6 @@ export function MovementEntriesScreen({ id }: { id: string }) {
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens["movimiento-asientos"]} back={{ href: href("movimiento", [id]), label: dict.screens.movimiento }} />
-      <p className="muted">{dict.fin.entries.intro}</p>
       {entries.loading && !entries.data && <Loading />}
       {entries.failure && <ErrorState failure={entries.failure} onRetry={entries.reload} />}
       {entries.data && entries.data.entries.length === 0 && <Empty title={dict.fin.entries.none} icon="list" />}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { locales } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
 import { es } from "@/i18n/dictionaries/es";
+import { IMPLEMENTED } from "@/features/finance/implemented";
 import { alternatePath, fmsHref, isItemActive, isSectionActive, matchRoute, parseFmsPath, ROUTES, routeById, routePath, SECTIONS, sectionOf } from "./routes";
 import { alternatePathFromRoot } from "./legacy";
 import { normalize, searchScreens } from "./search";
@@ -27,7 +28,7 @@ describe("árbol del propietario (diseño §1.1)", () => {
     expect(labels("creditos")).toEqual(["Préstamos", "Cuotas", "Intereses", "Amortizaciones", "Deudas personales"]);
     expect(labels("plan")).toEqual(["Presupuestos", "Ahorro", "Objetivos"]);
     expect(labels("informes")).toEqual(["Estadísticas", "Proyecciones", "Patrimonio"]);
-    expect(labels("config")).toEqual(["Categorías", "Etiquetas", "Contrapartes", "Instituciones", "Monedas", "Reglas", "Parámetros Colombia", "Auditoría", "Papelera", "Conexiones", "Autoconfirmación"]);
+    expect(labels("config")).toEqual(["Categorías", "Etiquetas", "Contrapartes", "Monedas", "Reglas", "Parámetros Colombia", "Auditoría", "Papelera", "Conexiones", "Autoconfirmación"]);
     expect(labels("resumen")).toEqual([]);
   });
   it("todo subelemento tiene texto en los dos idiomas y su ruta existe", () => {
@@ -167,7 +168,6 @@ describe("rutas profundas", () => {
     ["en", "/reports/projections", "informes-proyecciones"],
     ["es", "/configuracion/auditoria", "config-auditoria"],
     ["en", "/settings/audit", "config-auditoria"],
-    ["en", "/welcome/3", "bienvenida"],
   ] as const)("%s %s → %s", (locale, path, id) => {
     expect(matchRoute(locale, path)?.route.id).toBe(id);
   });
@@ -177,10 +177,14 @@ describe("rutas profundas", () => {
     expect(matchRoute("es", "/presupuestos/objetivos")?.route.id).toBe("plan-objetivos");
   });
   it("lo que no está en la tabla no existe", () => {
-    for (const path of ["/zzz", "/configuracion/otra", "/bienvenida/6", "/tarjetas/3/extractos/ayer", "/movimientos/1/2/3", "/movimientos/a b", "/movimientos/<script>", "/informes/../x"]) {
+    for (const path of ["/zzz", "/configuracion/otra", "/bienvenida/3", "/welcome/3", "/configuracion/instituciones", "/tarjetas/3/extractos/ayer", "/movimientos/1/2/3", "/movimientos/a b", "/movimientos/<script>", "/informes/../x"]) {
       expect(matchRoute("es", path), path).toBeNull();
     }
     expect(matchRoute("en", "/settings/categorias")).toBeNull();
+  });
+  it("«Si no está, no se muestra»: ninguna ruta de la tabla es una pantalla de relleno («llega pronto»)", () => {
+    expect(ROUTES.filter((route) => !IMPLEMENTED.has(route.id)).map((route) => route.id)).toEqual([]);
+    expect(matchRoute("en", "/settings/institutions")).toBeNull();
   });
   it("sección de cada ruta", () => {
     expect(sectionOf("/es/finanzas/tarjetas/3")).toBe("cuentas");

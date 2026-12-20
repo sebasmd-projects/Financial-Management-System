@@ -61,8 +61,9 @@ describe("borrar todos mis datos de Finanzas", () => {
     expect(dialog()).toContain("4 elementos que están en la papelera");
     expect(dialog()).toContain("Casa");
     expect(dialog()).toContain("2 cuentas compartidas");
-    expect(dialog()).toContain("copias de seguridad");
-    expect(dialog()).toContain("conservan tu llave de datos envuelta hasta que caducan");
+    // Sin la explicación larga de las copias de seguridad (owner, 2026-12-18: «sobra»): solo lo esencial de un borrado.
+    expect(dialog()).not.toContain("conservan tu llave de datos envuelta hasta que caducan");
+    expect(dialog()).toContain("Después de borrar no se puede recuperar.");
     expect(dialog()).toContain("Exportar primero");
     expect(submit().disabled).toBe(true);
     typeInto(field(), "borrar");

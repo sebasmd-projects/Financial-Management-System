@@ -1,8 +1,8 @@
 import type { RouteId } from "@/nav/routes";
 
 /**
- * Las pantallas que ya existen (FMS-1, FMS-2 y FMS-3a: cortes 1.1 a 3.6). El resto de la tabla de rutas sigue siendo la pantalla de relleno de
- * FMS-0 hasta que su corte llegue. Es un módulo SIN `"use client"` para que la página (servidor) pueda consultarlo.
+ * Las pantallas que existen. Toda ruta de la tabla (`nav/routes.ts`) debe estar aquí: lo que no está construido no se pone en la
+ * tabla (no hay pantallas de relleno; una ruta sin pantalla es un 404). Es un módulo SIN `"use client"` para que la página (servidor) pueda consultarlo.
  */
 export const IMPLEMENTED: ReadonlySet<RouteId> = new Set<RouteId>([
   "resumen",

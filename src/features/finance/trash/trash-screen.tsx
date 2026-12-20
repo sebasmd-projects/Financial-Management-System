@@ -23,7 +23,6 @@ export function TrashScreen() {
     <div className="screen">
       <ScreenHeader title={dict.screens["config-papelera"]} eyebrow={dict.nav.sections.config} />
       <ReadOnlyBanner />
-      <p className="muted">{t.intro}</p>
       {note && <p role="status">{note}</p>}
       {list.loading && !list.data && <Loading />}
       {list.failure && <ErrorState failure={list.failure} onRetry={list.reload} />}

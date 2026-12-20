@@ -41,7 +41,6 @@ export function TrashScreen() {
   return (
     <Screen>
       <Title>{t.title}</Title>
-      <AppText tone="secondary">{t.intro}</AppText>
       {note ? (
         <AppText tone="positive" accessibilityLiveRegion="polite">
           {note}

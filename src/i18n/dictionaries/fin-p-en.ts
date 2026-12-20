@@ -32,7 +32,7 @@ export const finPEn: typeof finPEs = {
   paysim: {
     title: "Payment simulator",
     eyebrow: "Simulator",
-    intro: "Compare what happens if you pay the total, the minimum, an amount of your own, or defer the balance into installments. It uses your real statement, your current installments and the dated rates. It saves nothing.",
+    incomplete: "Choose how much to pay to see the simulation.",
     pickerTitle: "What do you want to simulate?",
     pickerEmpty: "Register a card or a loan to simulate its payments.",
     cards: "Cards",
@@ -183,7 +183,6 @@ export const finPEn: typeof finPEs = {
   opening: {
     title: "Existing installment purchases",
     eyebrow: "Card",
-    intro: "Register the installment purchases you made before you started using Finance and are still paying. That way the minimum payments and the projection include those installments. No new expense is created: the purchase happened earlier.",
     howTitle: "How it adds up with your card's balance",
     how: "The card's opening balance is what the bank said you owed, and it already includes the principal left on these purchases. So opening balance = revolving balance + principal of the installment purchases, and nothing is counted twice.",
     reconcile: {
@@ -227,7 +226,6 @@ export const finPEn: typeof finPEs = {
     },
     import: {
       heading: "Import several",
-      intro: "Upload a CSV or Excel file with one row per purchase (columns: purchase date, description, original amount, total installments, billed installments, optional principal balance, optional rate). You see a preview first; nothing is created until you confirm.",
       file: "File",
       template: "Download template",
       preview: "See preview",

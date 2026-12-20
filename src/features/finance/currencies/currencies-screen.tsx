@@ -204,7 +204,7 @@ function RulesSection({ currency }: { currency: string }) {
       <p className="hint">{t.hint}</p>
       {notice && <Banner tone="positive">{notice}</Banner>}
       {rules.loading && !rules.data && <Loading />}
-      {rules.failure && <ErrorState message={dict.fin.errors.generic} onRetry={rules.reload} />}
+      {rules.failure && <ErrorState failure={rules.failure} onRetry={rules.reload} />}
       {rules.data && list.length === 0 && <p className="muted">{fill(t.none, { currency })}</p>}
       {list.length > 0 && (
         <ul className="fin-list">

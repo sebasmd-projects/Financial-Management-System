@@ -1,7 +1,7 @@
 # language: es
 @regression @sync @as-crea
 Característica: Conexiones de correo con bancos (sin servidores reales)
-  Para que el FMS proponga movimientos desde los avisos de mi banco
+  Para que el gestor financiero proponga movimientos desde los avisos de mi banco
   como persona con cuentas bancarias
   quiero crear conexiones por reenvío con distintos correos y ver los errores si falta algo
 

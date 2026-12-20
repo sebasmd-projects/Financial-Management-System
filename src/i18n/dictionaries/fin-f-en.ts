@@ -74,7 +74,6 @@ export const finFEn: typeof finFEs = {
     },
     prepaid: {
       title: "Initial period interest",
-      intro: "Interest the bank charges separately before the first installment. It is an “Interest” expense; it does not reduce principal.",
       add: "Record an interest payment",
       none: "No separate interest payments.",
       total: "Interest paid separately",

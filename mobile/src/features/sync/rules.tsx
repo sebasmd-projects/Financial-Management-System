@@ -97,7 +97,6 @@ export function RulesScreen() {
   return (
     <Screen>
       <Title>{t.title}</Title>
-      <AppText tone="secondary">{t.intro}</AppText>
       <AppText kind="caption" tone="secondary">
         {t.webNote}
       </AppText>

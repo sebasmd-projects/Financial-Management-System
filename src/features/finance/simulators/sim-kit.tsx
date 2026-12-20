@@ -57,7 +57,6 @@ export function SimulatorShell({ route, children }: { route: RouteId; children: 
   return (
     <div className="screen">
       <ScreenHeader title={dict.screens[route]} eyebrow={dict.nav.sections.creditos} back={{ href: href("creditos-amortizaciones"), label: dict.screens["creditos-amortizaciones"] }} />
-      <p className="muted">{dict.fin.sim.neverWrites}</p>
       {children}
     </div>
   );

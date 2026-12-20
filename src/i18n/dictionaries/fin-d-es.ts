@@ -214,7 +214,6 @@ export const finDEs = {
   },
   imp: {
     title: "Importar extracto",
-    intro: "Sube el extracto de tu banco (CSV, Excel u OFX) y revisa fila por fila antes de guardar. El archivo se lee solo para enviarlo: no se guarda en tu navegador ni en el servidor.",
     steps: { label: "Pasos", file: "Archivo", mapping: "Columnas", review: "Revisión", done: "Resumen" },
     file: {
       account: "Cuenta o tarjeta del extracto",
@@ -229,11 +228,9 @@ export const finDEs = {
       extension: "No reconocemos el formato; prueba con CSV, Excel (.xlsx) u OFX.",
       empty: "El archivo está vacío.",
       tooLarge: "El archivo supera los 10 MB.",
-      privacy: "Los archivos con fórmulas o macros se tratan con cuidado: solo se leen los valores ya calculados y las macros se rechazan.",
     },
     mapping: {
       title: "¿Qué columna es cada cosa?",
-      intro: "Así se leen los títulos de tu archivo. Este mapeo se recuerda por banco: el próximo extracto igual ya no lo pide.",
       sample: "Primeras filas del archivo",
       sampleCaption: "Muestra de las primeras filas",
       date: "Fecha",
@@ -465,7 +462,6 @@ export const finDEs = {
     },
     saved: {
       title: "Mapeos guardados por banco",
-      intro: "Se reutilizan solos cuando el título de las columnas coincide. Olvidar uno solo hace que el próximo extracto vuelva a preguntar.",
       lastUsed: "Último uso: {date}",
       neverUsed: "Sin usar todavía",
       forget: "Olvidar",
@@ -582,7 +578,6 @@ export const finDEs = {
     },
     valuation: {
       title: "Actualizar el valor",
-      intro: "El valor no se sobrescribe: cada avalúo queda en el historial y la diferencia se asienta contra «Valorización» en el patrimonio.",
       value: "Nuevo valor",
       on: "Fecha del avalúo",
       source: "Fuente (obligatoria)",
@@ -614,7 +609,6 @@ export const finDEs = {
       odometerBack: "El kilometraje no puede bajar respecto del último registrado.",
       odometerSaved: "Kilometraje actualizado.",
       costsTitle: "Costos anuales",
-      costsIntro: "SOAT, técnico-mecánica, impuesto y seguro son recurrencias anuales: salen en el Calendario y en Gastos fijos el mes en que caen, y te avisan 30 y 7 días antes.",
       costsEmpty: "Aún no registras costos anuales de este vehículo.",
       addCost: "Agregar costo anual",
       costKinds: { soat: "SOAT", technomechanical: "Técnico-mecánica", vehicle_tax: "Impuesto vehicular", insurance: "Seguro", other: "Otro costo anual" } as Record<string, string>,
@@ -688,7 +682,6 @@ export const finDEs = {
       },
       summary: {
         title: "Costo del vehículo",
-        intro: "Lo gastado con la etiqueta del vehículo desde que lo adquiriste.",
         total: "Total gastado",
         perMonth: "Por mes",
         perKm: "Por kilómetro",
@@ -708,7 +701,6 @@ export const finDEs = {
   cls: {
     tabs: { label: "Clasificación", tags: "Etiquetas", centers: "Centros de costo", attributes: "Atributos" },
     centers: {
-      intro: "Un centro de costo agrupa gastos por ámbito de tu vida (Personal, Hogar, Vehículo, Trabajo). Se elige en el movimiento, nunca se deduce solo.",
       add: "Agregar centro",
       defaults: "Crear los predeterminados",
       defaultsHint: "Personal, Hogar, Vehículo y Trabajo, solo los que falten.",
@@ -722,7 +714,6 @@ export const finDEs = {
       name: "Nombre",
       archiveLabel: "Archivado",
       usageTitle: "Lo gastado por centro",
-      usageIntro: "Lo que el libro atribuye a cada centro en el rango; anular un movimiento lo baja.",
       from: "Desde",
       to: "Hasta",
       spent: "Gastado",
@@ -734,7 +725,6 @@ export const finDEs = {
       centerCol: "Centro",
     },
     attributes: {
-      intro: "Campos propios para tus movimientos: texto, número, fecha o una lista. Los obligatorios se piden al guardar el movimiento.",
       add: "Agregar atributo",
       emptyTitle: "Aún no tienes atributos personalizados",
       emptyBody: "Por ejemplo «Proyecto» (lista), «N.º de factura» (texto) o «Fecha de entrega» (fecha).",
@@ -772,7 +762,6 @@ export const finDEs = {
   },
   audit: {
     title: "Auditoría",
-    intro: "Cada cambio de tus datos financieros, tuyo o de un administrador, con lo que había antes y lo que quedó después, campo por campo. Solo tú lo ves descifrado.",
     filters: {
       title: "Filtros",
       object: "Tipo de objeto",

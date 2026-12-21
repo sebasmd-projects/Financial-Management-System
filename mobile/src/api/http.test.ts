@@ -92,6 +92,18 @@ describe("cliente HTTP de la app", () => {
       expect(reauthenticate).toHaveBeenCalledTimes(1);
       expect(calls).toHaveLength(2);
     });
+    it("pasa al aviso solo los modos que lista el servidor (personal sin TOTP de allauth: solo contraseña)", async () => {
+      const staff = { code: "reauthentication_required", detail: "x", flows: [{ id: "reauthenticate" }] };
+      const { http, reauthenticate } = setup({ [`POST ${FMS}/sync/rules`]: [{ status: 403, json: staff }, { status: 201, json: {} }] });
+      await http.fms.post("/sync/rules", {});
+      expect(reauthenticate).toHaveBeenCalledWith(["password"]);
+    });
+    it("allauth con contraseña y TOTP: ofrece los dos", async () => {
+      const body = { status: 401, data: { flows: [{ id: "reauthenticate" }, { id: "mfa_reauthenticate", types: ["totp"] }] } };
+      const { http, reauthenticate } = setup({ [`GET ${ALLAUTH}/x`]: [{ status: 401, json: body }, { status: 200, json: { data: {} } }] });
+      await http.allauth.get("/x");
+      expect(reauthenticate).toHaveBeenCalledWith(["password", "code"]);
+    });
     it("un 401 que pide reautenticar no cierra la sesión", async () => {
       const body = { status: 401, data: { flows: [{ id: "reauthenticate" }] } };
       const { http, onSessionEnded } = setup({ [`GET ${ALLAUTH}/x`]: { status: 401, json: body } }, { reauthenticate: async () => false });

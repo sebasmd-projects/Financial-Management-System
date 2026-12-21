@@ -5,7 +5,7 @@
  * (con la misma `Idempotency-Key`, si la lleva: no duplica nada). Lo escrito vive solo en el aviso y se borra al cerrar.
  */
 import { ACCOUNT_API } from "@/config/paths";
-import { createReauth } from "../../core/reauth";
+import { createReauth, reauthModes, type ReauthMode } from "../../core/reauth";
 import type { ApiResult, RequestOptions } from "../../core/api/client";
 import { csrfToken, readBrowserCookie, type ClientDeps } from "./client";
 
@@ -13,7 +13,7 @@ import { csrfToken, readBrowserCookie, type ClientDeps } from "./client";
 export const reauth = createReauth();
 
 export type ReauthOutcome = "ok" | "wrong" | "too_many" | "network" | "error";
-export type ReauthMode = "password" | "code";
+export type { ReauthMode };
 
 export function needsReauthentication(result: ApiResult<unknown>): boolean {
   return !result.ok && result.status === 403 && result.code === "reauthentication_required";
@@ -27,11 +27,12 @@ interface Verbs {
   delete<T>(path: string, options?: RequestOptions): Promise<ApiResult<T>>;
 }
 
-/** El mismo cliente, pero una petición que pide reautenticación abre el aviso y se repite UNA vez si la persona confirma. */
-export function withReauth<C extends Verbs>(client: C, ask: () => Promise<boolean>): C {
+/** El mismo cliente, pero una petición que pide reautenticación abre el aviso (con los modos que lista el 403) y se repite UNA vez si la
+ * persona confirma. */
+export function withReauth<C extends Verbs>(client: C, ask: (modes: ReauthMode[]) => Promise<boolean>): C {
   async function guard<T>(call: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> {
     const first = await call();
-    if (needsReauthentication(first) && (await ask())) return call();
+    if (needsReauthentication(first) && (await ask(reauthModes(first.ok ? undefined : first.data)))) return call();
     return first;
   }
   return {

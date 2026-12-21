@@ -12,6 +12,7 @@
  *    (con la misma `Idempotency-Key`, si la lleva).
  */
 import { createCoreClient, type ApiResult, type RequestOptions } from "@core/api/client";
+import { reauthModes, type ReauthMode } from "@core/reauth";
 import { ALLAUTH_PATH, FMS_PATH } from "@/config";
 
 export type SessionEndReason = "device_expired" | "revoked" | "expired" | "gone";
@@ -21,8 +22,8 @@ export interface HttpDeps {
   fetch?: typeof fetch;
   getToken: () => string | null;
   onSessionEnded: (reason: SessionEndReason) => void;
-  /** Pide contraseña o código a la persona; `true` si quedó confirmada. */
-  reauthenticate: () => Promise<boolean>;
+  /** Pide contraseña o código a la persona (solo los modos que el servidor lista en `flows`); `true` si quedó confirmada. */
+  reauthenticate: (modes: ReauthMode[]) => Promise<boolean>;
 }
 
 type Kind = "fms" | "allauth";
@@ -62,7 +63,7 @@ export function createHttp(deps: HttpDeps) {
 
   async function guarded<T>(kind: Kind, call: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> {
     let result = await call();
-    if (needsReauthentication(kind, result) && (await deps.reauthenticate())) result = await call();
+    if (needsReauthentication(kind, result) && (await deps.reauthenticate(reauthModes(result.ok ? undefined : result.data)))) result = await call();
     const reason = sessionEndReason(kind, result);
     if (reason && !needsReauthentication(kind, result)) deps.onSessionEnded(reason);
     return result;

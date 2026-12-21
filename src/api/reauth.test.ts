@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ApiResult } from "../../core/api/client";
+import { createReauth, reauthModes } from "../../core/reauth";
 import { confirmReauthentication, needsReauthentication, withReauth } from "./reauth";
 
 const fail403: ApiResult<unknown> = { ok: false, status: 403, code: "reauthentication_required", data: undefined };
@@ -46,6 +47,37 @@ describe("reautenticación en el navegador", () => {
     const ask = vi.fn(async () => true);
     await withReauth(client, ask).post("/x");
     expect(ask).not.toHaveBeenCalled();
+  });
+});
+
+describe("solo los modos que el servidor ofrece", () => {
+  // El propietario es personal: segundo factor de django-otp (ADR-004), sin TOTP de allauth. El FMS le contesta el 403 con un único flujo,
+  // `reauthenticate`: pedirle «código» lo mandaba a `2fa/reauthenticate`, que da `400 incorrect_code` a cualquier código válido.
+  const staff403: ApiResult<unknown> = { ok: false, status: 403, code: "reauthentication_required", data: { code: "reauthentication_required", detail: "x", flows: [{ id: "reauthenticate" }] } };
+  it("cuenta de personal (solo contraseña): el aviso se abre sin el modo código", async () => {
+    const { client } = fake([staff403, done]);
+    const ask = vi.fn(async () => true);
+    await withReauth(client, ask).post("/sync/rules");
+    expect(ask).toHaveBeenCalledWith(["password"]);
+  });
+  it.each([
+    [{ flows: [{ id: "reauthenticate" }, { id: "mfa_reauthenticate", types: ["totp"] }] }, ["password", "code"]],
+    [{ flows: [{ id: "mfa_reauthenticate", types: ["totp"] }] }, ["code"]],
+    [{ data: { flows: [{ id: "reauthenticate" }] } }, ["password"]],
+    [{ flows: [{ id: "reauthenticate_by_code" }] }, ["password", "code"]],
+    [{ code: "reauthentication_required" }, ["password", "code"]],
+    [undefined, ["password", "code"]],
+  ])("%j → %j", (body, modes) => {
+    expect(reauthModes(body)).toEqual(modes);
+  });
+  it("el aviso recuerda los modos de quien lo abrió y vuelve a los dos con otra petición", () => {
+    const reauth = createReauth();
+    void reauth.request(["password"]);
+    void reauth.request(["password", "code"]);
+    expect(reauth.modes()).toEqual(["password"]);
+    reauth.settle(false);
+    void reauth.request();
+    expect(reauth.modes()).toEqual(["password", "code"]);
   });
 });
 

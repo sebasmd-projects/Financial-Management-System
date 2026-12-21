@@ -7,15 +7,17 @@ import { Banner, FormActions, Modal, TextField } from "../kit";
 
 /**
  * El aviso de reautenticación del navegador: se abre solo cuando una acción sensible responde `403 reauthentication_required` (crear, rotar o
- * borrar una conexión de correo, crear una regla que confirma sola, ver la cédula guardada). Contraseña o código del autenticador; lo escrito
- * vive solo aquí y se borra al cerrar. Confirmar repite la petición; cancelar la deja fallar.
+ * borrar una conexión de correo, crear una regla que confirma sola, ver la cédula guardada). Contraseña o código del autenticador, solo los que
+ * el servidor ofrece en `flows` (`reauth.modes()`); lo escrito vive solo aquí y se borra al cerrar. Confirmar repite la petición; cancelar la deja fallar.
  */
 export function ReauthDialog() {
   const { dict } = useI18n();
   const open = useSyncExternalStore(reauth.subscribe, reauth.isOpen, () => false);
+  // El `Modal` no desmonta su contenido al cerrarse: una `key` por apertura empieza el formulario de cero, con los modos de esta petición.
+  const version = useSyncExternalStore(reauth.subscribe, reauth.version, () => 0);
   return (
     <Modal open={open} title={dict.fin.sync.reauth.title} onClose={() => reauth.settle(false)}>
-      <ReauthForm />
+      <ReauthForm key={version} />
     </Modal>
   );
 }
@@ -23,7 +25,8 @@ export function ReauthDialog() {
 function ReauthForm() {
   const { dict } = useI18n();
   const t = dict.fin.sync.reauth;
-  const [mode, setMode] = useState<ReauthMode>("password");
+  const [modes] = useState(() => reauth.modes());
+  const [mode, setMode] = useState<ReauthMode>(modes[0]);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ReauthOutcome | null>(null);
@@ -65,17 +68,19 @@ function ReauthForm() {
         <button type="submit" className="button button--primary" disabled={busy || value.trim() === ""}>
           {busy ? t.confirming : t.submit}
         </button>
-        <button
-          type="button"
-          className="button button--ghost"
-          onClick={() => {
-            setMode(mode === "password" ? "code" : "password");
-            setValue("");
-            setProblem(null);
-          }}
-        >
-          {mode === "password" ? t.useCode : t.usePassword}
-        </button>
+        {modes.length > 1 && (
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={() => {
+              setMode(mode === "password" ? "code" : "password");
+              setValue("");
+              setProblem(null);
+            }}
+          >
+            {mode === "password" ? t.useCode : t.usePassword}
+          </button>
+        )}
         <button type="button" className="button button--ghost" onClick={() => reauth.settle(false)}>
           {dict.common.cancel}
         </button>

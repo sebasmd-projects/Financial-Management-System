@@ -19,5 +19,5 @@ export const api = withReauth(
       window.location.replace(loginRedirectUrl(localeFromPath(pathname), pathname));
     },
   }),
-  () => reauth.request(),
+  (modes) => reauth.request(modes),
 );

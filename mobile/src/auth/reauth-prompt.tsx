@@ -7,7 +7,7 @@ import { useAllauth, useReauthOpen } from "./use-session";
 import type { ReauthOutcome } from "./allauth";
 
 /**
- * El aviso de reautenticación. Contraseña o código TOTP/de recuperación; lo escrito vive solo en este componente y se borra al
+ * El aviso de reautenticación. Contraseña o código TOTP/de recuperación, solo los que el servidor ofrece en `flows` (`reauth.modes()`); lo escrito vive solo en este componente y se borra al
  * cerrar. Confirmar resuelve la petición que lo abrió (que se repite sola); cancelar la deja fallar.
  */
 export function ReauthPrompt() {
@@ -22,7 +22,8 @@ export function ReauthPrompt() {
 function Form() {
   const allauth = useAllauth();
   const t = es.reauth;
-  const [mode, setMode] = useState<"password" | "code">("password");
+  const [modes] = useState(() => reauth.modes());
+  const [mode, setMode] = useState(modes[0]);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ReauthOutcome | null>(null);
@@ -64,15 +65,17 @@ function Form() {
       {message ? <Notice>{message}</Notice> : null}
       <View style={{ gap: 8 }}>
         <Button label={t.submit} busy={busy} onPress={() => void submit()} />
-        <Button
-          label={mode === "password" ? t.useCode : t.usePassword}
-          kind="secondary"
-          onPress={() => {
-            setMode(mode === "password" ? "code" : "password");
-            setValue("");
-            setProblem(null);
-          }}
-        />
+        {modes.length > 1 ? (
+          <Button
+            label={mode === "password" ? t.useCode : t.usePassword}
+            kind="secondary"
+            onPress={() => {
+              setMode(mode === "password" ? "code" : "password");
+              setValue("");
+              setProblem(null);
+            }}
+          />
+        ) : null}
         <Button label={es.common.cancel} kind="ghost" onPress={() => reauth.settle(false)} />
       </View>
     </Screen>

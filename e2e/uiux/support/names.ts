@@ -11,7 +11,7 @@ export const NOMBRES: Record<string, string> = {
   Créditos: "creditos", Cuotas: "creditos-cuotas", Intereses: "creditos-intereses", Amortizaciones: "creditos-amortizaciones", Deudas: "creditos-deudas",
   Presupuestos: "plan-presupuestos", Ahorro: "plan-ahorro", Objetivos: "plan-objetivos", Indicadores: "plan-indicadores",
   Informes: "informes", Estadísticas: "informes-estadisticas", Proyecciones: "informes-proyecciones", "Comparar escenarios": "informes-comparar",
-  Independencia: "informes-independencia", Patrimonio: "informes-patrimonio", Notificaciones: "notificaciones", Perfil: "perfil",
+  Independencia: "informes-independencia", Patrimonio: "informes-patrimonio", Notificaciones: "notificaciones", Perfil: "perfil", "Descargar la app": "app",
   "Simulador de amortización": "simulador-amortizacion", "Simulador de tasas": "simulador-tasas", "Simulador de abono extra": "simulador-abono-extra",
   "Comparador de créditos": "simulador-comparar", "Simulador de compra con tarjeta": "simulador-compra-tarjeta", "Simulador de pagos": "simulador-pagos",
   Categorías: "config-categorias", Etiquetas: "config-etiquetas", Contrapartes: "config-contrapartes",

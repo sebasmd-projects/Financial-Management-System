@@ -2,6 +2,8 @@ import { cvPath, rootPath } from "@/config/paths";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { loginRedirectUrl, signupUrl } from "@/api/login";
+import { AppDownloadLink } from "@/features/app-download/app-download-link";
+import { fmsHref } from "@/nav/routes";
 import { Icon } from "@/ui/icons";
 
 const FEATURE_ICONS = ["home", "list", "bank", "calendar-check", "loan", "chart"] as const;
@@ -20,6 +22,7 @@ export function Landing({ locale }: { locale: Locale }) {
   const here = rootPath(locale);
   const signIn = loginRedirectUrl(locale, here);
   const signUp = signupUrl(locale, here);
+  const appHref = fmsHref(locale, "app");
 
   return (
     <div className="landing">
@@ -49,8 +52,10 @@ export function Landing({ locale }: { locale: Locale }) {
             <a className="button button--ghost" href={signIn}>
               {dict.common.signIn}
             </a>
+            <AppDownloadLink href={appHref} label={dict.appDownload.nav} className="button button--ghost" />
           </div>
           <p className="hint">{t.freeNote}</p>
+
         </section>
 
         <section className="landing__section" aria-labelledby="features-title">
@@ -108,6 +113,7 @@ export function Landing({ locale }: { locale: Locale }) {
       <footer className="landing__footer">
         <a href={cvPath(locale, "terms")}>{t.footerTerms}</a>
         <a href={cvPath(locale, "privacy")}>{t.footerPrivacy}</a>
+        <AppDownloadLink href={appHref} label={dict.appDownload.nav} className="" icon={false} />
       </footer>
     </div>
   );

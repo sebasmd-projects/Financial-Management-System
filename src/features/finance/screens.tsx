@@ -34,6 +34,7 @@ import { TrashScreen } from "./trash/trash-screen";
 import { AutoRulesScreen } from "./sync/auto-rules-screen";
 import { ConnectionsScreen } from "./sync/connections-screen";
 import { ProfileScreen } from "./sync/profile-screen";
+import { AppDownloadScreen } from "../app-download/app-download-screen";
 import { ReviewScreen } from "./sync/review-screen";
 import { CalendarScreen } from "./calendar/calendar-screen";
 import { CardDetail } from "./cards/card-detail";
@@ -217,6 +218,8 @@ function render(routeId: RouteId, params: readonly string[]): ReactNode {
       return <ReviewScreen />;
     case "perfil":
       return <ProfileScreen />;
+    case "app":
+      return <AppDownloadScreen />;
     case "movimiento-historial":
       return <MovementHistory id={first} />;
     case "config-parametros":

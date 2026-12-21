@@ -3,16 +3,24 @@
 // que el prebuild se rompa a que un APK salga firmado con la llave de depuración (que cualquiera tiene).
 const { withAppBuildGradle } = require("expo/config-plugins");
 
-const PROPS = `// --- Firma de release (plugins/release-signing.js): mobile/keystore.properties, fuera de git ---
+const PROPS = `// --- Firma de release (plugins/release-signing.js): la llave NUNCA está en el repositorio ---
+// 1) FINANZAS_KEYSTORE (+ FINANZAS_KEYSTORE_PASSWORD, FINANZAS_KEY_ALIAS, FINANZAS_KEY_PASSWORD): el camino de scripts/build-apk.sh, sin escribir contraseñas en disco.
+// 2) mobile/keystore.properties (ignorado por git): el camino manual del README.
 def keystorePropertiesFile = new File(rootProject.projectDir.parentFile, "keystore.properties")
 def keystoreProperties = new Properties()
-if (keystorePropertiesFile.exists()) {
+if (System.getenv("FINANZAS_KEYSTORE")) {
+    keystoreProperties['storeFile'] = System.getenv("FINANZAS_KEYSTORE")
+    keystoreProperties['storePassword'] = System.getenv("FINANZAS_KEYSTORE_PASSWORD") ?: ""
+    keystoreProperties['keyAlias'] = System.getenv("FINANZAS_KEY_ALIAS") ?: "finanzas"
+    keystoreProperties['keyPassword'] = System.getenv("FINANZAS_KEY_PASSWORD") ?: (System.getenv("FINANZAS_KEYSTORE_PASSWORD") ?: "")
+} else if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
+def hasReleaseKey = keystoreProperties['storeFile'] != null
 `;
 
 const RELEASE_CONFIG = `        release {
-            if (keystorePropertiesFile.exists()) {
+            if (hasReleaseKey) {
                 def configured = new File(keystoreProperties['storeFile'])
                 storeFile configured.isAbsolute() ? configured : new File(keystorePropertiesFile.parentFile, configured.path)
                 storePassword keystoreProperties['storePassword']
@@ -26,8 +34,8 @@ const GUARD = `
 // Un APK de release sin tu llave no se construye (en vez de salir firmado con otra).
 gradle.taskGraph.whenReady { graph ->
     def releaseTask = graph.allTasks.any { it.path.startsWith(":app:") && it.name.toLowerCase().contains("release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package")) }
-    if (releaseTask && !keystorePropertiesFile.exists()) {
-        throw new GradleException("Falta mobile/keystore.properties: sin tu llave no se firma el APK de release (mobile/README.md, «Compilar el APK»).")
+    if (releaseTask && !hasReleaseKey) {
+        throw new GradleException("Falta tu llave de firma (FINANZAS_KEYSTORE o mobile/keystore.properties): sin ella no se firma el APK de release (mobile/README.md, «Compilar el APK»).")
     }
 }
 `;

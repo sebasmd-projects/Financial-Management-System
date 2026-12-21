@@ -40,6 +40,7 @@ export const SCREENS: Record<string, { es: string; en: string }> = {
   "informes-patrimonio": { es: "/informes/patrimonio", en: "/reports/net-worth" },
   "notificaciones": { es: "/notificaciones", en: "/notifications" },
   "perfil": { es: "/perfil", en: "/profile" },
+  "app": { es: "/app", en: "/app" },
   "simulador-amortizacion": { es: "/creditos/simuladores/amortizacion", en: "/loans/simulators/amortization" },
   "simulador-tasas": { es: "/creditos/simuladores/tasas", en: "/loans/simulators/rates" },
   "simulador-abono-extra": { es: "/creditos/simuladores/abono-extra", en: "/loans/simulators/extra-payment" },

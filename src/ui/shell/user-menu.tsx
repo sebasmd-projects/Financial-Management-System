@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import type { MeResponse } from "@/api/types";
 import { locales } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
-import { alternatePath, fmsHref, PROFILE_ROUTE } from "@/nav/routes";
+import { AppDownloadLink } from "@/features/app-download/app-download-link";
+import { alternatePath, APP_ROUTE, fmsHref, PROFILE_ROUTE } from "@/nav/routes";
 import { Icon } from "@/ui/icons";
 
 /**
@@ -60,6 +61,7 @@ export function UserMenu({ me }: { me: MeResponse }) {
             <Icon name="shield" size={20} />
             {dict.nav.profile}
           </Link>
+          <AppDownloadLink href={fmsHref(locale, APP_ROUTE)} label={dict.appDownload.nav} className="menu__item" />
           {/* Una navegación completa (no `next/link`): cambia `<html lang>` y el diccionario del servidor. */}
           <a className="menu__item" href={alternatePath(pathname, other)} hrefLang={other} lang={other} title={dict.language.switchLabel}>
             <Icon name="contrast" size={20} />

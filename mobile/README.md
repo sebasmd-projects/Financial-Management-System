@@ -138,6 +138,37 @@ sha256sum app-release.apk                                                       
 Para actualizar: sube `android.versionCode` (y `version`) en `app.config.ts`, repite los pasos y firma con **la misma llave**. Instalar: abre el APK en el teléfono
 (permite «instalar apps desconocidas» para tu navegador) o `adb install -r app-release.apk`.
 
+### Con un solo comando: `scripts/build-apk.sh` (el camino recomendado)
+
+Hace lo de los pasos 1 y 2 de arriba **sin escribir contraseñas en ningún archivo** y deja el APK listo para publicarlo en el sitio. Vive aquí (no en el repositorio del CV)
+porque compila `mobile/` y lee su `app.config.ts` y su plugin de firma; el CV solo *entrega* el resultado (`deploy/bin/ship.sh apk`, `DEPLOYMENT.md` §41 del CV).
+
+```bash
+export ANDROID_HOME=$HOME/android-sdk                                   # SDK de Android (DEPLOYMENT.md §41.1 del CV: herramientas, licencias, plataforma 36)
+export FINANZAS_KEYSTORE=$HOME/.finanzas-android/finanzas-release.jks  # ruta ABSOLUTA, fuera de cualquier repositorio (el script se niega si está dentro de uno)
+mobile/scripts/build-apk.sh --check     # JDK 17 a 21, Node 22, SDK, llave y contraseña: sin compilar
+mobile/scripts/build-apk.sh             # npm ci + expo prebuild + Gradle + apksigner; pregunta la contraseña del almacén sin mostrarla
+```
+
+| Variable | Para qué |
+|---|---|
+| `FINANZAS_KEYSTORE` | **Obligatoria.** Ruta absoluta del `.jks` (se crea con el `keytool` del paso 1) |
+| `FINANZAS_KEYSTORE_PASSWORD` | La contraseña del almacén; si falta y hay terminal, la pregunta |
+| `FINANZAS_KEY_ALIAS` / `FINANZAS_KEY_PASSWORD` | Alias (`finanzas`) y contraseña de la llave (por omisión, la del almacén) |
+| `FINANZAS_CERT_SHA256` | Opcional y muy recomendable: la huella SHA-256 que **debe** tener el certificado (`keytool -list -v … \| grep SHA256`); con otra llave, no publica nada |
+| `FINANZAS_ABIS` | Arquitecturas (`arm64-v8a,armeabi-v7a`: casi todos los teléfonos y un APK mucho más pequeño; añade `x86_64` para un emulador) |
+| `FMS_API_ORIGIN` | El sitio que se graba en la app (por omisión `https://sebasmoralesd.com`) |
+
+Qué comprueba antes de dar algo por bueno: que el release **no** está firmado con la llave de depuración, que `apksigner verify` valida la firma, que el paquete es
+`com.sebasmoralesd.finanzas`, que la versión es `X.Y.Z`, y (con `FINANZAS_CERT_SHA256`) que el certificado es el tuyo. Las contraseñas viajan por el entorno del proceso a Gradle
+(`plugins/release-signing.js` lee `FINANZAS_KEYSTORE…`; sin ellas usa `keystore.properties`, el camino manual). Deja en `mobile/dist/apk/` (ignorado por git):
+
+* `finanzas-<versión>-<versionCode>.apk` (el nombre lleva los dos números: nginx lo sirve con caché de un año y el servidor nunca lo sobrescribe con otro contenido).
+* `finanzas.json`: `{ version, versionCode, size, sha256, minSdk, date, file }`, lo que muestra la pantalla `/es/finanzas/app` de la web (`src/features/app-download/manifest.ts`).
+
+Publicar es otro paso, desde el repositorio del CV: `deploy/bin/ship.sh apk cvvps --from ~/fms/mobile/dist/apk --check-url https://sebasmoralesd.com` (`DEPLOYMENT.md` §41.2 del CV).
+**Antes de cada versión** sube `android.versionCode` en `app.config.ts`: el servidor rechaza el mismo código con otro contenido.
+
 ### 3. `google-services.json` (para los avisos push)
 
 Los avisos van por Firebase Cloud Messaging directo (`expo-notifications`, token nativo de FCM; sin servicio de push de Expo). Sin este archivo la app compila y funciona, pero
@@ -162,6 +193,9 @@ Sin Firebase, el resto de la app no cambia.
 
 ## Qué NO se ha podido comprobar
 
-No hay dispositivo ni emulador en el entorno de desarrollo de esta entrega. Está comprobado con pruebas, `expo export` y `expo prebuild`; **no** se ha visto la app en
-pantalla ni se ha compilado el APK con Gradle. Revisa a mano en un teléfono real: **Resumen y alta rápida en pantalla** (la geometría del diseño §2.2 a 390×844 y 360×740 no se ha medido; el Resumen se desplaza en vertical), el teclado propio, el permiso de notificaciones de Android 13+, que un aviso FCM real llegue, se vea con el texto genérico y abra el centro de avisos tras desbloquear, el aviso de huella al abrir, el bloqueo a los 60 s, que no se pueda capturar la pantalla
+**Compilado de verdad (2026-12-21)**: `scripts/build-apk.sh` se ejecutó de punta a punta en un contenedor Linux (JDK 21, SDK 36, Gradle 9.4.1): `expo prebuild`, Gradle `assembleRelease`
+(arm64-v8a y armeabi-v7a, ≈ 13 min), `apksigner verify`, lectura de versión y `minSdk` con `aapt2`; salió un APK de ≈ 44 MB. Esa compilación se firmó con una llave **desechable de prueba**
+(no la tuya): sirve para probar el camino, no se reparte. La compilación de esa ejecución encontró un fallo real del script (`aapt2` imprime `minSdkVersion`, no `sdkVersion`), ya corregido.
+
+Sigue **sin** comprobarse en un teléfono ni emulador: no se ha visto la app en pantalla ni se ha instalado el APK. Revisa a mano en un teléfono real: **Resumen y alta rápida en pantalla** (la geometría del diseño §2.2 a 390×844 y 360×740 no se ha medido; el Resumen se desplaza en vertical), el teclado propio, el permiso de notificaciones de Android 13+, que un aviso FCM real llegue, se vea con el texto genérico y abra el centro de avisos tras desbloquear, el aviso de huella al abrir, el bloqueo a los 60 s, que no se pueda capturar la pantalla
 ni ver la miniatura en recientes, el aviso de reautenticación y que `usePreventScreenCapture` no choque con el diálogo de huella.

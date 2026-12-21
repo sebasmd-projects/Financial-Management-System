@@ -35,6 +35,14 @@ describe("plugin de firma de release", () => {
     expect(patched).toContain('new File(rootProject.projectDir.parentFile, "keystore.properties")');
     expect(patched).toContain("throw new GradleException");
   });
+  it("la llave puede venir del entorno (FINANZAS_KEYSTORE…), sin contraseñas en ningún archivo, y el guardián lo respeta", () => {
+    expect(patched).toContain('System.getenv("FINANZAS_KEYSTORE")');
+    expect(patched).toContain('System.getenv("FINANZAS_KEYSTORE_PASSWORD")');
+    expect(patched).toContain("if (hasReleaseKey)");
+    expect(patched).toContain("releaseTask && !hasReleaseKey");
+    // El entorno manda sobre el archivo: así `build-apk.sh` nunca firma con una llave olvidada en keystore.properties.
+    expect(patched.indexOf('System.getenv("FINANZAS_KEYSTORE")')).toBeLessThan(patched.indexOf("keystorePropertiesFile.withInputStream"));
+  });
   it("es idempotente", () => {
     expect(patchBuildGradle(patched)).toBe(patched);
   });

@@ -261,6 +261,33 @@ describe("rotar y borrar piden reautenticación", () => {
     expect(view.mock.calls.find((c) => c.url.endsWith("/2fa/reauthenticate"))?.body).toEqual({ code: "123456" });
   });
 
+  it("personal con solo el segundo factor de django-otp: el 403 lista solo `reauthenticate` y el aviso no ofrece el código", async () => {
+    view = await mountScreen(
+      <>
+        <ConnectionsScreen />
+        <ReauthDialog />
+      </>,
+      {
+        ...BASE,
+        [LIST]: page([CONNECTION]),
+        "DELETE /api/fms/v1/sync/connections/c1": { status: 403, json: { code: "reauthentication_required", detail: "x", flows: [{ id: "reauthenticate" }] } },
+        "POST /_allauth/browser/v1/auth/reauthenticate": { status: 200, json: {} },
+      },
+    );
+    click(byText(view.host, "button", "Borrar"));
+    await wait();
+    click(byText(lastDialog(), "button", "Borrar conexión"));
+    await wait();
+    const ask = dialogs().find((d) => d.textContent?.includes("Confirma que eres tú"))!;
+    expect(ask.querySelector("input[type=password]")).toBeTruthy();
+    expect([...ask.querySelectorAll("button")].some((b) => b.textContent === "Usar código")).toBe(false);
+    typeInto(ask.querySelector<HTMLInputElement>("input[type=password]")!, "mi-clave");
+    click(byText(ask, "button", "Confirmar"));
+    await wait(60);
+    expect(view.mock.calls.some((c) => c.url.endsWith("/2fa/reauthenticate"))).toBe(false);
+    expect(view.mock.calls.filter((c) => c.method === "DELETE")).toHaveLength(2);
+  });
+
   it("IMAP: avisa que la contraseña abre todo el buzón, exige confirmarlo, manda solo lo necesario y no deja la contraseña en pantalla", async () => {
     const PASSWORD = "clave-de-app-SECRETA-1234";
     const imap = { ...CONNECTION, id: "c9", mode: "imap", provider: "gmail", domain: null, poll_interval_minutes: 20, mailbox: { kind: "imap", host: "imap.gmail.com", port: 993, folder: "INBOX", account_hint: "p•••@gmail.com", supports_idle: true, instant: true, credential_set_at: null } };

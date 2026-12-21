@@ -32,7 +32,7 @@ function build() {
     origin: apiOrigin(),
     getToken: memoryToken.get,
     onSessionEnded: (reason) => runtime().session.expire(reason),
-    reauthenticate: () => reauth.request(),
+    reauthenticate: (modes) => reauth.request(modes),
   });
   const allauth = createAllauthApi(http);
   const native = createPushNative(es.notif.channels);

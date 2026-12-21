@@ -29,4 +29,12 @@ describe("aviso de reautenticación", () => {
     reauth.settle(true);
     expect(listener).toHaveBeenCalledTimes(2);
   });
+  it("ofrece solo los modos que pidió quien abrió el aviso", () => {
+    const reauth = createReauth();
+    void reauth.request(["password"]);
+    expect(reauth.modes()).toEqual(["password"]);
+    reauth.settle(false);
+    void reauth.request();
+    expect(reauth.modes()).toEqual(["password", "code"]);
+  });
 });

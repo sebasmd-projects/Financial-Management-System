@@ -193,6 +193,9 @@ Sin Firebase, el resto de la app no cambia.
 
 ## Qué NO se ha podido comprobar
 
-No hay dispositivo ni emulador en el entorno de desarrollo de esta entrega. Está comprobado con pruebas, `expo export` y `expo prebuild`; **no** se ha visto la app en
-pantalla ni se ha compilado el APK con Gradle. Revisa a mano en un teléfono real: **Resumen y alta rápida en pantalla** (la geometría del diseño §2.2 a 390×844 y 360×740 no se ha medido; el Resumen se desplaza en vertical), el teclado propio, el permiso de notificaciones de Android 13+, que un aviso FCM real llegue, se vea con el texto genérico y abra el centro de avisos tras desbloquear, el aviso de huella al abrir, el bloqueo a los 60 s, que no se pueda capturar la pantalla
+**Compilado de verdad (2026-12-21)**: `scripts/build-apk.sh` se ejecutó de punta a punta en un contenedor Linux (JDK 21, SDK 36, Gradle 9.4.1): `expo prebuild`, Gradle `assembleRelease`
+(arm64-v8a y armeabi-v7a, ≈ 13 min), `apksigner verify`, lectura de versión y `minSdk` con `aapt2`; salió un APK de ≈ 44 MB. Esa compilación se firmó con una llave **desechable de prueba**
+(no la tuya): sirve para probar el camino, no se reparte. La compilación de esa ejecución encontró un fallo real del script (`aapt2` imprime `minSdkVersion`, no `sdkVersion`), ya corregido.
+
+Sigue **sin** comprobarse en un teléfono ni emulador: no se ha visto la app en pantalla ni se ha instalado el APK. Revisa a mano en un teléfono real: **Resumen y alta rápida en pantalla** (la geometría del diseño §2.2 a 390×844 y 360×740 no se ha medido; el Resumen se desplaza en vertical), el teclado propio, el permiso de notificaciones de Android 13+, que un aviso FCM real llegue, se vea con el texto genérico y abra el centro de avisos tras desbloquear, el aviso de huella al abrir, el bloqueo a los 60 s, que no se pueda capturar la pantalla
 ni ver la miniatura en recientes, el aviso de reautenticación y que `usePreventScreenCapture` no choque con el diálogo de huella.

@@ -129,7 +129,7 @@ badging="$("$tools/aapt2" dump badging "$apk")"
 version="" code="" min_sdk="" pkg=""
 while IFS= read -r line; do
   if [[ $line =~ ^package:\ name=\'([^\']+)\'\ versionCode=\'([0-9]+)\'\ versionName=\'([^\']+)\' ]]; then pkg="${BASH_REMATCH[1]}"; code="${BASH_REMATCH[2]}"; version="${BASH_REMATCH[3]}"; fi
-  if [[ $line =~ ^sdkVersion:\'([0-9]+)\'$ ]]; then min_sdk="${BASH_REMATCH[1]}"; fi
+  if [[ $line =~ ^minSdkVersion:\'([0-9]+)\'$ ]]; then min_sdk="${BASH_REMATCH[1]}"; fi
 done <<< "$badging"
 [ "$pkg" = "com.sebasmoralesd.finanzas" ] || die "el paquete del APK no es el esperado: '$pkg'"
 matches "$version" '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$' || die "la versión '$version' no es X.Y.Z (app.config.ts)"
